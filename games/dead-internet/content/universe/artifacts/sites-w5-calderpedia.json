@@ -15,7 +15,7 @@
    {
     "id": "v1",
     "cached": true,
-    "body": "Welcome to Calderpedia, the free encyclopaedia of Port Calder and the towns around the creek.\n\nThis project has been running on the same software since 2014. Anyone with a login may edit, and the habit of the place is to prefer a quiet citation over a loud opinion.\n\n== Featured ==\ncalderpedia.org/Port_Calder — the city itself.\ncalderpedia.org/Calder_Mill — the old girl on the Eastfield waterfront.\ncalderpedia.org/Harbor_Festival — music, chowder, and a long evening on the pier.\n\n== Places ==\ncalderpedia.org/Eastfield, calderpedia.org/Northpoint, calderpedia.org/Old_Town, calderpedia.org/The_Heights, calderpedia.org/Calder_Creek, calderpedia.org/Port_Calder_lighthouse, calderpedia.org/Eastfield–Northpoint_ferry, calderpedia.org/Dock_Road, calderpedia.org/Route_14\n\n== Institutions ==\ncalderpedia.org/The_Daily_Record, calderpedia.org/Saltys_Fish_Bar, calderpedia.org/Calder_Credit_Union, calderpedia.org/City_Council, calderpedia.org/Denise_Harlan, calderpedia.org/Ana_Ruiz, calderpedia.org/Kestrel_Logistics, calderpedia.org/Northgate_Development, calderpedia.org/Brightline_Media, calderpedia.org/Port_Calder_Public_Library, calderpedia.org/Port_Calder_High_School\n\n== People ==\ncalderpedia.org/Mara_Quinn\n\n== Other articles ==\ncalderpedia.org/Eastfield_Waterfront, calderpedia.org/Chowder_competitions, calderpedia.org/Fog, calderpedia.org/Dead_internet_theory, calderpedia.org/Harbor_Festival\n\n== Science and everyday life ==\ncalderpedia.org/Rainbows\ncalderpedia.org/Leap_years\ncalderpedia.org/Hexagons\ncalderpedia.org/Moonlight\ncalderpedia.org/Shadows\ncalderpedia.org/Paper_folding\n\nUse Random article in the menu, or start from the city page."
+    "body": "Welcome to Calderpedia, the free encyclopaedia of Port Calder and the towns around the creek.\n\nThis project has been running on the same software since 2014. Anyone with a login may edit, and the habit of the place is to prefer a quiet citation over a loud opinion.\n\n== Featured ==\ncalderpedia.org/Port_Calder — the city itself.\ncalderpedia.org/Calder_Mill — the old girl on the Eastfield waterfront.\ncalderpedia.org/Harbor_Festival — music, chowder, and a long evening on the pier.\n\n== Places ==\ncalderpedia.org/Eastfield, calderpedia.org/Northpoint, calderpedia.org/Old_Town, calderpedia.org/The_Heights, calderpedia.org/Calder_Creek, calderpedia.org/Port_Calder_lighthouse, calderpedia.org/Eastfield–Northpoint_ferry, calderpedia.org/Dock_Road, calderpedia.org/Route_14\n\n== Institutions ==\ncalderpedia.org/The_Daily_Record, calderpedia.org/Saltys_Fish_Bar, calderpedia.org/Calder_Credit_Union, calderpedia.org/City_Council, calderpedia.org/Denise_Harlan, calderpedia.org/Ana_Ruiz, calderpedia.org/Kestrel_Logistics, calderpedia.org/Northgate_Development, calderpedia.org/Brightline_Media, calderpedia.org/Port_Calder_Public_Library, calderpedia.org/Port_Calder_High_School\n\n== People ==\ncalderpedia.org/Mara_Quinn\n\n== Other articles ==\ncalderpedia.org/Eastfield_Waterfront, calderpedia.org/Chowder_competitions, calderpedia.org/Fog, calderpedia.org/Dead_internet_theory, calderpedia.org/Harbor_Festival\n\n== The internet, rumours and conspiracy theories ==\ncalderpedia.org/Moon_landing_conspiracy_theories\ncalderpedia.org/Pizzagate\ncalderpedia.org/Bill_Gates\ncalderpedia.org/COVID-19_misinformation\ncalderpedia.org/Erna_Solberg\ncalderpedia.org/QAnon\ncalderpedia.org/Anonymous_collective\ncalderpedia.org/4chan\ncalderpedia.org/Chemtrail_conspiracy_theory\ncalderpedia.org/Flat_Earth\ncalderpedia.org/5G_conspiracy_theories\ncalderpedia.org/Astroturfing\ncalderpedia.org/Sockpuppet_account\ncalderpedia.org/Troll_farm\ncalderpedia.org/Internet_Research_Agency\ncalderpedia.org/Social_bot\ncalderpedia.org/Deepfake\ncalderpedia.org/Cambridge_Analytica\ncalderpedia.org/Illuminati\ncalderpedia.org/Area_51\ncalderpedia.org/JFK_assassination_conspiracy_theories\ncalderpedia.org/Birds_Arent_Real\ncalderpedia.org/Echo_chamber\ncalderpedia.org/MMR_vaccine_autism_claim\n\n== Science and everyday life ==\ncalderpedia.org/Tides\ncalderpedia.org/Herring\ncalderpedia.org/Seagulls\ncalderpedia.org/Lighthouses\ncalderpedia.org/Oysters\ncalderpedia.org/Barometer\ncalderpedia.org/Weather_vane\ncalderpedia.org/Knot_unit\ncalderpedia.org/Anchors\ncalderpedia.org/Rope\ncalderpedia.org/Granite\ncalderpedia.org/Brick\ncalderpedia.org/Daylight_saving_time\ncalderpedia.org/Time_zones\ncalderpedia.org/Postage_stamps\ncalderpedia.org/Crossword\ncalderpedia.org/Bicycle\ncalderpedia.org/Traffic_lights\ncalderpedia.org/Public_libraries\ncalderpedia.org/Kelp\ncalderpedia.org/Compass\ncalderpedia.org/Concrete\ncalderpedia.org/Sudoku\ncalderpedia.org/Pigeons\ncalderpedia.org/Rainbows\ncalderpedia.org/Leap_years\ncalderpedia.org/Hexagons\ncalderpedia.org/Moonlight\ncalderpedia.org/Shadows\ncalderpedia.org/Paper_folding\n\nUse Random article in the menu, or start from the city page."
    }
   ],
   "mentions": [
@@ -664,6 +664,966 @@
    "ana",
    "city_council",
    "eastfield"
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-moon_landing_conspiracy_theories",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Moon_landing_conspiracy_theories",
+  "date": "2026-01-20",
+  "title": "Moon landing conspiracy theories — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Moon landing conspiracy theories claim that some or all of the crewed Apollo Moon landings were faked.\n\n== The landings ==\nApollo 11 landed on the Moon on 20 July 1969. Between 1969 and 1972 six Apollo missions landed, and twelve astronauts walked on the surface. The missions brought back about 382 kilograms of lunar rock and soil. Retroreflectors left by Apollo 11, 14 and 15 are still used by observatories for laser ranging. Since 2009 the Lunar Reconnaissance Orbiter has photographed the landing sites, including hardware left behind.\n\n== The claims ==\nAn early version appeared in Bill Kaysing's self-published book We Never Went to the Moon (1976). Common claims are that the footage was filmed in a studio [undocumented], that the flag \"waves\" because of wind [undocumented], and that the missing stars in photographs prove a set [undocumented]. The flag moved because it was being handled and hung from a horizontal rod; stars are missing because the cameras were set for a bright, sunlit surface.\n\n== Status ==\nThe landings are supported by independent tracking, samples studied worldwide and later photographs. No evidence of a hoax has been produced.\n\nCalderpedia marks claims that have no supporting evidence with [undocumented]. Such claims are described here because they circulate, not because they are true.\n\n== References ==\n[1] NASA mission records, Apollo 11–17\n[2] Lunar Reconnaissance Orbiter image releases, 2009 onwards\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-pizzagate",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Pizzagate",
+  "date": "2026-01-20",
+  "title": "Pizzagate — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Pizzagate is a debunked conspiracy theory that spread online during the 2016 United States presidential election.\n\n== Origin ==\nIn 2016 WikiLeaks published emails taken from John Podesta, chair of Hillary Clinton's campaign. Users on forums and social media claimed that ordinary words in the emails, such as \"pizza\", were codes for child abuse [undocumented], and that a child trafficking ring was run from Comet Ping Pong, a pizzeria in Washington, D.C. [undocumented]\n\n== Shooting ==\nOn 4 December 2016 a man who had read the claims entered the restaurant with a rifle to \"investigate\" and fired shots. No one was hurt. He found no captive children; the building has no basement. He was sentenced to four years in prison in 2017.\n\n== Status ==\nPolice and journalists found no evidence for the claims. Ideas from Pizzagate were later absorbed into calderpedia.org/QAnon.\n\nCalderpedia marks claims that have no supporting evidence with [undocumented]. Such claims are described here because they circulate, not because they are true.\n\n== References ==\n[1] Court records, United States District Court for the District of Columbia, 2017\n[2] Press coverage, December 2016\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-bill_gates",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Bill_Gates",
+  "date": "2026-01-20",
+  "title": "Bill Gates — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Bill Gates (born 28 October 1955 in Seattle) is an American businessman and philanthropist.\n\n== Career ==\nGates co-founded Microsoft with Paul Allen in 1975 and was its chief executive until 2000. In 2000 he and Melinda French Gates set up a private foundation that funds work in global health, including vaccination programmes, and in development and education.\n\n== Pandemic warning ==\nIn a 2015 TED talk Gates said the world was not prepared for a large outbreak of disease. The talk was widely shared again in 2020.\n\n== Conspiracy theories ==\nDuring the COVID-19 pandemic Gates became a frequent subject of conspiracy theories. Claims include that he planned or caused the pandemic [undocumented], and that COVID-19 vaccines contain microchips for tracking people [undocumented]. Vaccine ingredients are published and have been examined by regulators and independent laboratories; none contain tracking devices. Gates has called the claims absurd.\n\nCalderpedia marks claims that have no supporting evidence with [undocumented]. Such claims are described here because they circulate, not because they are true.\n\n== See also ==\ncalderpedia.org/COVID-19_misinformation\n\n== References ==\n[1] Microsoft corporate history\n[2] TED, \"The next outbreak? We're not ready\", 2015\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-covid_19_misinformation",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/COVID-19_misinformation",
+  "date": "2026-01-20",
+  "title": "COVID-19 misinformation — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "COVID-19 misinformation is false or misleading information about the COVID-19 pandemic, its causes, its treatment and its vaccines.\n\n== Background ==\nThe virus SARS-CoV-2 was first identified in Wuhan, China, at the end of 2019. The World Health Organization (WHO) declared a pandemic on 11 March 2020 and ended the global health emergency on 5 May 2023. Early in 2020 the WHO warned of an \"infodemic\": too much information, some of it false, spreading faster than it could be checked.\n\n== Common false claims ==\nThat 5G mobile networks spread the virus [undocumented]. Radio waves cannot carry a virus. In April 2020 several mobile phone masts in the United Kingdom were set on fire after the claim spread.\nThat vaccines contain microchips [undocumented].\nThat the pandemic was planned in advance by a named person or group [undocumented].\n\n== Origin of the virus ==\nHow the virus first reached humans has not been settled. A natural spillover from animals and an accident linked to a laboratory have both been argued. Investigations and intelligence assessments have not reached a shared conclusion, and this article does not choose between them.\n\nCalderpedia marks claims that have no supporting evidence with [undocumented]. Such claims are described here because they circulate, not because they are true.\n\n== See also ==\ncalderpedia.org/5G_conspiracy_theories, calderpedia.org/Bill_Gates, calderpedia.org/MMR_vaccine_autism_claim\n\n== References ==\n[1] WHO statements, 11 March 2020 and 5 May 2023\n[2] UK press coverage of mast fires, April 2020\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-erna_solberg",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Erna_Solberg",
+  "date": "2026-01-20",
+  "title": "Erna Solberg — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Erna Solberg (born 24 February 1961 in Bergen) is a Norwegian politician. She was Prime Minister of Norway from October 2013 to October 2021.\n\n== Career ==\nSolberg was first elected to the Storting, the Norwegian parliament, in 1989. She became leader of the Conservative Party (Høyre) in 2004 and led it for more than twenty years. Her government held office for eight years, at first in coalition with the Progress Party.\n\n== International work ==\nWhile prime minister she co-chaired the UN Secretary-General's group of advocates for the Sustainable Development Goals.\n\n== Birthday dinner fine ==\nIn 2021 Norwegian police fined Solberg for breaking the COVID-19 limit on gatherings at a family dinner marking her 60th birthday. She apologised publicly.\n\n== Share trading ==\nIn 2023 it became known that her husband, Sindre Finnes, had traded shares while she was prime minister. Solberg said he had done so without her knowledge and that she should have checked for conflicts of interest.\n\n== Online claims ==\nLike other heads of government who attended international meetings such as the World Economic Forum, she is named in online theories that describe such meetings as a secret world government [undocumented].\n\nCalderpedia marks claims that have no supporting evidence with [undocumented]. Such claims are described here because they circulate, not because they are true.\n\n== References ==\n[1] Office of the Prime Minister of Norway, list of governments\n[2] Norwegian police statement, April 2021\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-qanon",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/QAnon",
+  "date": "2026-01-20",
+  "title": "QAnon — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "QAnon is a conspiracy theory and political movement that began in the United States in October 2017.\n\n== Origin ==\nAn anonymous user signing as \"Q\" began posting on the imageboard calderpedia.org/4chan, claiming to hold a top-level US government security clearance [undocumented]. The posts, called \"drops\", later moved to 8chan and then 8kun.\n\n== Claims ==\nThe central claim is that a secret group of powerful people abuses children and controls governments and the media [undocumented], and that a coming day of reckoning will expose them [undocumented]. The movement took in earlier ideas, including calderpedia.org/Pizzagate.\n\n== Predictions ==\nMany specific predictions in the drops, including dates for mass arrests, did not happen.\n\n== Spread ==\nIn 2019 an FBI bulletin named conspiracy-driven extremism, including QAnon, as a possible domestic terrorism threat. In 2020 major social networks removed many QAnon groups and accounts. Some people who took part in the attack on the US Capitol on 6 January 2021 had promoted QAnon.\n\n== Identity of Q ==\nWho wrote the posts has not been proven. Linguistic studies have pointed to particular people, but no identification is agreed.\n\nCalderpedia marks claims that have no supporting evidence with [undocumented]. Such claims are described here because they circulate, not because they are true.\n\n== References ==\n[1] FBI field office bulletin, May 2019\n[2] Press coverage, 2017–2021\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-anonymous_collective",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Anonymous_collective",
+  "date": "2026-01-20",
+  "title": "Anonymous (collective) — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Anonymous is a loose, leaderless collective of online activists and hackers. It emerged on the imageboard calderpedia.org/4chan in the mid-2000s.\n\n== Symbol ==\nMembers often appear in Guy Fawkes masks. Videos use a computer-altered voice and end with the line \"We are Legion\".\n\n== Actions ==\nIts first widely reported campaign was Project Chanology in 2008, protests against the Church of Scientology. Later actions included website outages and data leaks aimed at companies and governments.\n\n== Who speaks for Anonymous ==\nAnyone can use the name. There is no membership list, no leadership and no official channel. A statement or leak signed \"Anonymous\" therefore says nothing reliable about who made it, and claims made under the name are often impossible to check.\n\n== References ==\n[1] Press coverage of Project Chanology, 2008\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-4chan",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/4chan",
+  "date": "2026-01-20",
+  "title": "4chan — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "4chan is an English-language imageboard website founded in 2003 by Christopher Poole.\n\n== How it works ==\nUsers post on topic boards, almost always without a name or account. Threads drop off the site as new ones arrive, so most posts are gone within hours or days. The site was sold to Hiroyuki Nishimura in 2015.\n\n== Influence ==\nMany internet memes began on 4chan, and so did the collective calderpedia.org/Anonymous_collective. The site's anonymity and short memory have also made it a starting point for hoaxes, harassment campaigns and conspiracy theories, including calderpedia.org/Pizzagate and calderpedia.org/QAnon.\n\n== References ==\n[1] Press coverage, 2003–2015\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-chemtrail_conspiracy_theory",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Chemtrail_conspiracy_theory",
+  "date": "2026-01-20",
+  "title": "Chemtrail conspiracy theory — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "The chemtrail conspiracy theory claims that the long white trails behind high-flying aircraft are chemicals sprayed deliberately to control weather, population or health [undocumented].\n\n== What the trails are ==\nThe trails are contrails (condensation trails). Hot, moist engine exhaust meets very cold air and the water vapour freezes into ice crystals. Whether a trail vanishes quickly or spreads out depends on the humidity at that height.\n\n== Status ==\nIn a 2016 survey, 76 of 77 atmospheric scientists said they had found no evidence of a secret spraying programme. The one who answered otherwise described unusually high atmospheric barium in a remote area, which has ordinary explanations.\n\nCalderpedia marks claims that have no supporting evidence with [undocumented]. Such claims are described here because they circulate, not because they are true.\n\n== References ==\n[1] Shearer et al., survey of atmospheric scientists, 2016\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-flat_earth",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Flat_Earth",
+  "date": "2026-01-20",
+  "title": "Flat Earth — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Flat Earth is the belief that the Earth is a flat disc rather than a sphere [undocumented].\n\n== What is known ==\nGreek scholars described a spherical Earth by the fourth century BC. Around 240 BC Eratosthenes estimated its circumference from the different lengths of shadows in two Egyptian cities. Ships disappearing hull first over the horizon, the curved shadow of the Earth on the Moon during an eclipse, circumnavigation and photographs from space all show the same.\n\n== Modern revival ==\nFlat Earth groups existed in the twentieth century. Online videos gave the idea a new audience in the 2010s. Believers often claim that space agencies fake their images [undocumented].\n\nCalderpedia marks claims that have no supporting evidence with [undocumented]. Such claims are described here because they circulate, not because they are true.\n\n== See also ==\ncalderpedia.org/Shadows, calderpedia.org/Moon_landing_conspiracy_theories\n\n== References ==\n[1] History of geodesy, general reference works\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-5g_conspiracy_theories",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/5G_conspiracy_theories",
+  "date": "2026-01-20",
+  "title": "5G conspiracy theories — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "5G conspiracy theories claim that fifth-generation mobile networks harm health [undocumented] or, during the COVID-19 pandemic, that they spread or caused the disease [undocumented].\n\n== Science ==\nMobile networks use radio waves, which are non-ionising: they do not have enough energy to damage DNA. Exposure from masts and phones is limited by international guidelines. Radio waves cannot carry or create a virus, and COVID-19 spread in places with no 5G network.\n\n== Effects ==\nIn 2020 mobile phone masts in the United Kingdom and other European countries were set on fire, and telecom engineers were harassed at work.\n\nCalderpedia marks claims that have no supporting evidence with [undocumented]. Such claims are described here because they circulate, not because they are true.\n\n== See also ==\ncalderpedia.org/COVID-19_misinformation\n\n== References ==\n[1] International Commission on Non-Ionizing Radiation Protection, guidelines, 2020\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-astroturfing",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Astroturfing",
+  "date": "2026-01-20",
+  "title": "Astroturfing — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Astroturfing is the practice of hiding who is behind a message or campaign, to make it look like it comes from ordinary people. The name comes from AstroTurf, a brand of artificial grass: fake \"grassroots\".\n\n== History ==\nThe term is credited to US Senator Lloyd Bentsen, who in 1985 used it about a flood of letters he believed had been organised by an industry.\n\n== Methods ==\nPaid or scripted letters to newspapers and politicians, fake reviews, and networks of online accounts that look independent but are run by one organisation. See calderpedia.org/Sockpuppet_account and calderpedia.org/Troll_farm.\n\n== Detection ==\nSigns include many accounts posting similar wording at similar times, new accounts with little history, and accounts that only post on one subject. None of these proves astroturfing on its own.\n\n== References ==\n[1] Press usage from 1985 onward\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-sockpuppet_account",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Sockpuppet_account",
+  "date": "2026-01-20",
+  "title": "Sockpuppet account — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "A sockpuppet is an online identity used to deceive, usually by pretending to be an independent person. One person or group may run many.\n\n== Uses ==\nSockpuppets are used to praise oneself or one's product, to make an opinion look more popular than it is, to argue against critics while appearing neutral, and to get around bans on online communities.\n\n== Related terms ==\nMeatpuppets are real people recruited to post on someone's behalf. A network of sockpuppets used in a campaign is a form of calderpedia.org/Astroturfing.\n\n== References ==\n[1] General internet usage\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-troll_farm",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Troll_farm",
+  "date": "2026-01-20",
+  "title": "Troll farm — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "A troll farm is an organisation that employs people to post on the internet, usually under false identities, to influence opinion, sow conflict or harass critics.\n\n== Example ==\nThe best documented example is the calderpedia.org/Internet_Research_Agency in Saint Petersburg, Russia.\n\n== Methods ==\nEmployees typically run several accounts each, follow daily topic lists and post at scale. Their work is often combined with automated accounts. See calderpedia.org/Social_bot.\n\n== References ==\n[1] General press usage\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-internet_research_agency",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Internet_Research_Agency",
+  "date": "2026-01-20",
+  "title": "Internet Research Agency — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "The Internet Research Agency was a Russian company based in Saint Petersburg that ran online influence operations using false identities.\n\n== Activity ==\nEmployees ran social media accounts posing as ordinary people, including Americans, and posted on political and social issues. In February 2018 a US special counsel indicted thirteen Russian nationals and three Russian companies, including the agency, for interfering in the 2016 US presidential election.\n\n== Ownership ==\nThe agency was linked to the businessman Yevgeny Prigozhin. He denied this for years and admitted in 2023 that he had founded and financed it.\n\n== References ==\n[1] United States v. Internet Research Agency LLC, indictment, 16 February 2018\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-social_bot",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Social_bot",
+  "date": "2026-01-20",
+  "title": "Social bot — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "A social bot is an automated account on a social network that posts, shares or replies with little or no human involvement, often while appearing to be a person.\n\n== Uses ==\nBots can be harmless, such as accounts that post the weather or earthquake alerts. They are also used to inflate follower counts, push hashtags into trending lists and amplify a message.\n\n== Detection ==\nResearchers look at posting rhythm, the share of reposts, account age and network patterns. Detection tools give probabilities, not certainty, and both real people and bots can be misclassified.\n\n== See also ==\ncalderpedia.org/Dead_internet_theory, calderpedia.org/Troll_farm\n\n== References ==\n[1] General research literature on automated accounts\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-deepfake",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Deepfake",
+  "date": "2026-01-20",
+  "title": "Deepfake — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "A deepfake is an image, video or audio recording made or changed with machine learning so that it appears to show a real person saying or doing something they did not.\n\n== Name ==\nThe word comes from a Reddit user who in 2017 shared face-swapped videos made with deep learning.\n\n== Concerns ==\nDeepfakes have been used for fraud, harassment and political misinformation. A side effect is the \"liar's dividend\": real recordings can be dismissed as fake.\n\n== Detection ==\nSigns such as unnatural blinking or lighting become less reliable as tools improve. Checking the source of a file and where it first appeared is often more useful than studying the pixels.\n\n== References ==\n[1] General press usage, 2017 onward\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-cambridge_analytica",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Cambridge_Analytica",
+  "date": "2026-01-20",
+  "title": "Cambridge Analytica — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Cambridge Analytica was a British political consulting firm that used data about Facebook users in election campaigns.\n\n== Data scandal ==\nIn March 2018 newspapers reported that the firm had obtained data from millions of Facebook users without their consent. The data came from a personality quiz app made by the researcher Aleksandr Kogan; it collected data from the people who used it and from their Facebook friends. Facebook later estimated that up to 87 million users were affected.\n\n== Aftermath ==\nCambridge Analytica closed in May 2018. In 2019 the US Federal Trade Commission fined Facebook 5 billion dollars over privacy failures, including this case.\n\n== References ==\n[1] The Observer and The New York Times, March 2018\n[2] US Federal Trade Commission, 24 July 2019\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-illuminati",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Illuminati",
+  "date": "2026-01-20",
+  "title": "Illuminati — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "The Illuminati was a secret society founded on 1 May 1776 in Ingolstadt, Bavaria, by the law professor Adam Weishaupt. It opposed the influence of religion on public life and the abuse of state power.\n\n== Ban ==\nThe Bavarian government banned secret societies in 1784 and 1785, and the order was broken up.\n\n== Later claims ==\nSince the 1790s writers have claimed that the Illuminati survived in secret and steers world events [undocumented]. Revolutions, banks, entertainers and governments have all been named as its tools [undocumented]. No evidence has been found that the original order continued after the 1780s.\n\nCalderpedia marks claims that have no supporting evidence with [undocumented]. Such claims are described here because they circulate, not because they are true.\n\n== References ==\n[1] General histories of the Bavarian Illuminati\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-area_51",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Area_51",
+  "date": "2026-01-20",
+  "title": "Area 51 — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Area 51 is a highly classified United States Air Force facility in the Nevada desert.\n\n== Known history ==\nThe site was used from 1955 to test the U-2 spy plane and later other secret aircraft. The US government did not officially acknowledge it for decades. In 2013 the CIA released documents that confirmed its existence and its role in aircraft testing.\n\n== Claims ==\nThe site is at the centre of claims that the US government keeps crashed alien spacecraft or alien bodies there [undocumented]. Researchers note that secret test flights explain many reported sightings of strange aircraft in the area.\n\n== Storm Area 51 ==\nIn 2019 a joke Facebook event invited people to \"storm\" the base. More than two million people said they would go; a few thousand came to nearby towns, and the event became a festival.\n\nCalderpedia marks claims that have no supporting evidence with [undocumented]. Such claims are described here because they circulate, not because they are true.\n\n== References ==\n[1] CIA history of the U-2 programme, released 2013\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-jfk_assassination_conspiracy_theories",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/JFK_assassination_conspiracy_theories",
+  "date": "2026-01-20",
+  "title": "JFK assassination conspiracy theories — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "John F. Kennedy, President of the United States, was shot dead in Dallas, Texas, on 22 November 1963. Many conspiracy theories about the killing have followed.\n\n== Official findings ==\nThe Warren Commission concluded in 1964 that Lee Harvey Oswald acted alone. In 1979 the House Select Committee on Assassinations concluded that Kennedy was \"probably\" killed as a result of a conspiracy, mainly on the basis of acoustic evidence that later studies disputed.\n\n== Claims ==\nClaims name a second gunman [undocumented], the CIA [undocumented], the Mafia [undocumented], Cuba [undocumented] and others. None has been proven.\n\n== Records ==\nMany government records about the case were withheld for decades and have been released in stages.\n\nCalderpedia marks claims that have no supporting evidence with [undocumented]. Such claims are described here because they circulate, not because they are true.\n\n== References ==\n[1] Report of the President's Commission on the Assassination of President Kennedy, 1964\n[2] Report of the House Select Committee on Assassinations, 1979\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-birds_arent_real",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Birds_Arent_Real",
+  "date": "2026-01-20",
+  "title": "Birds Aren't Real — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Birds Aren't Real is a satirical movement started in 2017 by Peter McIndoe in the United States. It \"claims\" that birds were replaced by government surveillance drones.\n\n== Satire ==\nThe movement copies the style of conspiracy theories: billboards, rallies, slogans and invented testimony. In 2021 McIndoe said publicly that it was a parody, meant to make fun of how misinformation spreads.\n\n== Reception ==\nSome people online have taken it at face value. Supporters say that is part of the point.\n\n== References ==\n[1] Press interviews with Peter McIndoe, 2021\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-echo_chamber",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Echo_chamber",
+  "date": "2026-01-20",
+  "title": "Echo chamber — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "An echo chamber is a situation in which people mostly meet opinions that match their own, so that those opinions are repeated and grow stronger while other views are left out.\n\n== Online ==\nChoosing whom to follow, joining like-minded groups and recommendation systems can all narrow what a person sees. Researchers disagree about how strong the effect of algorithms is compared with people's own choices.\n\n== Related terms ==\nA filter bubble describes the narrowing caused by personalised recommendations specifically.\n\n== References ==\n[1] General research literature\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-ct-mmr_vaccine_autism_claim",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/MMR_vaccine_autism_claim",
+  "date": "2026-01-20",
+  "title": "MMR vaccine autism claim — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "The MMR vaccine autism claim is the false claim that the measles, mumps and rubella (MMR) vaccine causes autism [undocumented].\n\n== Origin ==\nIn 1998 the British doctor Andrew Wakefield and co-authors published a study of twelve children in The Lancet suggesting a link. The paper was later found to be fraudulent. The Lancet retracted it in 2010, and Wakefield was struck off the UK medical register the same year.\n\n== Evidence since ==\nLarge studies have found no link. A Danish study published in 2019 followed more than 650,000 children.\n\n== Effects ==\nFalling vaccination rates after the claim spread were followed by measles outbreaks in several countries.\n\nCalderpedia marks claims that have no supporting evidence with [undocumented]. Such claims are described here because they circulate, not because they are true.\n\n== References ==\n[1] The Lancet, retraction notice, February 2010\n[2] Hviid et al., Annals of Internal Medicine, 2019\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-tides",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Tides",
+  "date": "2026-01-20",
+  "title": "Tides — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Tides are the regular rise and fall of the sea. They are caused mainly by the gravity of the Moon and, to a lesser extent, the Sun.\n\n== Timing ==\nMost coasts have two high tides and two low tides a little more than a day apart. High tide arrives about fifty minutes later each day.\n\n== Spring and neap tides ==\nWhen the Sun and Moon line up, at new and full moon, the range is largest: spring tides. At the quarter moons the range is smallest: neap tides. The name \"spring\" has nothing to do with the season.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-herring",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Herring",
+  "date": "2026-01-20",
+  "title": "Herring — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Herring are small, silvery fish that live in large schools in the North Atlantic and North Pacific.\n\n== As food ==\nHerring have been eaten salted, smoked and pickled for centuries. A smoked herring split open is called a kipper.\n\n== Behaviour ==\nSchools move between deeper water by day and the surface at night, following the plankton they feed on.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-seagulls",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Seagulls",
+  "date": "2026-01-20",
+  "title": "Seagulls — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "\"Seagull\" is the everyday name for gulls, a family of seabirds found on coasts and inland around the world.\n\n== Habits ==\nGulls eat almost anything: fish, insects, eggs and human food waste. Some species drop shellfish onto hard surfaces to break them open.\n\n== Age ==\nYoung gulls are mottled brown and take two to four years to reach their adult grey and white colours, depending on the species.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-lighthouses",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Lighthouses",
+  "date": "2026-01-20",
+  "title": "Lighthouses — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "A lighthouse is a tower with a strong light that helps ships find their position and avoid dangerous coasts.\n\n== Light characteristics ==\nEach lighthouse flashes in its own pattern, called its characteristic, so that sailors can tell one from another at night. Charts list the pattern next to each light.\n\n== Lenses ==\nFrom the 1820s many lighthouses used Fresnel lenses, made of rings of glass prisms, which send light much further than a plain lens of the same size.\n\n== Automation ==\nMost lighthouses are now automatic and no longer have keepers.\n\n== See also ==\ncalderpedia.org/Port_Calder_lighthouse\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-oysters",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Oysters",
+  "date": "2026-01-20",
+  "title": "Oysters — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Oysters are shellfish that live in shallow, salty or brackish water. They feed by filtering water through their gills.\n\n== Filtering ==\nA single adult oyster can filter dozens of litres of water a day, which is why oyster reefs are used in some places to help clean estuaries.\n\n== Pearls ==\nPearls form when an oyster coats an irritant in layers of nacre. Most oysters sold for food never make a pearl worth keeping.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-barometer",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Barometer",
+  "date": "2026-01-20",
+  "title": "Barometer — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "A barometer measures air pressure. Changes in pressure help forecast the weather.\n\n== Reading it ==\nFalling pressure often means wind and rain are coming; rising pressure often means calmer, drier weather. A single reading says less than the direction it is moving in.\n\n== History ==\nEvangelista Torricelli made the first mercury barometer in 1643. Aneroid barometers, which use a sealed metal capsule instead of liquid, became common in the nineteenth century.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-weather_vane",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Weather_vane",
+  "date": "2026-01-20",
+  "title": "Weather vane — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "A weather vane is a device that turns to show the direction of the wind. The heavier, broader end is pushed away by the wind, so the pointer faces into it.\n\n== Naming ==\nWinds are named after the direction they come from. A north wind blows from the north.\n\n== Shapes ==\nRoosters, ships and fish are traditional shapes. Many old vanes have the letters N, E, S and W fixed below the pointer.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-knot_unit",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Knot_unit",
+  "date": "2026-01-20",
+  "title": "Knot (unit) — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "A knot is a unit of speed equal to one nautical mile per hour, about 1.852 kilometres per hour.\n\n== Origin ==\nSailors once measured speed by letting out a line with knots tied at regular spaces and counting how many passed through their hands in a set time.\n\n== Use ==\nKnots are still used at sea and in aviation, and for wind speed in many weather forecasts.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-anchors",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Anchors",
+  "date": "2026-01-20",
+  "title": "Anchors — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "An anchor holds a boat in place by gripping the bottom of the sea, lake or river.\n\n== Holding ==\nMost of the holding power comes from the anchor digging in and from the length of chain or rope let out, not from the anchor's weight alone. A common rule is to let out several times the depth of the water.\n\n== Types ==\nDifferent designs suit different bottoms. Some hold best in sand or mud, others in rock or weed.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-rope",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Rope",
+  "date": "2026-01-20",
+  "title": "Rope — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Rope is made by twisting or braiding fibres into a strong, flexible line.\n\n== Materials ==\nHemp, manila and cotton were the traditional fibres. Most modern rope is made of nylon, polyester or polypropylene, which resist rot.\n\n== Laid and braided ==\nLaid rope is made of strands twisted together. Braided rope is woven, and is often smoother to handle.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-granite",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Granite",
+  "date": "2026-01-20",
+  "title": "Granite — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Granite is a hard, light-coloured rock that forms when magma cools slowly underground.\n\n== Appearance ==\nGranite is speckled because it is made of visible crystals, mainly quartz, feldspar and mica.\n\n== Use ==\nIt is used for kerbstones, harbour walls, monuments and kitchen worktops because it wears slowly.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-brick",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Brick",
+  "date": "2026-01-20",
+  "title": "Brick — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "A brick is a block of clay or other material, hardened by firing in a kiln or by drying, and used to build walls.\n\n== Bonds ==\nBricks are laid in patterns called bonds so that the joints do not line up from one row to the next. This spreads the load and makes the wall stronger.\n\n== Old buildings ==\nMany nineteenth-century factories and warehouses were built of brick because it was cheap, fire-resistant and could be made locally.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-daylight_saving_time",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Daylight_saving_time",
+  "date": "2026-01-20",
+  "title": "Daylight saving time — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Daylight saving time is the practice of moving clocks forward by an hour in spring and back again in autumn, so that evenings have more daylight in summer.\n\n== Remembering it ==\nA common way to remember the change is \"spring forward, fall back\".\n\n== History ==\nIt was first adopted widely during the First World War to save fuel. Many countries have changed or dropped it since, and dates differ between regions.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-time_zones",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Time_zones",
+  "date": "2026-01-20",
+  "title": "Time zones — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "A time zone is an area that uses the same standard time. Most zones differ from Coordinated Universal Time (UTC) by a whole number of hours.\n\n== Why they exist ==\nRailways in the nineteenth century needed timetables that made sense across long distances. Before that, most towns kept their own local time set by the Sun.\n\n== Oddities ==\nSome zones are offset by half an hour or forty-five minutes. Zone borders often follow national or regional borders rather than lines of longitude.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-postage_stamps",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Postage_stamps",
+  "date": "2026-01-20",
+  "title": "Postage stamps — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "A postage stamp is a small printed paper that shows postage has been paid.\n\n== First stamp ==\nThe first adhesive postage stamp, the Penny Black, was issued in the United Kingdom in May 1840.\n\n== Collecting ==\nStamp collecting is called philately. Printing errors make some stamps far more valuable than their face value.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-crossword",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Crossword",
+  "date": "2026-01-20",
+  "title": "Crossword — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "A crossword is a word puzzle in which answers to clues are written into a grid of squares, crossing each other.\n\n== History ==\nA puzzle published in the New York World in December 1913, by Arthur Wynne, is usually counted as the first modern crossword.\n\n== Cryptic crosswords ==\nIn cryptic crosswords each clue contains both a definition and a piece of wordplay that leads to the same answer.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-bicycle",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Bicycle",
+  "date": "2026-01-20",
+  "title": "Bicycle — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "A bicycle is a two-wheeled vehicle powered by pedals.\n\n== Development ==\nThe safety bicycle of the 1880s, with two wheels of similar size and a chain drive to the back wheel, set the basic shape that most bicycles still have.\n\n== Gears ==\nGears let the rider pedal at a comfortable rate on hills and on the flat. Lower gears are easier to turn but move the bicycle less far for each turn of the pedals.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-traffic_lights",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Traffic_lights",
+  "date": "2026-01-20",
+  "title": "Traffic lights — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Traffic lights are signals that control traffic at road junctions and crossings with coloured lights.\n\n== Colours ==\nRed means stop, green means go, and amber or yellow warns that the signal is about to change. In some countries red and amber show together before green.\n\n== History ==\nA gas-lit signal was installed outside the Houses of Parliament in London in 1868. Electric traffic lights spread in the United States in the 1910s and 1920s.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-public_libraries",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Public_libraries",
+  "date": "2026-01-20",
+  "title": "Public libraries — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "A public library is a library open to everyone and usually paid for by local or national government.\n\n== Services ==\nBesides lending books, many public libraries offer computers and internet access, newspapers and local history collections, and help with forms and job applications.\n\n== Library cards ==\nBorrowing is usually free with a library card. Libraries often keep records of local newspapers that are hard to find anywhere else.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-kelp",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Kelp",
+  "date": "2026-01-20",
+  "title": "Kelp — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Kelp is a group of large brown seaweeds that grow in cool, shallow coastal waters.\n\n== Kelp forests ==\nSome kelp grows very fast and forms underwater forests that shelter fish, crabs and other sea life.\n\n== Uses ==\nKelp is eaten in many countries and is a source of alginates, which are used to thicken foods such as ice cream.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-compass",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Compass",
+  "date": "2026-01-20",
+  "title": "Compass — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "A magnetic compass has a needle that lines up with the Earth's magnetic field and points roughly north.\n\n== Magnetic and true north ==\nMagnetic north is not the same as the geographic North Pole, and the difference, called declination, changes with place and time. Maps state the declination so that readings can be corrected.\n\n== Interference ==\nNearby iron, steel and electrical equipment can pull a compass needle off course.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-concrete",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Concrete",
+  "date": "2026-01-20",
+  "title": "Concrete — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Concrete is a building material made of cement, water, sand and gravel. It is poured as a paste and hardens over time.\n\n== Hardening ==\nConcrete hardens through a chemical reaction with water, not by drying out. It keeps getting stronger for weeks after it is poured.\n\n== Reinforcement ==\nConcrete is strong when squeezed but weak when stretched, so it is usually reinforced with steel bars.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-sudoku",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Sudoku",
+  "date": "2026-01-20",
+  "title": "Sudoku — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Sudoku is a number puzzle played on a nine-by-nine grid divided into nine boxes.\n\n== Rules ==\nEach row, each column and each box must contain the digits 1 to 9 exactly once. A well-made puzzle has only one solution.\n\n== History ==\nA similar puzzle, Number Place, appeared in American puzzle magazines in the late 1970s. The name Sudoku comes from Japan, where the puzzle became popular in the 1980s.\n"
+   }
+  ]
+ },
+ {
+  "id": "W-calderpedia-facts-pigeons",
+  "site": "calderpedia",
+  "page": "article",
+  "type": "page",
+  "platform": "calderpedia",
+  "url": "calderpedia.org/Pigeons",
+  "date": "2026-01-20",
+  "title": "Pigeons — Calderpedia",
+  "filler": true,
+  "source": "calderpedia",
+  "index": "full",
+  "versions": [
+   {
+    "id": "v1",
+    "cached": true,
+    "body": "Pigeons and doves are birds of the same family. The common city pigeon descends from the rock dove, which nests on cliffs.\n\n== Homing ==\nPigeons can find their way home over long distances. They were used to carry messages in both world wars.\n\n== In cities ==\nLedges on buildings stand in for the cliffs where their wild ancestors nested, which is one reason pigeons do so well in towns.\n\n== See also ==\ncalderpedia.org/Birds_Arent_Real\n"
+   }
   ]
  },
  {
