@@ -96,10 +96,13 @@ function docFields(g, a, v) {
   // Bylines count as authors. A clip's transcript is searchable text, like a caption.
   const by = r.byline.map(b => { const x = g.w.accounts.get(b); return x ? `${x.handle} ${x.displayName}` : String(b); }).join(" ");
   const said = r.video ? transcriptOf(g.w, r.video) : "";
+  // Comments are indexed, but weakly: who wrote them and what they said.
+  const cm = asArray(r.comments).map(c => { const x = g.w.accounts.get(c.account); return `${x ? `${x.handle} ${x.displayName}` : ""} ${c.text || ""}`; }).join(" ");
   return {
     title: tokenize(r.title),
     author: tokenize(`${acc ? `${acc.handle} ${acc.displayName}` : ""} ${by}`),
     body: tokenize(`${r.body} ${said} ${a.url || ""}`),
+    comments: tokenize(cm),
     phrase: normalize(`${r.title} ${r.body} ${said} ${a.url || ""}`).replace(/\s+/g, " "),
     r,
   };
@@ -114,6 +117,20 @@ function keywordHit(a, qNorm, qTerms) {
     if (kt.length && kt.every(t => qTerms.some(q => q.includes(t)))) return true;
   }
   return false;
+}
+
+/** The body around the first hit; a comment when only a comment matched. */
+function resultSnippet(g, r, terms) {
+  const low = normalize(r.body || "");
+  if (!terms.some(t => low.includes(t[0]))) {
+    for (const c of asArray(r.comments)) {
+      const handle = g.w.accounts.get(c.account)?.handle || "";
+      const name = g.w.accounts.get(c.account)?.displayName || "";
+      const text = normalize(`${handle} ${name} ${c.text || ""}`);
+      if (terms.some(t => text.includes(t[0]))) return snippet(`Comment by ${handle || "a reader"}: ${c.text || ""}`, terms);
+    }
+  }
+  return snippet(r.body, terms);
 }
 
 function snippet(body, terms) {
@@ -178,6 +195,7 @@ function run(g, query, opts, partial) {
             if (f.title.has(t)) w = Math.max(w, 3);
             else if (f.author.has(t)) w = Math.max(w, 2);
             else if (f.body.has(t)) w = Math.max(w, 1);
+            else if (f.comments.has(t)) w = Math.max(w, 0.5);
           }
           if (!w && forgiving) w = fuzzyHas(f.title, variants) ? 1.5 : fuzzyHas(f.author, variants) ? 1 : fuzzyHas(f.body, variants) ? 0.5 : 0;
           if (w) { matched++; weight += w; }
@@ -215,7 +233,7 @@ function run(g, query, opts, partial) {
           }
         } else {
           const hit = evaluate(getVersion(a, vid), false);
-          if (hit) results.push({ artifact: a.id, title: hit.f.r.title, snippet: snippet(hit.f.r.body, terms), url: a.url,
+          if (hit) results.push({ artifact: a.id, title: hit.f.r.title, snippet: resultSnippet(g, hit.f.r, terms), url: a.url,
             platform: a.platform, date: shownDate(g, a, hit.f.r).date, cached: false, versionId: vid, locked: false, score: hit.score,
             ...(partial ? { partial: true } : {}) });
         }
@@ -224,7 +242,7 @@ function run(g, query, opts, partial) {
     // Cached versions (never in the partial fallback)
     if (!partial) for (const v of cachedVersions(g, a)) {
       const hit = evaluate(v, true);
-      if (hit) results.push({ artifact: a.id, title: hit.f.r.title, snippet: snippet(hit.f.r.body, terms), url: a.url,
+      if (hit) results.push({ artifact: a.id, title: hit.f.r.title, snippet: resultSnippet(g, hit.f.r, terms), url: a.url,
         platform: a.platform, date: hit.f.r.date, cached: true, versionId: v.id, locked: false, score: hit.score });
     }
   }

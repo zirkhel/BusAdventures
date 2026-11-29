@@ -13,6 +13,7 @@ import { settingsApp } from "./apps/settings.js";
 import { newsApp } from "./apps/news.js";
 import { Tips } from "./tips.js";
 import { ContextSystem, registerDefaultActions } from "./context.js";
+import { isBackgroundAccount } from "../core/world.js";
 import { resolveBrowse, toggleBookmark, isBookmarked, stepTextSize, migrateBrowser } from "../core/browser.js";
 import { canonicalUrl } from "../core/sites.js";
 
@@ -236,12 +237,15 @@ export class Phone {
   toggleFriend(id) {
     if (!this.g.w.accounts.has(id)) return;
     const list = this.g.s.friends || [];
-    this.g.s.friends = this.isFriend(id) ? list.filter(x => x !== id) : [...list, id];
+    const was = this.isFriend(id);
+    this.g.s.friends = was ? list.filter(x => x !== id) : [...list, id];
     this.g.emit("state", { action: "friend" });
+    this.toast(was ? "Removed from friends." : "Added to friends.");
     this.refresh();
   }
 
   friendButton(id) {
+    if (isBackgroundAccount(this.g.w, id)) return null;
     return h("button.btn", { onclick: () => this.toggleFriend(id) }, this.isFriend(id) ? "Remove friend" : "Add friend");
   }
 
@@ -591,11 +595,12 @@ export class Phone {
    * @param {string} title
    * @param {{label:string, icon?:string, run:()=>void, secondary?:boolean}[]} items
    */
-  actionSheet(title, items) {
+  actionSheet(title, items, note = null) {
     const t = String(title || "");
     const box = h("div.sheet.ctx-sheet", { role: "dialog", "aria-label": t },
       h("div.sheet-grab"),
       t ? h("div.ctx-title", t.length > 70 ? t.slice(0, 69) + "…" : t) : null,
+      note ? h("div.ctx-note.muted", note) : null,
       items.map(it => h("button.sheet-item.ctx-item", { class: it.secondary ? "secondary" : "", onclick: () => { this.closeOverlay(); it.run(); } },
         it.icon ? icon(it.icon) : null, h("span", it.label))),
       h("button.sheet-item.cancel", { onclick: () => this.closeOverlay() }, "Cancel"));
