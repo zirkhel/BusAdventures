@@ -61,6 +61,17 @@ export function buildWorld(raw) {
 }
 
 /** Poster and key-frame image ids of a video. */
+/**
+ * Background accounts: ordinary commenters and guestbook signers who fill the world but lead nowhere.
+ * Set by pool; an account can opt in or out with "background": true/false (a later mystery can promote one).
+ */
+const BACKGROUND_POOLS = new Set(["news-comments", "eastfieldnotes-comments", "walts-guestbook"]);
+export function isBackgroundAccount(w, id) {
+  const acc = id ? w.accounts.get(id) : null;
+  if (!acc) return false;
+  return acc.background ?? BACKGROUND_POOLS.has(acc.pool);
+}
+
 export function videoImages(w, id) {
   const v = w.videos.get(id);
   return v ? [v.poster, ...asArray(v.frames).map(f => f.image)].filter(Boolean) : [];

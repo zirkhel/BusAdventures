@@ -406,6 +406,7 @@ button.bar-title { text-align: left; }
 .soc-names .handle { color: var(--ink2); font-size: 14px; }
 .ctx-sheet { background: rgba(245,245,248,.98); border-radius: 18px; padding: 6px 0 0; gap: 0; max-height: 78%; overflow: auto; }
 .sheet-grab { width: 38px; height: 5px; border-radius: 3px; background: #c9ccd2; margin: 4px auto 6px; flex: none; }
+.ctx-note { font-size: 13px; text-align: center; padding: 8px 18px; border-bottom: 1px solid var(--line); }
 .ctx-title { font-size: 15px; font-weight: 600; color: var(--ink); text-align: center; padding: 4px 18px 10px; border-bottom: 1px solid var(--line); word-break: break-word; }
 .ctx-sheet .sheet-item { background: transparent; }
 .ctx-item { display: flex; align-items: center; gap: 14px; text-align: left; font-size: 17px; color: var(--ink); padding: 0 20px; min-height: 54px; border-bottom: 1px solid var(--line); }
