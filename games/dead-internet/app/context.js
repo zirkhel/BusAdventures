@@ -13,7 +13,6 @@
 //    have a `when` test. Tests may only use what the player can already see or do anyway.
 
 import { h, icon } from "./ui.js";
-import { isBackgroundAccount } from "../core/world.js";
 
 /** @typedef {{type:string, text:string, id?:string|null, alias?:boolean, image?:string, artifact?:string, version?:string|null, context?:string}} Ref */
 /** @typedef {{app?:string, artifact?:string, version?:string|null, message?:string, title?:string, selected?:boolean}} Origin */
@@ -27,8 +26,6 @@ import { isBackgroundAccount } from "../core/world.js";
 const WORD = /[\p{L}\p{N}_'’\-]/u;
 const NAMEISH = ["person", "org", "place", "project", "event", "term", "account", "handle"];
 const TEXTISH = [...NAMEISH, "text", "date", "refnum"];
-/** Actions left out for background accounts: nothing to ask, theorise, befriend or message. */
-const BACKGROUND_HIDDEN = /^(ask|theory|friend|message|save|tl-)/;
 
 export class ContextSystem {
   /** @param {any} phone */
@@ -97,15 +94,20 @@ export class ContextSystem {
    */
   open(ref, origin = {}) {
     const p = this.phone;
-    // A background account (an ordinary commenter): only look-ups, and a plain word that it leads nowhere.
-    const background = ["account", "handle"].includes(ref.type) && isBackgroundAccount(p.g.w, ref.id);
-    const items = this.actionsFor(ref, origin).filter(a => !background || !BACKGROUND_HIDDEN.test(a.id)).map(a => ({
+    // Account names open their public profile/card, regardless of narrative role.
+    // Selected excerpts retain the normal text tools.
+    if (!origin.selected && ["account", "handle"].includes(ref.type) && p.g.w.accounts.has(ref.id)) {
+      investigateRef(ref, p);
+      p.openAccount(ref.id);
+      return;
+    }
+    const items = this.actionsFor(ref, origin).map(a => ({
       label: typeof a.label === "function" ? a.label(ref, p) : a.label, icon: a.icon,
       run: () => { if (a.investigates !== false) investigateRef(ref, p); a.run(ref, origin, p); } }));
     if (origin.message && !p.isSaved({ message: origin.message }))
       items.push({ label: "Save this message to Casebook", icon: "bookmark", run: () => p.saveEvidence({ message: origin.message }), secondary: true });
     const title = ref.type === "image" ? (p.g.w.images.get(ref.image)?.caption || "Image") : ref.text;
-    p.actionSheet(title, items, background ? "Just someone in the comments. Nothing here leads anywhere." : null);
+    p.actionSheet(title, items);
     if (ref.type === "image") p.tips?.trigger("image");
   }
 

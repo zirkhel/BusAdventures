@@ -249,6 +249,21 @@ export class Phone {
     return h("button.btn", { onclick: () => this.toggleFriend(id) }, this.isFriend(id) ? "Remove friend" : "Add friend");
   }
 
+  accountMoreButton(id) {
+    return h("button.btn", { onclick: () => {
+      const account = this.g.w.accounts.get(id);
+      if (!account) return;
+      const query = account.handle || account.displayName;
+      this.actionSheet(account.displayName || query, [
+        { label: "Search with Seeker", icon: "search", run: () => this.search(query) },
+        ...[...this.platformApp].map(([platform, app]) => ({
+          label: `Search ${this.g.w.platforms.get(platform)?.name || platform}`, icon: "search",
+          run: () => this.apps[app].search(query),
+        })),
+      ]);
+    } }, "More");
+  }
+
   openAccount(accId) {
     const pid = this.g.w.profileOf.get(accId);
     if (pid) this.openArtifact(pid, undefined, "connect");

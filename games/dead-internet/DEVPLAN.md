@@ -82,3 +82,9 @@ Oppdatert etter Anders sin instruks 26. november 2026: **Ingen tester skal kjør
 - Friends er spillerens egen kontoliste på tvers av apper, uten forespørsler, tillitseffekter eller skjulte identitetskoblinger. Legg til/fjern via kontoens kontekstmeny eller profil; listen nås fra Connect og Messages. Gamle lagringer får tom liste; Start over nullstiller den.
 - Calderpedia har lys bakgrunn, formaterte overskrifter også på forsiden og lesbare artikkellenker i stedet for rå URL-er med understreker. Seks nye allmenne artikler om regnbuer, skuddår, sekskanter, månelys, skygger og papirbretting ligger i delt universinnhold, uten saksstøtte eller markering i grensesnittet.
 - Ingen tester, validator, simulator eller mobilkontroll kjørt etter brukerens instruks.
+
+## Kontonavigasjon — 1. desember
+
+- Trykk på kontonavn/brukernavn åpner offentlig profil eller kontokort direkte, uavhengig av fortellerrolle. Markerte tekstutdrag beholder tekstverktøyene.
+- Kontokort og profilsider samler Seeker- og avissøk under More. Beskjeden som fortalte at bakgrunnskontoer ikke leder noe sted er fjernet. Eksisterende kontakt- og venneregler er beholdt.
+- Ingen tester eller mobilkontroll kjørt, etter instruks.

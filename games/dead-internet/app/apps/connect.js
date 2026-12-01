@@ -79,7 +79,7 @@ export function connectApp(phone) {
     const art = renderArtifact(phone, v);
     if (v.cached) art.prepend(h("div.cache-banner", h("b", "Archive copy"), ` Copy from ${fmtDate(v.date)}.`));
     if (v.type === "profile" && !v.cached && v.author) {
-      art.append(phone.friendButton(v.author));
+      art.append(phone.friendButton(v.author), phone.accountMoreButton(v.author));
       const contact = g.contacts().find(id => w.characters.get(id)?.account === v.author);
       if (contact) art.append(h("button.btn", { onclick: () => phone.push("messages", { kind: "thread", id: contact }) }, "Send message"));
       const posts = postsBy(v.author);
@@ -107,7 +107,7 @@ export function connectApp(phone) {
       phone.friendButton(id),
       contact ? h("button.btn", { onclick: () => phone.push("messages", { kind: "thread", id: contact }) }, "Send message")
         : h("p.muted", "Direct messages are unavailable for this account."),
-      h("button.btn", { onclick: () => phone.search(acc.handle || acc.displayName) }, "Search for this account"),
+      phone.accountMoreButton(id),
       h("details", h("summary.section-title", "View posts"),
         posts.length ? posts.map(({ a, v }) => h("button.post-card", { onclick: () => phone.openArtifact(a.id) },
           h("div", h("b", v.title || "Post"), v.date ? h("div.muted", fmtDate(v.date)) : null)))
