@@ -88,3 +88,7 @@ Oppdatert etter Anders sin instruks 26. november 2026: **Ingen tester skal kjør
 - Trykk på kontonavn/brukernavn åpner offentlig profil eller kontokort direkte, uavhengig av fortellerrolle. Markerte tekstutdrag beholder tekstverktøyene.
 - Kontokort og profilsider samler Seeker- og avissøk under More. Beskjeden som fortalte at bakgrunnskontoer ikke leder noe sted er fjernet. Eksisterende kontakt- og venneregler er beholdt.
 - Ingen tester eller mobilkontroll kjørt, etter instruks.
+
+## Case 2 — manusforslag 1. desember
+
+[Everyone Says So](docs/CASE2-EVERYONE-SAYS-SO.md) er skrevet til designgjennomgang. Selvstendig kildekjedemysterium med Salty’s som foreslått utgangspunkt; fem aktive kontakter (inkludert Dana og Owen), full dialog, 28 artefaktgrupper, tre undersøkelsesveier og fem utfallsrammer med en offentlig/privat konsekvensakse. Nye personer, hendelser og innsendingsmekanikk er forslag, ikke godkjent kanon. Ingen spillkode endret eller tester kjørt.
