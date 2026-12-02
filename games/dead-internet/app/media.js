@@ -48,6 +48,15 @@ export function img(id, o = {}) {
 }
 
 /** Round avatar: the account's avatar image, or initials. */
+/** An avatar that opens the profile picture full size in the image viewer (a plain avatar when there is none). */
+export function avatarOpen(phone, accountId, size = 40, opts = {}) {
+  const w = phone.g.w;
+  const image = accountId ? w.accounts.get(accountId)?.avatar : null;
+  const picture = avatar(w, accountId, size);
+  if (!image) return picture;
+  return h("button.avatar-open", { "aria-label": w.images.get(image)?.caption || "Profile picture", onclick: e => { e.stopPropagation(); phone.viewImage(image, opts); } }, picture);
+}
+
 export function avatar(w, accountId, size = 40) {
   const acc = accountId ? w.accounts.get(accountId) : null;
   const style = { width: `${size}px`, height: `${size}px`, fontSize: `${Math.round(size * 0.4)}px` };
