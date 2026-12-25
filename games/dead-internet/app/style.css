@@ -60,13 +60,15 @@ a.lnk:active { opacity: .6; }
 @keyframes drop { from { transform: translateY(-40px); opacity: 0; } }
 
 /* Home screen */
-.home { padding: calc(var(--status-h) + var(--safe-t) + 18px) 18px 0; }
+.home { padding: calc(var(--status-h) + var(--safe-t) + 10px) 18px 0; touch-action: auto; }
+.home-scroll { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; margin: 0 -18px; padding: 8px 18px 18px; }
+.home-scroll::-webkit-scrollbar { display: none; }
 .home-widget { background: rgba(255,255,255,.12); border-radius: 22px; padding: 16px 18px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 .hw-day { font-size: 13px; text-transform: uppercase; letter-spacing: .12em; opacity: .7; }
 .hw-date { font-size: 22px; font-weight: 600; margin-top: 2px; }
 .hw-name { font-size: 13px; opacity: .6; margin-top: 6px; }
-.home-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 8px; margin-top: 24px; flex: 1; align-content: start; }
-.dock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 -8px calc(30px + var(--safe-b)); padding: 14px 10px; background: rgba(255,255,255,.14); border-radius: 30px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.home-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 8px; margin-top: 24px; align-content: start; }
+.dock { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 -8px calc(30px + var(--safe-b)); padding: 14px 10px; background: rgba(255,255,255,.14); border-radius: 30px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
 .dock .app-label { display: none; }
 .app-icon { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .app-tile { width: 62px; height: 62px; border-radius: 16px; display: grid; place-items: center; color: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.25); }

@@ -829,7 +829,8 @@ export class Phone {
         h("span.app-tile.np-tile", { class: `np-${pf.app.theme || pf.id}` }, h("span", pf.app.icon || pf.name.slice(0, 2))), h("span.app-label", pf.app.short || pf.name), h("span.badge")); };
     const appIcon = (id, label, ico) => h("button.app-icon", { "data-app": id, onclick: () => this.openApp(id) },
       h("span.app-tile", { class: `tile-${id}` }, icon(ico)), h("span.app-label", label), h("span.badge"));
-    const scr = h("div.home",
+    // Everything above the dock scrolls: deadlines, recent pages and shortcuts can outgrow the screen.
+    const scr = h("div.home", h("div.home-scroll",
       h("div.home-widget", h("div.hw-day", this.fstr("time.day", { day: this.g.s.day })), h("div.hw-date", `${weekday(this.g.date)}, ${fmtDate(this.g.date)}`),
         this.#deadlineList("hw-deadlines"),
         h("div.hw-row", h("div.hw-name", this.g.s.playerName),
@@ -843,7 +844,7 @@ export class Phone {
           return h("button.app-icon", { "aria-label": `Open ${site.name || site.domain}`, onclick: () => this.browse(site.domain) },
             h("span.app-tile", icon("globe")), h("span.app-label", site.name || site.domain));
         }),
-        appIcon("settings", "Settings", "gear")),
+        appIcon("settings", "Settings", "gear"))),
       h("div.dock",
         appIcon("browser", this.str("apps.browser"), "globe"),
         appIcon("connect", this.str("apps.connect"), "people"),
