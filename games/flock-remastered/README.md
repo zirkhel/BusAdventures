@@ -31,3 +31,4 @@ The row (`S.combo`) counts kills until a zombie gets past and follows the player
 The bridge has five lanes: wrecks close an outer lane now and then, and some climb in over the railing.
 The knife (`kniv`): whoever is about to be eaten uses it. One clip per passenger in `stab_*.glb` (src/blender/knife.py), plus a low one against crawlers and tyres; `CUTS` in main.js holds the moments the blade goes in.
 A hit picks one of eight kinds of spray (`SPLASH`, `KINDS` in main.js) and an amount.
+Before a trip `deal()` shows a card for each passenger (`CARD`, `card_*.webp`) and waits for a press; a new face at a stop gets a card too. In the intro they get off the bus and gather round the driver (`OFF`, `getOff()`).
