@@ -13,7 +13,7 @@ Progress and best scores are stored under `nis-*` in localStorage.
 
 Enemies: walker, runner, brute, crawler, inspector (changes lane), guard (shield), newlyweds (kill one and the other runs), courier (bike), petrol carrier (explodes), the Dispatcher (boss, rolls tyres).
 Pick-ups: shotgun, auto rifle, first aid, coffee (slow motion), extinguisher (pushes everyone back), monthly pass (stops one), stop button (fills the bus meter).
-Passengers: the old man warns of fast ones, the girl in the raincoat finds shells, the nurse makes first aid turn up.
+Passengers: eight, three on board (`ALL`, `FOLK`, `refill()` in logic.js), drawn at random for every trip; a lost one is replaced by a new face at the next stop. Old man: warns of fast ones. Raincoat: throws a shotgun. Nurse: revives turn up. Butcher: a knife at every stop. Bouncer: hits back one time in five. Officer: shoots at a random zombie. Punk: BACKUP fills 1.5 times faster. Hunter: more ammo. Names and texts: `LOST`, `CAN`, `FACE` in main.js. The first three load before the menu, the other five after (`theOthers`).
 
 Credits: three.js (MIT). Instruments: FluidR3 GM by Frank Wen (MIT). Models, textures, animation and music are original.
 BACKUP: every kill fills the button between the arrows. When it turns red, a bus runs over the whole street. It has nothing to do with finishing a stop.

@@ -19,4 +19,6 @@ def knife(k, z0=0):                                                           # 
 k.done(); k = Kit('knife'); knife(k); k.done()
 k = Kit('p_kniv'); k.box((0,0,.12), (.56,.40,.22), 'block', b=.03); k.box((0,0,.235), (.50,.34,.012), 'blocktop', b=.004)      # stuck in a chopping block
 k.M = Matrix.Translation((.02,0,.92)) @ Matrix.Rotation(-.20,4,'Y') @ Matrix.Rotation(pi,4,'X') @ Matrix.Rotation(pi/2,4,'Z') @ Matrix.Scale(1.65,4); knife(k); k.M = Matrix(); k.done()
+k = Kit('cleaver'); k.box((0,0,.045), (.030,.038,.18), 'grip', b=.010); [k.tube((-.0165,0,z),(.0165,0,z),.005,'rivet',n=8) for z in (0,.09)]; k.box((0,-.045,.27), (.010,.155,.27), 'blade', b=.003); k.box((0,-.125,.27), (.006,.012,.268), 'edge', b=.002); k.tube((-.007,.005,.375),(.007,.005,.375),.012,'grip',n=12); k.done()
+k = Kit('pistol'); k.box((0,-.03,.07), (.030,.040,.215), 'black', b=.007); k.box((0,-.005,.05), (.026,.022,.16), 'gun', b=.004); k.M = Matrix.Rotation(.22,4,'X'); k.box((0,.055,-.005), (.028,.12,.052), 'black', b=.008); k.M = Matrix(); k.ring((0,.022,.045),.020,.004,'gun',n=10,k=5); k.box((0,-.053,.165), (.006,.010,.012), 'gun', b=.001); k.done()
 bpy.ops.export_scene.gltf(filepath=f'{ASSETS}/extra.glb', export_format='GLB', export_yup=True); print('KB', os.path.getsize(f'{ASSETS}/extra.glb')//1024)

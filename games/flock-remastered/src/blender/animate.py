@@ -51,14 +51,20 @@ def animate(name, rig, J):
             hx,hy,hz = keys(ph,[(0,(-.16,-.40,1.0)),(.3,(-.16,-.42,1.03)),(.75,(-.36,-.27,1.29)),(1,(-.36,-.27,1.27))]); d = keys(ph,[(0,(.95,-.25,-.1)),(.3,(.95,-.25,-.05)),(.75,(-.42,-.38,.83)),(1,(-.42,-.38,.83))]); P.ik('R','arm',(hx,hy,hz),(-1,.5,-1),d); P.ik('L','arm',(.12+.2*k,-.42+.35*k,1.0-.05*k),(1,.4,-1),(-.6+.7*k,-.5,-.2-.8*k))
         A('idle', idle, 2.6, 16); A('ready', ready, 1.5, 18, False)
         A('walk', walk, 1.05, 20); A('swing', swing, .42, 14, False); A('gunwalk', gun, 1.05, 20); A('fire', fire, .34, 9, False); A('kneel', fall, 1.6, 16, False)
-    elif name in ('raincoat', 'oldman', 'nurse'):
-        st = dict(raincoat=(.24,.95), oldman=(.17,1.1), nurse=(.23,1.0))[name]; hunch = 9 if name == 'oldman' else 2
+    elif name in ('raincoat', 'oldman', 'nurse', 'butcher', 'bouncer', 'cop', 'punk', 'hunter'):
+        st = dict(raincoat=(.24,.95), oldman=(.17,1.1), nurse=(.23,1.0), butcher=(.22,1.1), bouncer=(.24,1.12), cop=(.24,1.0), punk=(.25,1.05), hunter=(.24,1.08))[name]; hunch = {'oldman':9,'punk':5,'hunter':4}.get(name,2)
+        def pistol(P, up, k=0): P.ik('R','arm',(-.05,-.30-.22*up,(1.02+.42*up+.05*k)*h),(-1,.3,-1),(.05,-1,-.75*(1-up)+.35*k)); P.ik('L','arm',(.03,-.27-.22*up,(1.0+.42*up+.04*k)*h),(1,.3,-1),(-.45,-1,-.5*(1-up)+.2*k))
         def walk(P, ph):
             look = 16*sin(2*pi*ph) if name != 'oldman' else 7*sin(2*pi*ph)
             P.torso((.015*S1(ph),0,-.035+.014*C1(ph*2,.1)), (3+hunch*.4,0,5*S1(ph,.25)), (hunch,1.5*S1(ph),-5*S1(ph,.25)), (hunch*.8,-1.5*S1(ph),-4*S1(ph,.25)), (0,0,0), (-hunch*1.1,0,look)); gait(P, J, ph, st[0], .09)
             s = S1(ph,.25)
             if name == 'raincoat': P.ik('L','arm',(.11,-.20,1.17),(1,.3,-1),(-.2,-.6,.7)); P.ik('R','arm',(-.11,-.20,1.17),(-1,.3,-1),(.2,-.6,.7))    # holding the pack straps
             elif name == 'nurse': P.chain('L','arm',(.35,-.36*s,-1),(.08,-.5*s-.35,-1)); P.chain('R','arm',(-.35,.36*s,-1),(-.08,.5*s-.35,-1))
+            elif name == 'butcher': P.chain('L','arm',(.55,-.30*s,-1),(.18,-.42*s-.3,-1)); P.chain('R','arm',(-.55,.30*s,-1),(-.18,.42*s-.3,-1))
+            elif name == 'bouncer': P.chain('L','arm',(.62,-.24*s,-1),(.10,-.35*s-.35,-1)); P.ik('R','arm',(-.34*h,-.20+.03*s,1.18*h),(-1,.4,-.8),(-.20,.30,1))      # the bat over the shoulder
+            elif name == 'cop': pistol(P, 0)
+            elif name == 'punk': P.chain('L','arm',(.40,-.42*s,-1),(-.10,-.5*s-.55,-1)); P.chain('R','arm',(-.40,.42*s,-1),(.10,.5*s-.55,-1))
+            elif name == 'hunter': P.ik('R','arm',(-.13,-.21,1.24*h),(-1,.3,-1),(.2,-.5,.8)); P.chain('L','arm',(.36,-.30*s,-1),(.08,-.42*s-.35,-1))        # a thumb under the rifle sling
             else: P.chain('L','arm',(.3,-.2*s,-1),(.05,-.3*s-.3,-1)); P.ik('R','arm',(-.03,-.27,1.22),(-1,.2,-1),(.7,-.3,.5))
         def scared(P, ph):
             t = 2*S1(ph*3); P.torso((0,.05,-.13), (6,0,t), (14,0,t), (16,0,-t), (0,0,0), (-6,0,4*S1(ph)))
@@ -70,6 +76,9 @@ def animate(name, rig, J):
         def idle(P, ph):
             P.torso((.01*S1(ph),0,-.03+.006*C1(ph)),(1,0,0),(hunch,0,0),(hunch*.8,0,0),(0,0,0),(-hunch*1.1,0,24*S1(ph))); [P.feet(S,(J['an'+S][0]*1.1,J['an'+S][1]+x*.03,J['an'+S][2])) for S,x in (('L',1),('R',-1))]
             for S,x in (('L',1),('R',-1)): P.ik(S,'arm',(x*.07,-.23,1.12*h),(x,.2,-1),(-x*.6,-.4,.3))
+        def shoot(P, ph):
+            up = keys(ph,[(0,0.),(.30,1.),(.74,1.),(1,0.)]); k = keys(ph,[(0,0.),(.40,0.),(.45,1.),(.62,.1),(1,0.)]); P.torso((0,-.03*up,-.05-.03*up),(3,0,0),(4-4*k,0,0),(3-5*k,0,0),(0,0,0),(-4,0,0)); P.feet('L',(J['anL'][0]*1.2,J['anL'][1]-.16,J['anL'][2])); P.feet('R',(J['anR'][0]*1.3,J['anR'][1]+.16,J['anR'][2]+.01),8); pistol(P, up, k)
+        if name == 'cop': A('shoot', shoot, 1.1, 24, False)
         A('idle', idle, 3.0, 18); A('walk', walk, st[1], 20); A('scared', scared, 1.2, 16); A('taken', taken, 1.3, 20, False)
     elif name == 'soldier':
         def guardfeet(P): P.feet('L',(J['anL'][0]*1.15,J['anL'][1]-.05,J['anL'][2])); P.feet('R',(J['anR'][0]*1.2,J['anR'][1]+.05,J['anR'][2]),4)
@@ -149,7 +158,7 @@ def animate(name, rig, J):
         A('walk', walk, .56 if run else 1.35 if br else 1.15, 20); A('hit', hit, .4, 9, False); A('die', die, .85, 18, False); A('grab', grab, .7, 12)
 
 # ── the knife: one way of using it for each passenger. `low` is the same thing against something that crawls. ──
-STAB = dict(oldman=1.75, raincoat=1.5, nurse=1.35)
+STAB = dict(oldman=1.75, raincoat=1.5, nurse=1.35, butcher=1.5, bouncer=1.5, cop=1.4, punk=1.5, hunter=1.7)
 def stab(name, rig, J):
     h = J['top'][2]/1.8
     def stand(P, lean, turn, low, sink=0, step=.30): P.torso((0,-.14*lean-.10*low,-.05-.06*lean-.34*low-sink), (10*lean+22*low,0,turn), (10*lean+16*low,0,turn*.6), (8*lean+10*low,0,turn*.5), (0,0,0), (-14*lean-14*low,0,-turn*1.1)); P.feet('L',(J['anL'][0]*1.2,J['anL'][1]-step,J['anL'][2])); P.feet('R',(J['anR'][0]*1.3,J['anR'][1]+.24,J['anR'][2]+.03),16)
@@ -165,5 +174,21 @@ def stab(name, rig, J):
         tw = keys(ph,[(0,0.),(.16,38.),(.30,-34.),(.44,-40.),(.60,26.),(.74,12.),(1,0.)]); k = keys(ph,[(0,0.),(.16,.2),(.30,.7),(.44,.3),(.60,1.1),(.72,.5),(1,0.)]); stand(P, k, tw, low)
         T(P,'R', keys(ph,[(0,(-.12,-.2,1.1)),(.16,(.20,-.26,1.40)),(.24,(0,-.52,1.40)),(.31,(-.40,-.40,1.38)),(.46,(-.32,.02,1.36)),(.60,(.0,-.56,1.42)),(.68,(.0,-.55,1.42)),(.80,(-.24,-.16,1.10)),(1,(-.20,-.10,.88))]), keys(ph,[(0,(0,-1,0)),(.16,(1,-.5,.05)),(.24,(.35,-1,0)),(.31,(-.8,-.8,0)),(.46,(.0,-1,.1)),(.68,(.05,-1,.08)),(.80,(0,-.8,-.4)),(1,(0,-.4,-1))]), low, (-1,.4,-.5))
         T(P,'L', keys(ph,[(0,(.14,-.2,1.1)),(.30,(.22,-.26,1.22)),(.60,(.28,-.06,1.12)),(1,(.18,-.10,.90))]), (-.1,-.7,.3), low)
-    f = dict(oldman=oldman, raincoat=raincoat, nurse=nurse)[name]
+    def butcher(P, ph, low):     # one chop, from as high as he can reach, and a second to get it out
+        up = keys(ph,[(0,0.),(.30,1.),(.36,1.),(.44,-1.),(.60,-1.),(.70,-.2),(1,-.5)]); k = .5-.5*up; stand(P, .1+1.15*k, keys(ph,[(0,0.),(.34,-24.),(.44,14.),(.62,14.),(1,0.)]), low, 0, .26)
+        T(P,'R',(lerp(-.16,-.02,k),lerp(.05,-.52,k),lerp(1.82,1.22,k)),(.05,lerp(-.1,-.85,k),lerp(1,-.55,k)),low,(-1,.3,-.3)); T(P,'L',keys(ph,[(0,(.2,-.2,1.1)),(.30,(.12,-.48,1.42)),(.60,(.14,-.42,1.30)),(1,(.24,-.12,.95))]),(-.2,-1,.1),low)
+    def bouncer(P, ph, low):     # the bat, both hands: once across, once down
+        tw = keys(ph,[(0,0.),(.18,-52.),(.30,46.),(.42,30.),(.56,-8.),(.66,6.),(1,0.)]); k = keys(ph,[(0,0.),(.18,.1),(.30,.8),(.54,-.2),(.66,1.2),(.80,.8),(1,0.)]); stand(P, k, tw, low)
+        p = keys(ph,[(0,(-.30,-.2,1.18)),(.18,(-.42,.02,1.34)),(.24,(-.06,-.46,1.34)),(.30,(.30,-.36,1.34)),(.42,(.22,-.24,1.44)),(.54,(-.02,-.06,1.72)),(.66,(.0,-.50,1.20)),(.80,(.0,-.46,1.16)),(1,(-.30,-.18,1.16))]); d = keys(ph,[(0,(-.2,.3,1)),(.18,(-.7,.7,.4)),(.24,(-.25,-1,.1)),(.30,(.9,-.6,.1)),(.42,(.6,.3,.8)),(.54,(0,.5,1)),(.66,(0,-1,-.25)),(.80,(0,-1,-.35)),(1,(-.2,.3,1))])
+        T(P,'R',p,d,low,(-1,.4,-.5)); L = keys(ph,[(0,1.),(.12,0.),(.82,0.),(1,1.)]); T(P,'L',(lerp(p[0]+.07,.30,L),lerp(p[1]+.03,-.1,L),lerp(p[2]-.07,1.0,L)),(d[0]-.3,d[1],d[2]) if L < .5 else (0,-.5,-1),low,(1,.4,-.5))
+    def cop(P, ph, low):         # by the book: two short ones, elbow in
+        a = keys(ph,[(0,0.),(.16,-.3),(.26,1.),(.38,0.),(.46,-.2),(.56,1.),(.70,.2),(1,0.)]); stand(P, .25+.65*max(a,0), 20*a-8, low); T(P,'R',(lerp(-.20,-.03,a),lerp(-.10,-.52,a),lerp(1.06,1.20,a)),(.05,-1,.12),low); T(P,'L',(.10,-.40,1.40),(-.3,-.8,.5),low)
+    def punk(P, ph, low):        # a boot first, then the knife
+        kick = keys(ph,[(0,0.),(.12,.3),(.24,1.),(.32,.9),(.44,0.),(1,0.)]); k = keys(ph,[(0,0.),(.24,-.5),(.44,.2),(.60,1.15),(.72,.8),(1,0.)]); tw = keys(ph,[(0,0.),(.24,-12.),(.46,-30.),(.60,28.),(.74,14.),(1,0.)]); stand(P, k, tw, low)
+        if kick > .02 and not low: r = P.root('R','leg')[1]; P.ik('R','leg',(lerp(J['anR'][0]*1.3,-.06,kick),lerp(J['anR'][1]+.24,-.74,kick),lerp(J['anR'][2],.98,kick)),(0,-1,.4),(0,-.35-.2*kick,-.6+1.3*kick))
+        T(P,'R',keys(ph,[(0,(-.2,-.15,1.05)),(.24,(-.34,.05,1.10)),(.46,(-.34,.14,1.22)),(.60,(-.02,-.56,1.28)),(.72,(-.02,-.54,1.26)),(1,(-.22,-.12,.92))]),keys(ph,[(0,(0,-1,-.3)),(.46,(.1,-1,.1)),(.72,(.1,-1,0)),(1,(0,-.5,-1))]),low); T(P,'L',keys(ph,[(0,(.2,-.2,1.1)),(.24,(.34,-.12,1.30)),(.60,(.30,.02,1.15)),(1,(.22,-.12,.95))]),(0,-.8,.4),low)
+    def hunter(P, ph, low):      # a hand on the shoulder, one push, and he waits until it is over
+        k = keys(ph,[(0,0.),(.24,.35),(.34,.25),(.46,1.),(.76,.95),(.86,.4),(1,0.)]); stand(P, k, keys(ph,[(0,0.),(.34,-20.),(.46,18.),(.76,18.),(1,0.)]), low)
+        T(P,'R',keys(ph,[(0,(-.18,-.15,.98)),(.34,(-.27,.08,1.16)),(.46,(-.03,-.52,1.28)),(.76,(-.03,-.52,1.27)),(.88,(-.2,-.2,1.1)),(1,(-.2,-.12,.9))]),keys(ph,[(0,(0,-.7,-.7)),(.34,(.1,-1,.05)),(.76,(.1,-1,.05)),(1,(0,-.5,-1))]),low); T(P,'L',keys(ph,[(0,(.14,-.2,1.1)),(.22,(.16,-.50,1.44)),(.76,(.15,-.46,1.42)),(.88,(.16,-.52,1.32)),(1,(.2,-.12,.92))]),(-.2,-1,.1),low)
+    f = dict(oldman=oldman, raincoat=raincoat, nurse=nurse, butcher=butcher, bouncer=bouncer, cop=cop, punk=punk, hunter=hunter)[name]
     for n, low in (('stab',0),('stablow',1)): action(rig, J, n, lambda P, ph: f(P, ph, low), STAB[name], 42, False)

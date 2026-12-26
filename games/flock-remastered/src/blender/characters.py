@@ -358,9 +358,74 @@ def nurse():
     pal = dict(SKINH, skin=('#7d5138','#643e2a',.58,0,'skin'), scrub=('#3e8f8c','#2f716f',.9,0,'weave'), cardi=('#d8d0c0','#b7ae9c',.92,0,'weave'), shoe=('#e4e0d6','#bab6aa',.7,0,'x'), hair=('#1f1815','#120d0b',.8,0,'hair'), tube=('#23262a','#17191c',.4,0,'x'), steel=('#c8ccd0','#9a9ea4',.25,1,'metal'), bag=('#b7332f','#8f2522',.7,0,'weave'), heart=('#f2ece0','#ddd5c5',.7,0,'x'))
     return J, sc, painter(pal, dirt=.16, feet=.2), 7500, 1024
 
-CAST = dict(soldier=soldier, inspector=inspector, guard=guard, bride=bride, boss=boss, hero=hero, walker=walker, runner=runner, brute=brute, crawler=crawler, raincoat=raincoat, oldman=oldman, nurse=nurse)
+# ── five more passengers. The camera sits behind them, so each has to be known from the back. ──
+def seat(sc, J, m, r): sc.ell(m, 'hips', J['hips']+V(0,.01,-.045), (.155*r+.012,.115*r+.014,.095), .012)      # trousers up to the belt
+def butcher():
+    J = joints(1.03, 1.24); sc = Sculpt(); torso(sc, J, 'shirt', 1.24, belly=1.25, chest=1.05); c = J['chest']; hd = J['head']; h = J['hips']; seat(sc, J, 'pants', 1.24); head(sc, J, s=1.1, jaw=1.25, nose=1.1, brow=1.15, hairy='hair')
+    for S, x in (('L',1),('R',-1)):
+        arm(sc, J, S, 'shirt', 'shirt', 1.32, bare=.18, rl=1.45); hand(sc, J, S, s=1.2, fist=True); leg(sc, J, S, 'pants', 'boot', 1.2)
+        sc.cone('strap', 'chest', c+V(x*.10,-.165,.17), c+V(x*.09,.14,.23), .026, k=.004, sq=(1,.6,1)); sc.cone('strap', [('chest',.5),('spine',.5)], c+V(x*.10,.150,.2), c+V(-x*.13,.178,-.13), .028, k=.004, sq=(1,.6,1))       # crossed at the back
+    sc.box('apron', [('spine',.6),('hips',.4)], c+V(0,-.215,-.19), (.17,.02,.25), .02, R=(5,0,0), r=.03); sc.cone('apron', [('hips',.6),('thighL',.2),('thighR',.2)], h+V(0,-.10,-.06), h+V(0,-.12,-.36), .16, .19, .03, sq=(1,.45,1))
+    sc.torus('strap', [('hips',.5),('spine',.5)], h+V(0,-.02,.06), (.205,.185,1), .022, .006); sc.box('strap', [('hips',.5),('spine',.5)], h+V(0,.175,.055), (.05,.02,.028), .006, r=.01); [sc.cone('strap', 'hips', h+V(x*.02,.18,.04), h+V(x*.05,.185,-.10), .012, k=.003) for x in (-1,1)]
+    q = lambda x,y,z: hd+V(x,y,z)*1.1; sc.ell('hair', 'head', q(0,.03,.09), (.094,.09,.075), .01); sc.cyl('hat', 'head', q(0,.012,.205), (.105,.115,.045), .006, R=(-5,0,0), r=.012); sc.torus('band', 'head', q(0,.012,.168), (.104,.114,1), .012, .003, R=(-5,0,0))
+    for x in (-1,1): sc.cone('hair', 'head', q(0,-.108,.047), q(x*.052,-.092,.034), .015, .007, .006)
+    sc.folds = {'shirt': cloth(.0055, 9), 'apron': cloth(.0055, 8), 'pants': cloth(.007, 10), 'skin': fleshy(.0014), 'hair': lambda p,d: .003*noise(p, 95, 2)}
+    pal = dict(SKINH, skin=('#cf9478','#b27459',.6,0,'skin'), shirt=('#e9e4da','#c9c2b4',.9,0,'weave'), apron=('#f1ece2','#d5cdbd',.75,0,'weave'), strap=('#a5282c','#7c1a1e',.75,0,'weave'), pants=('#3c4654','#2b333f',.9,0,'plaid'), boot=('#e2ded4','#b5b0a4',.4,0,'x'), hair=('#6b3f24','#4a2a17',.85,0,'hair'), hat=('#f3efe6','#d9d3c6',.8,0,'weave'), band=('#a5282c','#7c1a1e',.75,0,'weave'))
+    return J, sc, painter(pal, [(0,-.3,1.12,.17,.95),(.1,-.3,.86,.11,.9),(-.2,.16,1.3,.07,.7)], .02, dirt=.12, feet=.2), 7500, 768
+
+def bouncer():
+    J = joints(1.08, 1.34); sc = Sculpt(); torso(sc, J, 'bomber', 1.34, belly=.5, chest=1.16); c = J['chest']; hd = J['head']; h = J['hips']; head(sc, J, s=1.08, jaw=1.3, nose=1.12, brow=1.25, hairy='hair'); sc.cone('skin', [('neck',.6),('chest',.4)], c+V(0,.03,.2), hd+V(0,.03,.03), .10, .085, .03)
+    for S, x in (('L',1),('R',-1)): arm(sc, J, S, 'bomber', 'bomber', 1.42, cuff='rib'); hand(sc, J, S, 'glove', 1.2, fist=True); leg(sc, J, S, 'pants', 'boot', 1.18); sc.cone('lime', 'uarm'+S, J['sh'+S]*.52+J['el'+S]*.48, J['sh'+S]*.36+J['el'+S]*.64, .104, .100, .003)
+    sc.torus('rib', [('hips',.6),('spine',.4)], h+V(0,-.0,.03), (.185,.150,1), .03, .01); sc.torus('rib', [('chest',.6),('neck',.4)], c+V(0,.01,.235), (.10,.098,1), .026, .01, R=(-12,0,0)); sc.box('lime', 'chest', c+V(0,.196,.085), (.135,.022,.042), .004, R=(-4,0,0), r=.008); [sc.box('bomber', 'chest', c+V(-.10+i*.0335,.219,.083), (.009,.007,.021), .001, R=(-4,0,0), r=.003) for i in range(7)]
+    q = lambda x,y,z: hd+V(x,y,z)*1.08; sc.ell('stubble', 'head', q(0,.022,.135), (.088,.100,.094), .008)
+    for x in (-1,1): sc.ell('stubble', 'head', q(x*.05,-.05,.012), (.028,.03,.03), .015)
+    sc.cone('wire', 'head', q(.086,.0,.10), q(.075,.06,.0), .0055, k=.002); sc.cone('wire', 'head', q(.075,.06,.0), q(.05,.09,-.06), .0055, k=.002)      # earpiece
+    sc.folds = {'bomber': cloth(.0085, 7), 'pants': cloth(.0065, 10), 'skin': fleshy(.0014), 'rib': lambda p,d: .002*np.sin(np.arctan2(p[:,1],p[:,0])*60)}
+    pal = dict(SKINH, skin=('#8a5a3e','#6e452e',.58,0,'skin'), stubble=('#5a3a29','#472d20',.75,0,'hair'), hair=('#1f1713','#130d0a',.85,0,'hair'), bomber=('#24262c','#16171b',.5,0,'x'), rib=('#15161a','#0e0f12',.9,0,'weave'), lime=('#c6e03a','#a9c42a',.5,0,'x'), pants=('#1e2026','#14161a',.88,0,'weave'), boot=('#17171a','#0d0d0f',.35,0,'leather'), glove=('#1a1a1c','#101012',.6,0,'leather'), wire=('#d8d8d8','#bcbcbc',.4,0,'x'))
+    return J, sc, painter(pal, dirt=.10, feet=.2), 7500, 768
+
+def cop():
+    J = joints(1.0, 1.06); sc = Sculpt(); torso(sc, J, 'shirt', 1.08, chest=1.06); c = J['chest']; hd = J['head']; h = J['hips']; head(sc, J, s=1.06, jaw=1.05, hairy='hair')
+    for S, x in (('L',1),('R',-1)): arm(sc, J, S, 'shirt', 'shirt', 1.08, cuff='shirt'); hand(sc, J, S, s=1.05, fist=True); leg(sc, J, S, 'pants', 'boot', 1.04); sc.box('black', [('chest',.7),('uarm'+S,.3)], J['sh'+S]+V(-x*.03,0,.066), (.055,.04,.01), .008, R=(0,x*20,0), r=.008)
+    seat(sc, J, 'pants', 1.08); sc.ell('plate', 'chest', c+V(0,.008,.045), (.206,.158,.170), .012); sc.ell('plate', 'spine', c+V(0,.0,-.10), (.186,.142,.115), .02)
+    for i in range(10): [sc.box('white' if (i+j)%2 else 'black', 'chest', c+V(-.113+i*.025,.166-.0013*(i-4.5)**2,.090-.026*j), (.0125,.010,.013), .001, R=(0,0,-(i-4.5)*3), r=.001) for j in range(2)]
+    sc.torus('belt', 'hips', h+V(0,-.0,.05), (.160,.128,1), .022, .004); sc.box('belt', 'hips', h+V(.165,.0,.0), (.022,.04,.05), .004, r=.01); sc.box('belt', 'hips', h+V(-.07,.128,.045), (.03,.022,.03), .004, r=.008); sc.box('belt', 'hips', h+V(.06,.13,.045), (.022,.022,.035), .004, r=.008); sc.box('belt', 'chest', c+V(.11,-.11,.14), (.022,.02,.04), .004, r=.008)
+    q = lambda x,y,z: hd+V(x,y,z)*1.06; sc.ell('hair', 'head', q(0,.032,.1), (.09,.088,.085), .01); cap(sc, J, s=1.06)
+    sc.folds = {'shirt': cloth(.0055, 9), 'pants': cloth(.0065, 10), 'skin': fleshy(.0012), 'hair': lambda p,d: .003*noise(p, 95, 2)}
+    pal = dict(SKINH, skin=('#d3a083','#b98266',.6,0,'skin'), hair=('#8a6a3e','#6b4f2c',.85,0,'hair'), shirt=('#8fb4dc','#7398c2',.88,0,'weave'), plate=('#16181d','#0e0f13',.65,0,'weave'), black=('#111216','#0b0c0f',.6,0,'x'), white=('#f2f4f6','#d9dde0',.45,0,'x'), pants=('#1d2433','#141926',.9,0,'weave'), boot=('#141416','#0c0c0e',.4,0,'leather'), belt=('#141518','#0c0d0f',.5,0,'leather'), cap=('#141925','#0d1019',.85,0,'weave'), band=('#f0f2f4','#d4d8dc',.6,0,'weave'), visor=('#0d0d10','#08080a',.25,0,'x'), brass=('#e8b650','#b07f2c',.28,1,'metal'))
+    return J, sc, painter(pal, dirt=.12, feet=.2), 7500, 768
+
+def punk():
+    J = joints(.98, .95); sc = Sculpt(); torso(sc, J, 'leather', .98); c = J['chest']; hd = J['head']; h = J['hips']; hem(sc, 1.0); torso(sc, J, 'tee', .90); seat(sc, J, 'tartan', .92); head(sc, J, s=1.05, jaw=.95, nose=.95, hairy='hair')
+    for S, x in (('L',1),('R',-1)):
+        arm(sc, J, S, 'leather', 'leather', 1.04, cuff='leather'); hand(sc, J, S, s=.98, fist=True); leg(sc, J, S, 'tartan', 'boot', .84); sc.cone('boot', 'shin'+S, J['an'+S]+V(0,0,.05), J['an'+S]+V(0,0,.25), .056, .060, .008)
+        for i in range(4): sc.cone('stud', [('chest',.6),('uarm'+S,.4)], J['sh'+S]+V(-x*(.075-i*.028),.012,.062-.006*i), J['sh'+S]+V(-x*(.075-i*.028),.014,.105-.006*i), .010, .002, .002)
+        sc.torus('stud', 'farm'+S, J['wr'+S]*.8+J['el'+S]*.2, (.054,.054,1), .008, .002, R=(0,x*45,0))
+    q = lambda x,y,z: hd+V(x,y,z)*1.05; sc.ell('buzz', 'head', q(0,.022,.135), (.087,.098,.092), .008)
+    for i in range(9):                                                           # the mohawk, spike by spike
+        a = -1.05+i*.33; d = V(0, np.sin(a), np.cos(a)); b = q(0,.022,.135)+d*V(0,.095,.088); sc.cone('mohawk', 'head', b-d*.01, b+d*(.155-.012*abs(i-3)), .023, .006, .010, sq=(.75,1,1))
+    for i in range(3): sc.box('patch', 'chest', c+V(0,.134,.10-.055*i), (.075-.02*(i==1),.012,.011), .002, r=.003)
+    sc.box('patch', 'chest', c+V(.0,.136,.045), (.012,.012,.075), .002, r=.003); sc.torus('stud', [('hips',.6),('spine',.4)], h+V(0,0,.04), (.142,.112,1), .013, .003)
+    for i in range(7): sc.ell('chain', 'hips', h+V(.13+.012*np.sin(i*.9),.05-.02*i,-.03-.045*np.sin(i*.52)), (.010,.012,.010), .001)
+    sc.folds = {'leather': cloth(.006, 9), 'tartan': cloth(.005, 11), 'tee': cloth(.004, 10), 'skin': fleshy(.001), 'mohawk': lambda p,d: .004*noise(p*V(1,.4,.4), 110, 2)}
+    pal = dict(SKINH, skin=('#e0b59c','#c69780',.58,0,'skin'), lip=('#3a1a26','#2a121b',.4,0,'skin'), hair=('#2a1a20','#1c1116',.85,0,'hair'), buzz=('#5e2546','#4a1c37',.8,0,'hair'), mohawk=('#ff2f92','#d81a72',.55,0,'hair'), leather=('#1b1a1d','#0f0e10',.36,0,'leather'), tee=('#e0ddd4','#bdb9ae',.9,0,'weave'), tartan=('#a3222c','#1f1a1c',.9,0,'plaid'), boot=('#161416','#0c0b0c',.35,0,'leather'), stud=('#d4d8dc','#a5a9ae',.25,1,'metal'), chain=('#d4d8dc','#a5a9ae',.25,1,'metal'), patch=('#f0ece0','#cfcabb',.8,0,'x'))
+    return J, sc, painter(pal, dirt=.12, feet=.2), 7500, 768
+
+def hunter():
+    J = joints(.99, 1.04); sc = Sculpt(); torso(sc, J, 'coat', 1.10, belly=.45); c = J['chest']; hd = J['head']; h = J['hips']
+    for S, x in (('L',1),('R',-1)): sc.cone('coat', [('hips',.6),('thigh'+S,.4)], (x*.08,.01,.96), (x*.115,.01,.74), .118, .138, .03)
+    hem(sc, .75); head(sc, J, s=1.07, nose=1.1, brow=1.1, hairy='beard')
+    for S, x in (('L',1),('R',-1)): arm(sc, J, S, 'coat', 'coat', 1.10, cuff='coat'); hand(sc, J, S, s=1.05, fist=True); leg(sc, J, S, 'pants', 'wellies', 1.0); sc.cone('wellies', 'shin'+S, J['an'+S]+V(0,0,.05), J['an'+S]+V(0,0,.27), .058, .070, .01); sc.box('coat', [('hips',.6),('thigh'+S,.4)], h+V(x*.12,-.10,-.06), (.05,.03,.05), .008, r=.012)
+    sc.torus('belt', [('hips',.5),('spine',.5)], h+V(0,-.005,.07), (.172,.146,1), .020, .004); [sc.cyl('shell', [('hips',.5),('spine',.5)], h+V(.165*np.sin(a),.150*np.cos(a),.075), (.012,.012,.030), .002, r=.003) for a in np.linspace(-1.1,1.1,9)]
+    q = lambda x,y,z: hd+V(x,y,z)*1.07; sc.ell('beard', 'head', q(0,-.052,.008), (.066,.054,.056), .02); sc.ell('beard', 'head', q(0,-.06,-.03), (.05,.036,.04), .025); [sc.ell('beard', 'head', q(x*.062,-.02,.045), (.02,.035,.05), .015) for x in (-1,1)]; sc.ell('beard', 'head', q(0,.034,.09), (.09,.088,.08), .01)
+    sc.ell('blaze', 'head', q(0,.014,.175), (.100,.112,.078), .008); sc.ell('blaze', 'head', q(0,-.115,.150), (.072,.062,.009), .008, R=(10,0,0)); [sc.ell('fur', 'head', q(x*.092,.012,.095), (.020,.046,.062), .01) for x in (-1,1)]; sc.ell('fur', 'head', q(0,.098,.105), (.062,.026,.045), .012)
+    sc.folds = {'coat': cloth(.0065, 8), 'pants': cloth(.007, 10), 'skin': fleshy(.0014), 'beard': lambda p,d: .004*noise(p*V(1,1,.25), 95, 2), 'fur': lambda p,d: .006*noise(p, 120, 4)}
+    pal = dict(SKINH, skin=('#c58d6e','#a56f52',.62,0,'skin'), coat=('#55603a','#3a4427',.9,0,'camo'), pants=('#5a4a34','#443726',.92,0,'weave'), wellies=('#2f4a33','#223826',.4,0,'x'), beard=('#8d5a2e','#6a4020',.88,0,'hair'), blaze=('#ff6a12','#e2560a',.75,0,'weave'), fur=('#a58a66','#7d6547',.95,0,'hair'), belt=('#4a2f1c','#352113',.55,0,'leather'), shell=('#c8322a','#a02620',.45,0,'x'))
+    return J, sc, painter(pal, dirt=.16, feet=.25), 7500, 768
+
+CAST = dict(butcher=butcher, bouncer=bouncer, cop=cop, punk=punk, hunter=hunter, soldier=soldier, inspector=inspector, guard=guard, bride=bride, boss=boss, hero=hero, walker=walker, runner=runner, brute=brute, crawler=crawler, raincoat=raincoat, oldman=oldman, nurse=nurse)
 if __name__ == '__main__':
-    from animate import animate
+    from animate import animate, stab
     for name in sys.argv[1:] or CAST:
         bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = 30
         J, sc, paint, tris, N = CAST[name](); enlarge(sc, J); paint.eyes = [q.c for q in sc.P if sc.mats[q.mat] == 'eye']; paint.mouth = J['head']+V(0,-.09,.015); pts = np.array(list(J.values())); big = 1.4 if name in ('brute','guard') else 2.1 if name == 'boss' else 1.35 if name == 'bride' else 1
@@ -370,6 +435,7 @@ if __name__ == '__main__':
         for i, over in enumerate(VARIANTS.get(name, [])):
             keep = dict(paint.pal); paint.pal.update(over); paint.rot = .75 if name == 'soldier' else None; bake(sc, ob, N, paint, f'{OUT}/{name}_v{i}'); paint.pal.clear(); paint.pal.update(keep); paint.rot = None; Image.open(f'{OUT}/{name}_v{i}_col.jpg').resize((768,768)).save(f'{ASSETS}/{name}_{i+1}.webp', quality=82)
         rig = build_rig(name + '_rig', J); skin(ob, rig, sc); animate(name, rig, J)
+        if name in ('butcher','bouncer','cop','punk','hunter'): stab(name, rig, J)
         bpy.ops.export_scene.gltf(filepath=f'{ASSETS}/{name}.glb', export_format='GLB', export_animation_mode='NLA_TRACKS', export_image_format='WEBP', export_image_quality=82, export_optimize_animation_size=True, export_def_bones=False, export_yup=True, export_force_sampling=True)
         if os.environ.get('BLEND'): bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/{name}.blend')
         print('DONE', name, len(ob.data.polygons), 'tris', os.path.getsize(f'{ASSETS}/{name}.glb')//1024, 'KB', flush=True)
