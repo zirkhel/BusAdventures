@@ -25,3 +25,4 @@ While the driver has ammo, the gun answers every zombie. The bat only comes out 
 Difficulty: `DIFF` in logic.js (speed and gaps). Best scores are kept per difficulty. Pick-ups come from a shuffled bag; the auto rifle is always among the first two on a stop.
 The intro has its own score and ambience (`compose.py intro`), cut to `ST` in main.js. `slam()` is the big moment for streaks, multi-kills and perfect runs.
 A trip is one try: lose all three passengers and it starts over at stop 1. There is no continue and no stop select. The best trip is kept per difficulty (`nis-run`).
+`src/feast.js` draws the word GOREFEAST as flesh: letters land, run and burst. Street signs are drawn in `neon()` in worlds.js; the names are twisted versions of Oslo bars, cinemas, cafes and hotels.
