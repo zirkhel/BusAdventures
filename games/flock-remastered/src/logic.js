@@ -26,10 +26,11 @@ export const NIGHT = { name:'NIGHT BUS', night:true, song:'s6', len:56, lanes:[0
 const LEGS = ['city','tunnel','bridge','suburb','depot'];
 export const FOLK = ['oldman','raincoat','nurse'];
 
-// Easy is the pace the game was born with. sp speeds up the street and everyone in it, gap thins the pauses.
-export const DIFF = [{ name:'EASY', sp:1, gap:1 }, { name:'NORMAL', sp:1.3, gap:.92 }, { name:'HARD', sp:1.62, gap:.84 }];
+// Tuned after play: the first set was one step too gentle all the way. sp speeds up the street and everyone in it, gap thins the pauses.
+export const DIFF = [{ name:'EASY', sp:1.2, gap:.95 }, { name:'NORMAL', sp:1.5, gap:.87 }, { name:'HARD', sp:1.9, gap:.78 }];
 
 export let S = null;
+export const restore = s => { S = s; };                                     // back to a finished stop after a film
 let emit = () => {}, serial = 0;
 export const onEvent = fn => { emit = fn; };
 // Solid things in the street (cars, buses). The scenery answers solid(lane, z); nobody walks through one.

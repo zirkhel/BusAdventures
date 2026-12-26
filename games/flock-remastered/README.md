@@ -26,3 +26,4 @@ Difficulty: `DIFF` in logic.js (speed and gaps). Best scores are kept per diffic
 The intro has its own score and ambience (`compose.py intro`), cut to `ST` in main.js. `slam()` is the big moment for streaks, multi-kills and perfect runs.
 A trip is one try: lose all three passengers and it starts over at stop 1. There is no continue and no stop select. The best trip is kept per difficulty (`nis-run`).
 `src/feast.js` draws the word GOREFEAST as flesh: letters land, run and burst. Street signs are drawn in `neon()` in worlds.js; the names are twisted versions of Oslo bars, cinemas, cafes and hotels.
+The ending (`playOutro` in main.js, times in `EN`) plays when the Dispatcher is beaten: `base.glb` (base.py), `soldier.glb` (characters.py soldier) and `compose.py outro`. The base is only fetched once the player is past the bridge.

@@ -1,6 +1,6 @@
 // Music per stop in two synchronised layers (base + heat) and one sprite of effects.
 // Follows the shared Bus Adventures setting: music + effects → effects only → off.
-const SFXV = '?v=5';                       // raise when the sprite is rendered again: sound and index must be from the same run
+const SFXV = '?v=6';                       // raise when the sprite is rendered again: sound and index must be from the same run
 const PAD = .15, LEN = { s1:99.3103448275862, s2:68.57142857142857, s3:55.65217391304348, s4:55.38461538461539, s5:63.1578947368421, s6:65.08474576271186, music_menu:58.18181818181818, rain:7.5, wind:7.5 };
 let ac, master, mus, fx, idx = null, want = null, now = null, heat = -1, stopSting = null;
 const raw = {}, buf = {}, nodes = {};
@@ -39,10 +39,13 @@ export function scene(s, song, retry){
 function once(n, v){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; g.gain.value = v; s.connect(g).connect(mus); s.start(); return () => { try { ramp(g, 0, .2); s.stop(ac.currentTime+1.4); } catch (e) {} }; }
 /** The intro film: score and ambience follow the picture. t is the film's own clock, so a late start or a stall falls into place. */
 let reel = null;
-export function film(t){
-  if (!ac || ac.state !== 'running' || !ok('music_intro') || !ok('intro_amb')) return;
+const REELS = { in:['music_intro','intro_amb'], out:['music_outro','outro_amb'] };
+export const readyReel = act => { REELS[act].forEach(grab); if (ac) REELS[act].forEach(n => decode(n)); };
+export function film(t, act = 'in'){
+  const [score, amb] = REELS[act];
+  if (!ac || ac.state !== 'running' || !ok(score) || !ok(amb)) return;
   if (reel && Math.abs(ac.currentTime-reel.t0-t) < .3) return; if (reel) cutFilm(.05);
-  const src = ['music_intro','intro_amb'].map((n, i) => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; g.gain.value = 0; s.connect(g).connect(i ? fx : mus); s.start(0, Math.min(t, s.buffer.duration-.05)); ramp(g, i ? .62 : .72, .04); return { s, g }; }); reel = { t0:ac.currentTime-t, src };
+  const src = [score, amb].map((n, i) => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; g.gain.value = 0; s.connect(g).connect(i ? fx : mus); s.start(0, Math.min(t, s.buffer.duration-.05)); ramp(g, i ? .62 : .72, .04); return { s, g }; }); reel = { t0:ac.currentTime-t, src };
 }
 export function cutFilm(sec = .5){ if (!reel) return; for (const { s, g } of reel.src){ ramp(g, 0, sec/3); try { s.stop(ac.currentTime+sec*2); } catch (e) {} } reel = null; }
 export function ambience(rain, wind){ if (!ac) return; for (const [n, v] of [['rain', rain], ['wind', wind]]){ if (v > 0 && !nodes[n] && ok(n)) start(n, v, 0, fx); else if (nodes[n]) ramp(nodes[n].g, v, .5); } }

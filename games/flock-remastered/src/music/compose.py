@@ -363,6 +363,32 @@ def intro():
         if i+w < m: o[i:i+w] += pan(filt(r.normal(size=(w,1)).repeat(2,1), 'band', [1700, 4200])*np.exp(-np.arange(w)/160)[:, None], -.5)*r.uniform(.12, .3)
     st = np.interp(T, [0,8.5,8.7,10.6,L_], [0,0,.17,0,0])[:, None]*filt(n2(), 'high', 3000); o += st; save(limit(verb(o, 1.2, .16)*1.5), 'intro_amb', 112)
 
+# ── the ending: hope, then the gate shuts (times as EN in main.js) ─────────
+def outro():
+    ROAD, GATE, YARD, SHUT, FACE, ALL, END = 5.2, 10.4, 15.4, 19.0, 21.6, 25.4, 28.6; L_ = 31.0; m = int(L_*SR); T = np.arange(m)/SR; r = np.random.default_rng(15); K = lambda p, **k: Track(p, 60, **k)
+    st = K(48, human=.02); lo = K(43, human=.02); hn = K(60, human=.02); pno = K(0, human=.012); fl = K(73, human=.02); trem = K(44, human=.01); cho = K(52, human=.02); tai = K(116); timp = K(47); brs = K(61, human=.004); drm = K(0, drum=True, human=.004); bas = K(38, human=.003)
+    for t, ch, b, d in ((0,['D4','F#4','A4'],'D2',2.6),(2.6,['B3','D4','G4'],'G2',2.6),(5.2,['A3','D4','F#4'],'D2',2.6),(7.8,['C#4','E4','A4'],'A2',2.6),(10.4,['D4','F#4','A4','D5'],'D2',2.5),(12.9,['B3','D4','G4'],'G2',2.5)): st.add(t, ch, d+.2, 70+int(t*1.4)); lo.add(t, [b], d+.1, 78)
+    for t, n, d, v in ((.6,'A4',.9,70),(1.5,'D5',1.0,76),(2.6,'B4',1.2,72),(3.9,'G4',1.0,68),(5.2,'F#4',.6,76),(5.85,'A4',.6,78),(6.5,'D5',1.2,86),(7.8,'C#5',.6,84),(8.45,'E5',1.7,90),(10.4,'F#5',1.3,92),(11.7,'E5',.6,84),(12.3,'D5',.6,80),(12.9,'G4',2.2,80)): hn.add(t, n, d, v); fl.add(t, n, d, max(40, v-22)) if t > 5 else None
+    for i in range(24): t = i*.65; c = [('D3','A3','F#4','A3'),('G2','D3','B3','D3'),('D3','A3','F#4','A3'),('A2','E3','C#4','E3'),('D3','A3','D4','A3'),('G2','D3','B3','D3')][min(5, int(t/2.6))]; pno.add(t, c[i%4], .9, 48+i) if t < 15 else None
+    st.add(15.4, ['D4','G4'], 1.4, 60); lo.add(15.5, ['Eb2'], 3.6, 82); trem.add(15.9, ['D5','Eb5'], 2.2, 52); pno.add(16.9, ['A4'], 1.6, 52); trem.add(18.1, ['F5','F#5'], 1.0, 74)
+    timp.add(18.15, 'D2', 1.5, 118); tai.add(18.15, 'C2', 2, 118)
+    lo.add(19.0, ['D2','Eb2'], 2.6, 86); cho.add(19.2, ['D4','Eb4','A4'], 2.5, 70); trem.add(19.4, ['A5','Bb5'], 2.25, 82); [timp.add(19.4+i*.32, 'D2', .3, 64+7*i) for i in range(7)]
+    tai.add(FACE, ['C2','G2'], 2.5, 127); brs.add(FACE, ['D2','D3','G#3'], .8, 127); drm.add(FACE, 49, 2, 122); q = 60/150; n_ = int((ALL-FACE)/q*2)
+    for i in range(n_):
+        t = FACE+i*q/2; u = i/n_; bas.add(t, ['D2','D2','Eb2','D2','F2','D2','G2','G#2'][i%8], q*.42, 84+34*u); drm.add(t, 36, .2, 100+20*u) if i%2 == 0 else None; drm.add(t, 38, .2, 92+28*u) if i%4 == 2 or t > ALL-.9 else None; drm.add(t, 42, .1, 58+36*u)
+    trem.add(FACE+.4, ['D4','A4'], 1.8, 88); trem.add(FACE+2.2, ['F4','Bb4','C#5'], 1.6, 118); brs.add(FACE+2.2, ['Bb2','F3','C#4'], 1.4, 116)
+    tai.add(ALL, ['C2','G2'], 3, 127); brs.add(ALL, ['D2','A2','D3','F3'], 1.6, 127); drm.add(ALL, 49, 3, 124); drm.add(ALL, 36, 1, 127); lo.add(ALL, ['D2'], 4.2, 92); st.add(ALL+.5, ['D3','A3','D4'], 3.4, 66); pno.add(ALL+.9, ['A4'], 2.5, 60); pno.add(ALL+1.8, ['F4'], 2.5, 52)
+    parts = [(st,.07,-.2),(lo,.085,.1),(hn,.07,.15),(pno,.05,-.3),(fl,.028,.35),(trem,.045,.3),(cho,.04,.1),(tai,.10,0),(timp,.085,0),(brs,.075,.1),(drm,.075,0),(bas,.065,0)]
+    x = verb(sum(pan(norm(t.render(L_), g), p) for t, g, p in parts), 3.0, .4); x *= np.interp(T, [0,.5,END+.6,L_], [0,1,1,0])[:, None]; save(limit(x*1.5), 'music_outro', 128)
+    if not hasattr(bus, 'diesel'): bus()                                      # engine, morning birds, wind over the yard
+    d = bus.diesel(11.0, ([0,5.6,7.3,9.0,10.4,11],[48,50,24,23,34,26]), ([0,5.6,6,9,9.6,11],[.6,.6,.1,.15,.6,.2])); d = np.concatenate([d*np.interp(np.arange(len(d))/SR, [0,.4,10.3,10.5,11], [0,1,1,.35,.2]), np.zeros(m)])[:m]; cab = filt(d[:, None].repeat(2, 1), 'band', [40, 1500]); cab /= np.abs(cab).max(); n2 = lambda: r.normal(size=(m, 2))
+    o = cab*.42 + filt(n2(), 'band', [250, 1800])*.05*(1+.4*np.sin(2*np.pi*.13*T))[:, None]
+    for _ in range(26):                                                       # birds go quiet when the gate shuts
+        t0 = r.uniform(.5, 17.6); f0 = r.uniform(2600, 4600); p = r.uniform(-.8, .8); a = r.uniform(.02, .06)
+        for j in range(int(r.integers(2, 6))):
+            w = int(r.uniform(.05, .11)*SR); i = int((t0+j*r.uniform(.11, .15))*SR); q_ = np.arange(w)/w; f = f0*(1+.16*np.sin(q_*np.pi*r.uniform(1, 2.5))); y = np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*q_)**1.5*(1+.3*r.normal(size=w))*a; o[i:i+w] += pan(y[:, None].repeat(2, 1), p)
+    o *= np.interp(T, [0,.3,ALL,ALL+.05,L_], [0,1,1,0,0])[:, None]; save(limit(verb(o, 1.4, .2)*1.5), 'outro_amb', 104)
+
 # ── when everything lands at once ──────────────────────────────────────────
 def slams():
     X = {}; r = np.random.default_rng(8)
@@ -411,6 +437,7 @@ def fx():
     T = t(.8); X['perfect'] = pk(room(sum(np.sin(2*np.pi*f*T)*np.exp(-T*(6+i*2))/(i+1) for i, f in enumerate((1318,1976,2637,3520))) , .6, .4), .4)
     for i in range(2): T = t(.16); X[f'step{i}'] = pk(lp(wn(.16), 700+200*i)*np.exp(-T*55) + bp(wn(.16), 2200, 7000)*np.exp(-T*38)*.16, .45)
     X.update(bus()); X.update(slams())
+    T = t(2.6); m_ = len(T); q_ = np.random.default_rng(31); gz = q_.normal(size=m_); lfo = np.interp(T, np.linspace(0, 2.6, 60), q_.uniform(.4, 1, 60)); X['metalgate'] = pk(room((filt(gz, 'band', [90, 420])*2.4*lfo + filt(gz, 'band', [700, 2600])*.55*lfo**3 + sum(np.sin(2*np.pi*np.cumsum(f*(1+.05*lfo))/SR)*a for f, a in ((213,.10),(347,.08),(561,.05)))*lfo**2)*np.minimum(1, T*7)*np.minimum(1, (2.6-T)*4), .9, .3), .8)
     T = t(1.1); X['hiss'] = pk(hp(wn(1.1),2400)*(np.exp(-T*5)+.5*np.exp(-((T-.45)/.09)**2))*np.minimum(1,T*60)+.6*np.sin(2*np.pi*70*T)*np.exp(-np.maximum(T-.75,0)*40)*(T>.75), .6)
     T = t(1.6); X['pling'] = pk(room(sum(np.sin(2*np.pi*f*T)*np.exp(-T*d)*a for f,d,a in ((1174,3.2,1),(2348,5,.45),(3527,9,.3))), .5, .25), .55); T = t(.9); X['clang'] = pk(room(sum(np.sin(2*np.pi*f*T)*np.exp(-T*d) for f,d in ((437,7),(1093,9),(1687,12),(2911,16),(4120,22)))+bp(wn(.9),2000,8000)*np.exp(-T*70)*2, .5, .3), .8)
     T = t(.45); X['bounce'] = pk(np.sin(2*np.pi*110*T*np.exp(-T*5))*np.exp(-T*13)+bp(wn(.45),150,700)*np.exp(-T*30), .7); T = t(2.4); X['boom'] = pk(room(np.tanh((lp(wn(2.4),420)*np.exp(-T*3.4)*5+wn(2.4)*np.exp(-T*22)*2+2.4*np.sin(2*np.pi*42*T*np.exp(-T*1.4))*np.exp(-T*3.4))*1.5), 1.2, .5), .95)
@@ -426,4 +453,4 @@ def fx():
     for _ in range(500): j = rng.integers(0, m-900); q = np.arange(800)/SR; r2[j:j+800, rng.integers(0,2)] += np.sin(2*np.pi*rng.uniform(1200,4200)*q)*np.exp(-q*260)*rng.uniform(.2,1.4)
     f = int(.5*SR); w = np.linspace(0,1,f)[:, None]; r3 = r2[f:].copy(); r3[-f:] = r3[-f:]*np.sqrt(1-w) + r2[:f]*np.sqrt(w); save(wrap(r3/np.abs(r3).max()*.5), 'rain', 80); print('LOOP', len(r3)/SR); T2 = np.arange(m)/SR; w2 = np.stack([bp(rng.normal(size=m), 180, 900, 1)*(1+.6*np.sin(2*np.pi*T2/8*k+k)) for k in (1,2)], 1); w3 = w2[f:].copy(); w3[-f:] = w3[-f:]*np.sqrt(1-w)+w2[:f]*np.sqrt(w); save(wrap(w3/np.abs(w3).max()*.5), 'wind', 80)
 if __name__ == '__main__':
-    for w in sys.argv[1:] or ['game','tunnel','bridge','suburb','depot','night','menu','over','stings','intro','fx']: globals()[w]()
+    for w in sys.argv[1:] or ['game','tunnel','bridge','suburb','depot','night','menu','over','stings','intro','outro','fx']: globals()[w]()

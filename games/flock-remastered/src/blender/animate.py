@@ -71,6 +71,17 @@ def animate(name, rig, J):
             P.torso((.01*S1(ph),0,-.03+.006*C1(ph)),(1,0,0),(hunch,0,0),(hunch*.8,0,0),(0,0,0),(-hunch*1.1,0,24*S1(ph))); [P.feet(S,(J['an'+S][0]*1.1,J['an'+S][1]+x*.03,J['an'+S][2])) for S,x in (('L',1),('R',-1))]
             for S,x in (('L',1),('R',-1)): P.ik(S,'arm',(x*.07,-.23,1.12*h),(x,.2,-1),(-x*.6,-.4,.3))
         A('idle', idle, 3.0, 18); A('walk', walk, st[1], 20); A('scared', scared, 1.2, 16); A('taken', taken, 1.3, 20, False)
+    elif name == 'soldier':
+        def guardfeet(P): P.feet('L',(J['anL'][0]*1.15,J['anL'][1]-.05,J['anL'][2])); P.feet('R',(J['anR'][0]*1.2,J['anR'][1]+.05,J['anR'][2]),4)
+        def carry(P, o=0): P.ik('R','arm',(-.15,-.27,1.13*h+o),(-1,.3,-1),(.75,-.45,.35)); P.ik('L','arm',(.15,-.33,1.26*h+o),(1,.2,-1),(-.65,-.35,.3))
+        def idle(P, ph):
+            P.torso((.006*S1(ph),0,-.02+.005*C1(ph)),(1,0,3),(1+.8*S1(ph),0,-2),(1,0,-1),(0,0,0),(-1,0,5*S1(ph,.15))); guardfeet(P); carry(P, .004*S1(ph))
+        def salute(P, ph):
+            k = keys(ph,[(0,0.),(.16,1.),(.78,1.),(1,0.)]); P.torso((0,0,-.02),(0,0,3*(1-k)),(-1.5*k,0,0),(-2*k,0,0),(0,0,0),(-2*k,0,0)); guardfeet(P); carry(P); a = np.array((-.15,-.27,1.13*h)); b = np.array((-.115,-.155,1.70*h)); d0 = np.array((.75,-.45,.35)); d1 = np.array((.80,.10,.45)); P.ik('R','arm',tuple(a+(b-a)*k),(-1,.1,-.5),tuple(d0+(d1-d0)*k))
+        def walk(P, ph):                                                      # what is left of a drill step
+            P.torso((.05*S1(ph,.05),0,-.07+.02*C1(ph*2,.1)),(6,5*S1(ph),8*S1(ph,.25)),(10,-4*S1(ph),-6*S1(ph)),(9,7+4*S1(ph,.1),-8*S1(ph,.2)),(0,-5,0),(-8,-20+6*S1(ph,.3),8*S1(ph))); gait(P,J,ph,.20,.10,.62,1.0,drag={'R':.3},heel=15)
+            P.chain('L','arm',(.30,-.95,-.10+.07*S1(ph)),(-.05,-1,.12+.10*S1(ph,.2)),(-.1,-.75,-.6)); P.chain('R','arm',(-.36,-.85+.1*S1(ph),-.35),(.05,-1,-.05+.12*S1(ph,.4)),(.1,-.6,-.8))
+        A('idle', idle, 3.2, 14); A('salute', salute, 2.6, 22, False); A('walk', walk, 1.2, 20)
     elif name == 'crawler':
         def low(P, ph, side=0): P.torso((.05*S1(ph), 0, -.80), (82, 0, 9*S1(ph)), (-8, 0, 8*S1(ph)), (-22, 5*S1(ph), 7*S1(ph)), (-22,0,0), (-34, 10*S1(ph,.2), -8*S1(ph)))
         def legs(P, ph): P.chain('L','leg',(.2,.95,-.10+.03*S1(ph)),(.2,1,-.05)); P.chain('R','leg',(-.25,.95,-.10),(-.2,1,-.05))
