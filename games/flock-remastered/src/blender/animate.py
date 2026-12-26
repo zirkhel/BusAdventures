@@ -1,0 +1,103 @@
+"""Hand-keyed motion written as functions of time (0..1). Every clip is solved with IK in rig.Pose."""
+from rig import *
+S1 = lambda p, o=0: sin(2*pi*(p+o)); C1 = lambda p, o=0: cos(2*pi*(p+o))
+sm = lambda x, a, b: (lambda t: t*t*(3-2*t))(min(max((x-a)/(b-a), 0), 1))
+lerp = lambda a, b, t: a + (b-a)*t
+def keys(ph, ks):
+    """Interpolate a list of (time, value or tuple)."""
+    for (t0, a), (t1, b) in zip(ks, ks[1:]):
+        if ph <= t1:
+            t = sm(ph, t0, t1); return tuple(lerp(x, y, t) for x, y in zip(a, b)) if isinstance(a, tuple) else lerp(a, b, t)
+    return ks[-1][1]
+
+def gait(P, J, ph, stride, lift, stance=.6, width=1.0, toeout=0, drag=None, heel=22):
+    for S, o in (('L', 0), ('R', .5)):
+        q = (ph + o) % 1; an = J['an'+S]; L = lift*(drag.get(S, 1) if drag else 1)
+        if q < stance: t = q/stance; y = lerp(-stride, stride, t); z = 0; pit = lerp(-heel*.7, 0, min(t/.18, 1)) + heel*1.3*max(0, (t-.72)/.28); z = .055*max(0, (t-.72)/.28)
+        else: t = (q-stance)/(1-stance); y = lerp(stride, -stride, sm(t, 0, 1)); z = L*sin(pi*t) + .055*(1-t); pit = lerp(heel*1.3, -heel*.7, t)
+        P.feet(S, (an[0]*width, an[1]+y, an[2]+z), pit if not (drag and drag.get(S, 1) < .4) else 12)
+
+def animate(name, rig, J):
+    h = J['top'][2]/1.8; V3 = Vector
+    A = lambda n, f, d, k, loop=True: action(rig, J, n, f, d, k, loop)
+    if name == 'hero':
+        def body(P, ph, bob=1): P.torso((0.018*S1(ph,.0), 0, -.045+.016*C1(ph*2,.1)*bob), (3, 0, 5*S1(ph,.25)), (3, 1.5*S1(ph), -5*S1(ph,.25)), (2, -1.5*S1(ph), -4*S1(ph,.25)), (0,0,2*S1(ph,.25)), (-3,0,2*S1(ph,.25)))
+        def armL(P, ph): s = S1(ph,.25); P.chain('L', 'arm', (.42, -.34*s+.05, -1), (.10, -.55*s-.42, -1))
+        def walk(P, ph):
+            body(P, ph); gait(P, J, ph, .24, .10); armL(P, ph)
+            P.ik('R', 'arm', (-.36, -.27, 1.27+.018*C1(ph*2)), (-1,.5,-1), (-.42,-.38,.83))              # bat ready at the shoulder
+        def swing(P, ph):
+            yaw = keys(ph, [(0, 0.), (.16, -48.), (.42, 62.), (.62, 70.), (1, 0.)]); dip = keys(ph, [(0, 0.), (.4, 1.), (1, 0.)])
+            P.torso((0, -.10*dip, -.05-.07*dip), (4+10*dip, 0, yaw*.35), (4*dip, 0, yaw*.3), (4*dip, 0, yaw*.4), (0,0,-yaw*.4), (-8*dip,0,-yaw*.4))
+            P.feet('L', (J['anL'][0]*1.1, J['anL'][1]-.30*dip-.05, J['anL'][2])); P.feet('R', (J['anR'][0]*1.15, J['anR'][1]+.24*dip+.04, J['anR'][2]+.03*dip), 22*dip)
+            hx, hy, hz = keys(ph, [(0, (-.36,-.27,1.27)), (.16, (-.50,.16,1.52)), (.30, (-.34,-.62,1.24)), (.42, (.26,-.60,1.08)), (.62, (.42,-.34,1.0)), (1, (-.36,-.27,1.27))])
+            d = keys(ph, [(0, (-.42,-.38,.83)), (.16, (-.2,.75,.6)), (.30, (-.55,-.9,.1)), (.42, (.75,-.65,-.15)), (.62, (.95,.2,-.1)), (1, (-.42,-.38,.83))])
+            P.ik('R', 'arm', (hx, hy, hz), (-1,.6,-1), d); P.ik('L', 'arm', (hx+.09, hy+.02, hz-.03) if .1 < ph < .55 else keys(ph, [(0,(.38,-.08,.98)),(.1,(-.41,.18,1.49)),(.55,(.45,-.38,.97)),(1,(.38,-.08,.98))]), (1,.6,-1), d if .1 < ph < .55 else (.1,-.3,-1))
+        def hold(P, rec, ph):
+            g = V3((-.115, -.36+.15*rec, 1.24+.05*rec)); P.ik('R', 'arm', g, (-1,.4,-.9), (.35,-1,-.12+.35*rec)); P.ik('L', 'arm', (.085, -.60+.13*rec, 1.235+.075*rec), (1,.1,-1), (-.55,-1,.35))
+        def gun(P, ph): body(P, ph, .7); gait(P, J, ph, .24, .10); hold(P, 0, ph)
+        def fire(P, ph):
+            r = keys(ph, [(0, 0.), (.12, 1.), (.38, .35), (1, 0.)]); P.torso((0, .05*r, -.06-.02*r), (2-6*r,0,0), (-5*r,0,-4*r), (-7*r,0,-5*r), (0,0,4*r), (4*r,0,4*r))
+            P.feet('L', (J['anL'][0]*1.1, J['anL'][1]-.20, J['anL'][2])); P.feet('R', (J['anR'][0]*1.2, J['anR'][1]+.2, J['anR'][2]+.02), 12); hold(P, r, ph)
+        def fall(P, ph):
+            k = keys(ph, [(0,0.),(.45,.55),(.75,1.),(1,1.)]); P.torso((0,-.05*k,-.05-.47*k), (12*k,0,0), (16*k,0,0), (18*k,0,0), (10*k,0,0), (22*k,0,0))
+            P.feet('L', (J['anL'][0], J['anL'][1]-.14, J['anL'][2])); P.ik('R', 'leg', (J['anR'][0]*1.1, .42*k+.02, .09+.03*k), (-.15,-1,-.5), (0,.2,-1) if k>.5 else (0,-1,-.4))
+            P.chain('L','arm',(.35,-.25,-1),(.05,-.5-.3*k,-1)); P.chain('R','arm',(-.35,-.3,-1),(-.05,-.35,-1),(0,-.9,-.4))
+        A('walk', walk, 1.05, 20); A('swing', swing, .42, 14, False); A('gunwalk', gun, 1.05, 20); A('fire', fire, .34, 9, False); A('kneel', fall, 1.6, 16, False)
+    elif name in ('raincoat', 'oldman', 'nurse'):
+        st = dict(raincoat=(.24,.95), oldman=(.17,1.1), nurse=(.23,1.0))[name]; hunch = 9 if name == 'oldman' else 2
+        def walk(P, ph):
+            look = 16*sin(2*pi*ph) if name != 'oldman' else 7*sin(2*pi*ph)
+            P.torso((.015*S1(ph),0,-.035+.014*C1(ph*2,.1)), (3+hunch*.4,0,5*S1(ph,.25)), (hunch,1.5*S1(ph),-5*S1(ph,.25)), (hunch*.8,-1.5*S1(ph),-4*S1(ph,.25)), (0,0,0), (-hunch*1.1,0,look)); gait(P, J, ph, st[0], .09)
+            s = S1(ph,.25)
+            if name == 'raincoat': P.ik('L','arm',(.11,-.20,1.17),(1,.3,-1),(-.2,-.6,.7)); P.ik('R','arm',(-.11,-.20,1.17),(-1,.3,-1),(.2,-.6,.7))    # holding the pack straps
+            elif name == 'nurse': P.chain('L','arm',(.35,-.36*s,-1),(.08,-.5*s-.35,-1)); P.chain('R','arm',(-.35,.36*s,-1),(-.08,.5*s-.35,-1))
+            else: P.chain('L','arm',(.3,-.2*s,-1),(.05,-.3*s-.3,-1)); P.ik('R','arm',(-.03,-.27,1.22),(-1,.2,-1),(.7,-.3,.5))
+        def scared(P, ph):
+            t = 2*S1(ph*3); P.torso((0,.05,-.13), (6,0,t), (14,0,t), (16,0,-t), (0,0,0), (-6,0,4*S1(ph)))
+            for S,x in (('L',1),('R',-1)): P.feet(S,(J['an'+S][0]*1.15,J['an'+S][1]+x*.08,J['an'+S][2])); P.ik(S,'arm',(x*.10,-.24,1.44*h+.008*t),(x,.1,-1),(-x*.35,-.2,.9))
+        def taken(P, ph):
+            k = keys(ph, [(0,0.),(.3,.3),(.72,1.),(1,1.)]); w = S1(ph*4)*(1-k*.7)
+            P.torso((0,.35*k,-.035-.72*k), (-78*k,0,10*w), (-6*k+8*w,0,0), (-4*k,0,12*w), (10*k,0,0), (18*k,0,16*w))
+            for S,x in (('L',1),('R',-1)): r = P.root(S,'leg')[1]; P.chain(S,'leg',(x*.25,-.8*k-.05,-1+.9*k-.15*w*x),(x*.15,-.9*k,-1+.75*k)); P.chain(S,'arm',(x*.9,-.6+.3*w*x,.5*(1-k)+.1),(x*.4,-.5,.8*(1-k)+.2+.3*w))
+        A('walk', walk, st[1], 20); A('scared', scared, 1.2, 16); A('taken', taken, 1.3, 20, False)
+    elif name == 'crawler':
+        def low(P, ph, side=0): P.torso((.05*S1(ph), 0, -.80), (82, 0, 9*S1(ph)), (-8, 0, 8*S1(ph)), (-22, 5*S1(ph), 7*S1(ph)), (-22,0,0), (-34, 10*S1(ph,.2), -8*S1(ph)))
+        def legs(P, ph): P.chain('L','leg',(.2,.95,-.10+.03*S1(ph)),(.2,1,-.05)); P.chain('R','leg',(-.25,.95,-.10),(-.2,1,-.05))
+        def crawl(P, ph):
+            low(P, ph); legs(P, ph)
+            for S,x,o in (('L',1,0),('R',-1,.5)):
+                q = (ph+o)%1
+                if q < .58: t = q/.58; y = lerp(-.98,-.42,t); z = .05
+                else: t = (q-.58)/.42; y = lerp(-.42,-.98,sm(t,0,1)); z = .05+.2*sin(pi*t)
+                P.ik(S,'arm',(x*(.33+.06*sin(pi*q)), y, z),(x*.9,.35,.9),(-x*.1,-1,-.25))
+        def hit(P, ph): r = keys(ph,[(0,0.),(.25,1.),(1,0.)]); low(P,.0); P.Q['head'] = P.Q['head'] @ E3(-28*r,18*r,0); legs(P,0); [P.ik(S,'arm',(x*.38,-.55+.2*r,.05+.25*r),(x*.9,.35,.9),(0,-1,-.2)) for S,x in (('L',1),('R',-1))]
+        def die(P, ph):
+            k = sm(ph,0,.6); P.torso((0,.35*k,-.80+.12*sin(pi*min(ph/.6,1))), (82+0*k,170*k,0),(-8,0,0),(-22+18*k,0,0),(-22*(1-k),0,0),(-34+30*k,0,0)); legs(P,0)
+            for S,x in (('L',1),('R',-1)): P.chain(S,'arm',(-x*.9 if k>.5 else x*.9,-.7+.3*k,.2*(1-k)-.05),(-x*.6 if k>.5 else x*.4,-.8,-.1))
+        A('walk', crawl, 1.0, 20); A('hit', hit, .4, 8, False); A('die', die, .8, 14, False)
+    else:
+        run = name == 'runner'; br = name == 'brute'
+        def walk(P, ph):
+            if run:
+                P.torso((.02*S1(ph),0,-.09+.035*C1(ph*2,.18)),(17,0,9*S1(ph,.25)),(12,2*S1(ph),-9*S1(ph,.25)),(10,0,-9*S1(ph,.25)),(-6,0,0),(-30,7*S1(ph*2),6*S1(ph,.25))); gait(P,J,ph,.40,.30,.42,.8,heel=36)
+                for S,x,o in (('L',1,.25),('R',-1,.75)): s=S1(ph,o); P.chain(S,'arm',(x*(.62-.1*s),-.42-.45*s,-.45+.35*max(-s,0)),(x*.18,-.95,.25+.45*s),(-x*.2,-.8,-.45))
+            elif br:
+                P.torso((.075*S1(ph),0,-.10+.03*C1(ph*2,.12)),(8,5*S1(ph),8*S1(ph,.25)),(8,-4*S1(ph),-7*S1(ph,.25)),(8,-5*S1(ph),-10*S1(ph,.25)),(0,0,0),(-16,4*S1(ph),8*S1(ph,.25))); gait(P,J,ph,.27,.12,.64,1.1,heel=14)
+                for S,x,o in (('L',1,.25),('R',-1,.75)): s=S1(ph,o); P.chain(S,'arm',(x*.72,-.38*s-.1,-1),(x*.10,-.42*s-.55,-1),(-x*.25,-.4,-1))
+            else:
+                P.torso((.045*S1(ph,.05),0,-.06+.02*C1(ph*2,.1)),(4,4*S1(ph),7*S1(ph,.25)),(8,-3*S1(ph),-5*S1(ph)),(11,6+4*S1(ph,.1),-9*S1(ph,.2)),(0,-6,0),(-8,-17+6*S1(ph,.3),10*S1(ph))); gait(P,J,ph,.21,.11,.62,1.0,drag={'R':.25},heel=16)
+                P.chain('L','arm',(.32,-.95,-.32+.08*S1(ph)),(-.1,-1,.10+.12*S1(ph,.2)),(-.1,-.75,-.65)); P.chain('R','arm',(-.42,-.62+.1*S1(ph),-.75),(.05,-1,-.30+.14*S1(ph,.4)),(.1,-.5,-.9))
+        def hit(P, ph):
+            r = keys(ph,[(0,0.),(.22,1.),(.55,.6),(1,0.)]); P.torso((0,.16*r,-.06-.05*r),(4-16*r,0,12*r),(8-16*r,0,14*r),(8-18*r,0,16*r),(-10*r,0,0),(-10-22*r,0,28*r))
+            P.feet('L',(J['anL'][0]*1.1,J['anL'][1]-.08,J['anL'][2])); P.feet('R',(J['anR'][0]*1.2,J['anR'][1]+.12+.16*r,J['anR'][2]),10*r)
+            for S,x in (('L',1),('R',-1)): P.chain(S,'arm',(x*(.5+.4*r),-.6-.2*r,-.5+.5*r),(x*.2,-.9,.1+.5*r))
+        def die(P, ph):          # thrown backwards, lands on the back
+            k = keys(ph,[(0,0.),(.55,1.),(.68,.94),(.8,1.),(1,1.)]); z0 = -(J['hips'][2]-(.24 if br else .15)); P.torso((0,.75*k,z0*k+.18*sin(pi*min(ph/.55,1))),(-88*k,0,24*k),(-8*sin(pi*min(ph/.6,1)),0,6*k),(-6*k,0,10*k),(-8*(1-k)-4,0,0),(-26*sin(pi*min(ph/.5,1)),0,34*k))
+            fl = sin(pi*min(ph/.6,1))
+            P.chain('L','leg',(.22,-.85*k-.5*fl,-1+k*.98+.4*fl),(.12,-.9*k+.2*fl,-1+.92*k)); P.chain('R','leg',(-.3,-.8*k-.6*fl,-1+k*1.25+.3*fl),(-.05,-.9*k,-1+.35*k))
+            P.chain('L','arm',(.85,-.55*(1-k)+.35*k,.35*fl-.06),(.7,.1,.5*fl-.06)); P.chain('R','arm',(-.9,-.5*(1-k)-.1*k,.4*fl-.06),(-.45,-.7*k,.5*fl-.05))
+        def grab(P, ph):
+            a = S1(ph*2); P.torso((0,-.15,-.12),(22,0,0),(16,0,6*a),(12,0,8*a),(0,0,0),(-10+16*a,0,8*a)); P.feet('L',(J['anL'][0]*1.1,J['anL'][1]-.28,J['anL'][2])); P.feet('R',(J['anR'][0]*1.1,J['anR'][1]+.22,J['anR'][2]+.03),18)
+            for S,x in (('L',1),('R',-1)): P.chain(S,'arm',(x*.3,-1,-.25+.1*a*x),(-x*.25,-1,-.35+.2*a*x))
+        A('walk', walk, .56 if run else 1.35 if br else 1.15, 20); A('hit', hit, .4, 9, False); A('die', die, .85, 18, False); A('grab', grab, .7, 12)
