@@ -20,3 +20,4 @@ RAM: every kill fills the button between the arrows. When it turns red, a bus ru
 Warnings are a `!` over the enemy it concerns. Nothing is marked on the ground. Results are shown on an LED board (`drawBoard`).
 Tyres: stand in front of them. A tyre hit with the bat flies back and hurts the Dispatcher.
 Cars and buses are solid (`World.hit`, `setSolid` in logic.js): the driver is pushed to the next lane, enemies and passengers walk round.
+Weapon pictures `assets/w_*.webp` are side views of the game's own models. `burst()` and `onLens()` in main.js make the GOREFEAST splatter. `compose.py fx` renders the wet hits (`splat*`, `gore*`).
