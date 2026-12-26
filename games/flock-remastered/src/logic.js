@@ -27,8 +27,8 @@ export const STOPS = [
 // REVIVE stands outside the table: with a passenger gone, half the crates are that until one has been laid.
 export const LOOT = {
   //              shotgun   flare gun  auto rifle  slow motion  push back  knife      full backup
-  'CENTRUM':    { hagle:40, flare:15,  rifle:10,   kaffe:25,    spray:10 },
-  'TUNNEL':     { hagle:30, flare:22,  rifle:15,   kaffe:18,    spray:15 },
+  'CENTRUM':    { hagle:35, flare:15,  rifle:10,   kaffe:20,    spray:10,  kniv:10 },
+  'TUNNEL':     { hagle:25, flare:17,  rifle:15,   kaffe:18,    spray:15,  kniv:10 },
   'THE BRIDGE': { hagle:25, flare:20,  rifle:12,   kaffe:8,     spray:20,  kniv:15 },
   'SUBURBIA':   { hagle:25, flare:18,  rifle:12,   kaffe:15,    spray:12,  kniv:10,   stopp:8 },
   'THE DEPOT':  { hagle:25, flare:25,  rifle:10,                spray:15,  kniv:15,   stopp:10 },
