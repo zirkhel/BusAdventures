@@ -22,3 +22,5 @@ Tyres: stand in front of them. A tyre hit with the bat flies back and hurts the 
 Cars and buses are solid (`World.hit`, `setSolid` in logic.js): the driver is pushed to the next lane, enemies and passengers walk round.
 Weapon pictures `assets/w_*.webp` are side views of the game's own models. `burst()` and `onLens()` in main.js make the GOREFEAST splatter. `compose.py fx` renders the wet hits (`splat*`, `gore*`).
 While the driver has ammo, the gun answers every zombie. The bat only comes out for tyres and the Dispatcher. The girl in the raincoat throws a shotgun into the street; nothing is given without a pick-up. `PICK` in main.js holds the plate and text of each pick-up.
+Difficulty: `DIFF` in logic.js (speed and gaps). Best scores are kept per difficulty. Pick-ups come from a shuffled bag; the auto rifle is always among the first two on a stop.
+The intro has its own score and ambience (`compose.py intro`), cut to `ST` in main.js. `slam()` is the big moment for streaks, multi-kills and perfect runs.

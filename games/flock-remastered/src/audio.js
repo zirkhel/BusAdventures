@@ -1,21 +1,22 @@
 // Music per stop in two synchronised layers (base + heat) and one sprite of effects.
 // Follows the shared Bus Adventures setting: music + effects → effects only → off.
-const SFXV = '?v=4';                       // raise when the sprite is rendered again: sound and index must be from the same run
+const SFXV = '?v=5';                       // raise when the sprite is rendered again: sound and index must be from the same run
 const PAD = .15, LEN = { s1:99.3103448275862, s2:68.57142857142857, s3:55.65217391304348, s4:55.38461538461539, s5:63.1578947368421, s6:65.08474576271186, music_menu:58.18181818181818, rain:7.5, wind:7.5 };
 let ac, master, mus, fx, idx = null, want = null, now = null, heat = -1, stopSting = null;
 const raw = {}, buf = {}, nodes = {};
 const mode = () => window.BASound ? BASound.mode() : 'all', ramp = (g, v, t) => g.gain.setTargetAtTime(v, ac.currentTime, t);
 const len = n => LEN[n] || LEN[n.slice(0,2)], ok = n => buf[n] && buf[n] !== 'loading';
 const grab = n => raw[n] ||= fetch('assets/'+n+'.mp3'+(n === 'sfx' ? SFXV : '')).then(r => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); });
-export function load(){ ['sfx','music_menu','s1_base','s1_heat','rain'].forEach(grab); fetch('assets/sfx.json'+SFXV).then(r => r.json()).then(j => { idx = j; }); }
+let early = null;                              // unpacks sound before the first touch, so the intro is never silent
+export function load(){ try { early = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 44100, 44100); ['sfx','music_intro','intro_amb','music_menu'].forEach(decode); } catch (e) { early = null; } ['sfx','music_menu','music_intro','intro_amb','s1_base','s1_heat','rain'].forEach(grab); fetch('assets/sfx.json'+SFXV).then(r => r.json()).then(j => { idx = j; }); }
 /** Fetch a song early, e.g. while the result is on screen. */
 export function prepare(song){ [song+'_base', song+'_heat'].forEach(n => { grab(n); if (ac) decode(n); }); }
-function decode(n){ if (buf[n]) return; buf[n] = 'loading'; grab(n).then(b => new Promise((y, x) => ac.decodeAudioData(b.slice(0), y, x))).then(b => { buf[n] = b; if (want) scene(want.s, want.song, true); }).catch(() => { delete buf[n]; delete raw[n]; }); }
+function decode(n){ if (buf[n]) return; buf[n] = 'loading'; grab(n).then(b => new Promise((y, x) => (ac || early).decodeAudioData(b.slice(0), y, x))).then(b => { buf[n] = b; if (want && ac) scene(want.s, want.song, true); }).catch(() => { delete buf[n]; delete raw[n]; }); }
 export function unlock(){
   if (!ac){
     ac = new (window.AudioContext || window.webkitAudioContext)(); const c = ac.createDynamicsCompressor(); c.threshold.value = -9; c.ratio.value = 5; c.release.value = .18; c.connect(ac.destination);
     master = ac.createGain(); master.connect(c); mus = ac.createGain(); mus.connect(master); fx = ac.createGain(); fx.gain.value = .85; fx.connect(master); apply(); if (window.BASound) BASound.onChange(apply);
-    ['sfx','music_menu','rain','s1_base','s1_heat','music_over','music_stop','wind'].forEach(decode);
+    ['sfx','music_intro','intro_amb','music_menu','rain','s1_base','s1_heat','music_over','music_stop','wind'].forEach(decode);
   }
   if (ac.state !== 'running' && !document.hidden) ac.resume();
 }
@@ -36,6 +37,14 @@ export function scene(s, song, retry){
   const st = { over:'music_over', stop:'music_stop', dawn:'music_dawn' }[s]; if (st){ if (ok(st)){ if (!stopSting) stopSting = once(st, .9); } else decode(st); }
 }
 function once(n, v){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; g.gain.value = v; s.connect(g).connect(mus); s.start(); return () => { try { ramp(g, 0, .2); s.stop(ac.currentTime+1.4); } catch (e) {} }; }
+/** The intro film: score and ambience follow the picture. t is the film's own clock, so a late start or a stall falls into place. */
+let reel = null;
+export function film(t){
+  if (!ac || ac.state !== 'running' || !ok('music_intro') || !ok('intro_amb')) return;
+  if (reel && Math.abs(ac.currentTime-reel.t0-t) < .3) return; if (reel) cutFilm(.05);
+  const src = ['music_intro','intro_amb'].map((n, i) => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; g.gain.value = 0; s.connect(g).connect(i ? fx : mus); s.start(0, Math.min(t, s.buffer.duration-.05)); ramp(g, i ? .62 : .72, .04); return { s, g }; }); reel = { t0:ac.currentTime-t, src };
+}
+export function cutFilm(sec = .5){ if (!reel) return; for (const { s, g } of reel.src){ ramp(g, 0, sec/3); try { s.stop(ac.currentTime+sec*2); } catch (e) {} } reel = null; }
 export function ambience(rain, wind){ if (!ac) return; for (const [n, v] of [['rain', rain], ['wind', wind]]){ if (v > 0 && !nodes[n] && ok(n)) start(n, v, 0, fx); else if (nodes[n]) ramp(nodes[n].g, v, .5); } }
 /** 0..1: how much of the heavy layer is heard. */
 export function setHeat(v){ const n = Object.keys(nodes).find(k => k.endsWith('_heat')); if (!ac || !n || Math.abs(v-heat) < .02) return; ramp(nodes[n].g, v*.85, v > heat ? .5 : 1.1); heat = v; }

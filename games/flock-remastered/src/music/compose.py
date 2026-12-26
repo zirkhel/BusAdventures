@@ -325,7 +325,52 @@ def bus():
     e = warp(np.concatenate([diesel(4.0, ([0,.5,1.4,4],[62,84,104,112]), ([0,4],[1,1])), np.zeros(SR)]), sp)[:m]; h = warp(np.concatenate([np.zeros(int(.03*SR)), horn(1.25, 1.2), np.zeros(4*SR)]), sp)[:m]; wind = band(nz(m), 160, 1500)*np.interp(T, [0,.4,.55,1.4,2.4], [0,.5,1,.4,0]); x = pk(e, 1)*lv*.9 + h*lv*.95 + pk(wind, 1)*.45
     j = int(.46*SR); c = smash(1.7); x[j:j+len(c)] += c[:m-j]*.95
     for p in (.60,.71,.79,.92,1.03,1.17,1.33): j = int((p+r.uniform(-.02,.02))*SR); q = tt(.16); x[j:j+len(q)] += (1.5*np.sin(2*np.pi*78*q*np.exp(-q*8))*np.exp(-q*26) + band(nz(len(q)), 260, 1700)*np.exp(-q*38)*1.5)*np.interp(p, [.6,1.4], [.9,.35])   # what it hits
-    x = x*(1-far) + low(x, 1100)*far; X['backup'] = pk(street(np.tanh(x*1.15), 1.0, .26), .97); return X
+    x = x*(1-far) + low(x, 1100)*far; X['backup'] = pk(street(np.tanh(x*1.15), 1.0, .26), .97); bus.diesel = diesel; return X
+
+# ── the intro film: a score and an ambience, cut to the picture (times as ST in main.js) ──
+def intro():
+    HIT, OUT, UP, END = 8.35, 9.25, 14.4, 17.6; L_ = 20.0; m = int(L_*SR); T = np.arange(m)/SR; r = np.random.default_rng(5); K = lambda p, **k: Track(p, 60, **k)
+    pad = K(48, human=.02); low = K(43, human=.02); trem = K(44, human=.01); pno = K(0, human=.01); timp = K(47); tai = K(116); brs = K(61, human=.004); drm = K(0, drum=True, human=.004); bas = K(38, human=.003); cho = K(52, human=.02)
+    pad.add(0, ['D3','A3'], 5.6, 62); pad.add(5.5, ['D3','Eb4','A4'], 2.75, 78); low.add(0, ['D2'], 8.2, 92); low.add(5.6, ['Eb2'], 2.6, 88); cho.add(3.0, ['D4','F4'], 4.4, 50)
+    for t, k, v in ((.7,'A4',66),(1.5,'F4',54),(2.3,'E4',58),(3.9,'A4',62),(4.6,'Bb4',66),(5.7,'Eb5',84),(5.7,'D3',80)): pno.add(t, k, 2.2, v)
+    for i in range(9): t = 5.7+i*(.30-.012*i); timp.add(t, 'D2', .3, 62+6*i) if t < 7.6 else None
+    trem.add(5.7, ['D5','Eb5'], 1.0, 70); trem.add(6.6, ['F5','F#5'], .7, 92); trem.add(7.15, ['A5','Bb5','B5'], 1.15, 120)
+    brs.add(7.15, ['D3','Eb3','A3'], 1.15, 118); [tai.add(HIT, x, 2.5, 127) for x in ('C2','G2')]; brs.add(HIT, ['D2','D3','G#3'], .9, 127); drm.add(HIT, 49, 2, 127); drm.add(HIT, 36, 1, 127)
+    low.add(9.6, ['D2'], 4.7, 74); pad.add(9.8, ['D3','F3'], 4.4, 54); pno.add(10.3, ['D5'], 2, 50)
+    for t, v in ((10.9,112),(12.7,124)): tai.add(t, 'C2', 2, v); timp.add(t, 'D2', 1.5, v); brs.add(t, ['D2','A2','D3'], .8, v-12)
+    q = 60/145; b0 = 12.7; n_ = int((END-b0)/q*2)                             # the tempo of the first song, so the cut into it is on the beat
+    for i in range(n_+1):
+        t = b0+i*q/2; u = i/n_; bas.add(t, ['D2','D2','D3','D2','F2','D2','D3','C2'][i%8], q*.42, 70+44*u)
+        if i%2 == 0: drm.add(t, 36, .2, 84+38*u)
+        if i%4 == 2 and t > UP: drm.add(t, 38, .2, 80+40*u)
+        if t > UP: drm.add(t, 42, .1, 54+44*u)
+        if t > END-1.0: tai.add(t, ['C3','A2','F2','D2'][i%4], .4, 96+28*u); drm.add(t, 38, .1, 90+34*u)
+    trem.add(UP, ['D4','A4'], 1.7, 80); trem.add(UP+1.6, ['F4','Bb4'], .9, 100); trem.add(UP+2.4, ['A4','C#5','E5'], .85, 122); brs.add(UP, ['D3','A3'], 1.5, 98); brs.add(UP+1.6, ['Bb2','F3','Bb3'], .8, 108); brs.add(UP+2.4, ['A2','E3','A3','C#4'], .8, 124)
+    parts = [(pad,.06,-.2),(low,.09,.1),(trem,.045,.3),(pno,.05,-.3),(timp,.085,0),(tai,.10,0),(brs,.075,.1),(drm,.075,0),(bas,.07,0),(cho,.03,.2)]
+    x = sum(pan(norm(t.render(L_), g), p) for t, g, p in parts); x = verb(x, 3.0, .42)
+    ris = filt(r.normal(size=(m, 2)), 'band', [900, 6500])*np.interp(T, [0,5.7,8.3,8.36,16.2,END-.02,END+.01,L_], [0,0,.09,0,0,.11,0,0])[:, None]; x += ris
+    x *= np.interp(T, [0,.4,HIT+.02,HIT+.35,OUT,END,END+.5,END+1.6,L_], [0,1,1,.8,.8,1,.55,0,0])[:, None]; save(limit(x*1.5), 'music_intro', 128)
+    # ambience: inside the bus until the crash, out on the street after it
+    if not hasattr(bus, 'diesel'): bus()
+    d = bus.diesel(9.0, ([0,6.9,7.3,8.4,9],[46,54,58,24,20]), ([0,6.9,7.15,7.3,9],[.55,.7,.7,.1,.1])); d = np.concatenate([d, np.zeros(m)])[:m]; cab = filt(d[:, None].repeat(2, 1), 'low', 520); cab /= np.abs(cab).max(); inside = np.interp(T, [0,.5,HIT,HIT+.03,L_], [0,1,1,0,0])[:, None]
+    n2 = lambda: r.normal(size=(m, 2)); roof = filt(n2(), 'band', [260, 2100])*.5; road = filt(n2(), 'low', 260)*1.4; o = (cab*.5 + roof*.13 + road*.10*(1+.3*np.sin(2*np.pi*.7*T))[:, None])*inside
+    for k in range(7):                                                        # wipers: over and back, rubber on glass
+        for j, (a, b, p) in enumerate(((500,1900,-.45),(800,2900,.45))): t = .5+k*1.15+j*.5; i = int(t*SR); w = int(.36*SR); o[i:i+w] += pan(filt(r.normal(size=(w,1)).repeat(2,1), 'band', [a,b])*(np.sin(np.pi*np.arange(w)/w)**2)[:, None], p)*.12*(t < 8)
+    for _ in range(26): i = int(r.uniform(.3, 8)*SR); w = int(.05*SR); o[i:i+w] += filt(r.normal(size=(w,2)), 'band', [140, 900])*np.exp(-np.arange(w)/500)[:, None]*r.uniform(.08, .3)   # rattling seats
+    out = np.interp(T, [0,HIT+.25,OUT+.1,L_-1.5,L_], [0,0,1,1,0])[:, None]; o += (filt(n2(), 'band', [500, 7000])*.085 + filt(n2(), 'low', 300)*.05)*out
+    for t in np.cumsum(r.uniform(.16, .5, 30))+9.4:                           # a hot engine, ticking
+        i = int(t*SR); w = int(.03*SR)
+        if i+w < m: o[i:i+w] += pan(filt(r.normal(size=(w,1)).repeat(2,1), 'band', [1700, 4200])*np.exp(-np.arange(w)/160)[:, None], -.5)*r.uniform(.12, .3)
+    st = np.interp(T, [0,8.5,8.7,10.6,L_], [0,0,.17,0,0])[:, None]*filt(n2(), 'high', 3000); o += st; save(limit(verb(o, 1.2, .16)*1.5), 'intro_amb', 112)
+
+# ── when everything lands at once ──────────────────────────────────────────
+def slams():
+    X = {}; r = np.random.default_rng(8)
+    for i, (notes, sec) in enumerate(((['D3','A3','D4'],1.1),(['D2','D3','A3','F4'],1.4),(['D2','A2','D3','F#4','A4'],2.0))):
+        a, b, c, d = Track(61, 60, human=.003), Track(116, 60), Track(0, 60, drum=True, human=.002), Track(47, 60); a.add(.05, notes, .34+.22*i, 127); [b.add(.05, x, 1.5, 127) for x in ('C2','G2')[:1+(i > 0)]]; c.add(.05, 36, .5, 127); c.add(.05, 49 if i else 57, 1.5, 100+9*i); d.add(.05, 'D2', 1.2, 124)
+        if i == 2: [c.add(.32+.09*k, 38, .1, 96+8*k) for k in range(4)]; a.add(.72, ['D3','A3','D4','F#4','A4'], .9, 127); b.add(.72, 'C2', 1.5, 127); c.add(.72, 49, 1.8, 127); c.add(.72, 36, .5, 127)
+        y = sum(norm(t.render(sec+.5), g) for t, g in ((a,.13),(b,.14),(c,.11),(d,.09))).mean(1); m = len(y); T = np.arange(m)/SR; y += np.sin(2*np.pi*np.cumsum(38+70*np.exp(-np.maximum(T-.05,0)*9))/SR)*np.exp(-np.maximum(T-.05,0)*5)*(T > .05)*.45; y += filt(r.normal(size=m), 'band', [1500, 8000])*np.exp(-np.maximum(T-.05,0)*16)*(T > .05)*.2; y = np.tanh(y*1.9); y = y + .3*fftconvolve(y, ir(1.3, seed=4)[:, 0])[:m]; X[f'slam{i}'] = y/np.abs(y).max()*.95
+    return X
 
 # ── sound effects, one sprite ──────────────────────────────────────────────
 def fx():
@@ -365,7 +410,7 @@ def fx():
     X['heal'] = pk(room(sum(np.sin(2*np.pi*f*np.maximum(T-p,0))*np.exp(-np.maximum(T-p,0)*5)*(T > p) for f, p in ((440,0),(554,.08),(659,.16),(880,.24))), .8, .5), .5)
     T = t(.8); X['perfect'] = pk(room(sum(np.sin(2*np.pi*f*T)*np.exp(-T*(6+i*2))/(i+1) for i, f in enumerate((1318,1976,2637,3520))) , .6, .4), .4)
     for i in range(2): T = t(.16); X[f'step{i}'] = pk(lp(wn(.16), 700+200*i)*np.exp(-T*55) + bp(wn(.16), 2200, 7000)*np.exp(-T*38)*.16, .45)
-    X.update(bus())
+    X.update(bus()); X.update(slams())
     T = t(1.1); X['hiss'] = pk(hp(wn(1.1),2400)*(np.exp(-T*5)+.5*np.exp(-((T-.45)/.09)**2))*np.minimum(1,T*60)+.6*np.sin(2*np.pi*70*T)*np.exp(-np.maximum(T-.75,0)*40)*(T>.75), .6)
     T = t(1.6); X['pling'] = pk(room(sum(np.sin(2*np.pi*f*T)*np.exp(-T*d)*a for f,d,a in ((1174,3.2,1),(2348,5,.45),(3527,9,.3))), .5, .25), .55); T = t(.9); X['clang'] = pk(room(sum(np.sin(2*np.pi*f*T)*np.exp(-T*d) for f,d in ((437,7),(1093,9),(1687,12),(2911,16),(4120,22)))+bp(wn(.9),2000,8000)*np.exp(-T*70)*2, .5, .3), .8)
     T = t(.45); X['bounce'] = pk(np.sin(2*np.pi*110*T*np.exp(-T*5))*np.exp(-T*13)+bp(wn(.45),150,700)*np.exp(-T*30), .7); T = t(2.4); X['boom'] = pk(room(np.tanh((lp(wn(2.4),420)*np.exp(-T*3.4)*5+wn(2.4)*np.exp(-T*22)*2+2.4*np.sin(2*np.pi*42*T*np.exp(-T*1.4))*np.exp(-T*3.4))*1.5), 1.2, .5), .95)
@@ -381,4 +426,4 @@ def fx():
     for _ in range(500): j = rng.integers(0, m-900); q = np.arange(800)/SR; r2[j:j+800, rng.integers(0,2)] += np.sin(2*np.pi*rng.uniform(1200,4200)*q)*np.exp(-q*260)*rng.uniform(.2,1.4)
     f = int(.5*SR); w = np.linspace(0,1,f)[:, None]; r3 = r2[f:].copy(); r3[-f:] = r3[-f:]*np.sqrt(1-w) + r2[:f]*np.sqrt(w); save(wrap(r3/np.abs(r3).max()*.5), 'rain', 80); print('LOOP', len(r3)/SR); T2 = np.arange(m)/SR; w2 = np.stack([bp(rng.normal(size=m), 180, 900, 1)*(1+.6*np.sin(2*np.pi*T2/8*k+k)) for k in (1,2)], 1); w3 = w2[f:].copy(); w3[-f:] = w3[-f:]*np.sqrt(1-w)+w2[:f]*np.sqrt(w); save(wrap(w3/np.abs(w3).max()*.5), 'wind', 80)
 if __name__ == '__main__':
-    for w in sys.argv[1:] or ['game','tunnel','bridge','suburb','depot','night','menu','over','stings','fx']: globals()[w]()
+    for w in sys.argv[1:] or ['game','tunnel','bridge','suburb','depot','night','menu','over','stings','intro','fx']: globals()[w]()
