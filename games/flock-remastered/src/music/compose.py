@@ -304,17 +304,18 @@ def fx():
     T = t(.30); X['swing'] = pk(sum(bp(wn(.3), c, c*1.8)*np.exp(-((T-p)/.045)**2) for c, p in ((500,.10),(900,.14),(1500,.17))), .5)
     for i in range(3):                                                       # wood on bone, wet finish
         T = t(.5); x = 1.2*np.sin(2*np.pi*(150+i*14)*T*np.exp(-T*5))*np.exp(-T*24) + bp(wn(.5), 700, 2600)*np.exp(-T*60)*1.3 + sum(bp(wn(.5), 1500+500*j, 5200)*np.exp(-np.maximum(T-.012*j-.01, 0)*160)*(T > .012*j+.01)*.7 for j in range(4)) + bp(wn(.5), 250, 900)*np.exp(-np.maximum(T-.05, 0)*17)*(T > .05)*np.abs(np.sin(2*np.pi*(19+i*3)*T))*1.0; X[f'hit{i}'] = pk(room(np.tanh(x*1.4), .25, .12))
-    def wet(seed, sec, bub, drip, low, crack):                                 # a slap, a squelch of bubbles, then drips
+    def wet(seed, sec, grains, spread, patter, cracks):                       # a hard slap, torn meat, wet grains and spray. Noise only: tones sound like water
         r = np.random.default_rng(seed); T = t(sec); m = len(T); q = lambda: r.normal(size=m)
-        x = hp(q(), 900)*np.exp(-T*75)*1.6 + bp(q(), 260, 900)*np.exp(-T*13)*2.6 + bp(q(), 900, 2600)*np.exp(-T*17)*1.5*(.35+.65*np.abs(np.interp(T, np.linspace(0, sec, int(sec*55)), r.normal(size=int(sec*55))))) + low*np.sin(2*np.pi*88*T*np.exp(-T*5))*np.exp(-T*15)
-        for k in range(crack): j = int((.004+.017*k)*SR); d = t(.05); x[j:j+len(d)] += bp(r.normal(size=len(d)), 1500, 6500)*np.exp(-d*150)*2.2
-        def blip(p, f, l, a):
-            j = int(p*SR); d = t(l); y = np.sin(2*np.pi*np.cumsum(f*(1+1.1*(d/l)**1.6))/SR)*np.sin(np.pi*d/l)**.6*np.exp(-d*9)*a; e = min(m, j+len(d)); x[j:e] += y[:max(0, e-j)]
-        for _ in range(bub): p = min(sec*.6, .015+r.exponential(.09)); blip(p, r.uniform(190, 900), r.uniform(.022, .07), r.uniform(.25, .95)*np.exp(-p*3))
-        for _ in range(drip): blip(r.uniform(.22, sec-.08), r.uniform(700, 1900), r.uniform(.014, .035), r.uniform(.06, .24))
-        return pk(room(np.tanh(x*1.5)*np.minimum(1, (sec-T)*12), .3, .14), .95)
-    for i in range(3): X[f'splat{i}'] = wet(100+i*7, .62, 26+6*i, 9, 1.8, 2+i)
-    for i in range(2): X[f'gore{i}'] = wet(140+i*9, 1.35, 78, 34, 2.8, 6)
+        x = bp(q(), 1100, 5200)*np.exp(-T*70)*2.0 + bp(q(), 260, 1250)*np.exp(-T*(3.4/spread))*3.4 + 1.3*np.sin(2*np.pi*120*T*np.exp(-T*9))*np.exp(-T*30)
+        x += bp(q(), 1700, 5200)*np.exp(-np.maximum(T-.03, 0)*(3.4/spread))*(T > .012)*.55*np.interp(T, np.linspace(0, sec, int(sec*130)), r.uniform(0, 1, int(sec*130))**3*2)
+        def grain(p, c, l, a):
+            j = int(p*SR); n_ = int(l*SR); y = bp(r.normal(size=n_+400), c*.62, min(c*1.7, 15000))[400:]; y *= np.minimum(1, np.arange(n_)/(.0012*SR))*np.exp(-np.arange(n_)/SR*(5/l)); e = min(m, j+n_); x[j:e] += y[:max(0, e-j)]*a
+        for _ in range(grains): p = .006+min(sec*.7, r.exponential(spread*.45)); grain(p, r.uniform(480, 2900), r.uniform(.010, .036), r.uniform(1.0, 2.7)*np.exp(-p/spread))
+        for _ in range(patter): grain(r.uniform(spread*.8, sec-.05), r.uniform(1300, 4200), r.uniform(.004, .012), r.uniform(.15, .55))
+        for k in range(cracks): j = int((.003+.013*k+r.uniform(0, .006))*SR); d = t(.03); x[j:j+len(d)] += bp(r.normal(size=len(d)), 1800, 6000)*np.exp(-d*260)*1.5
+        return pk(room(np.tanh(x*1.35)*np.minimum(1, (sec-T)*18), .16, .07), .95)
+    for i in range(3): X[f'splat{i}'] = wet(200+i*7, .42, 22+5*i, .16, 5, 2+i)
+    for i in range(2): X[f'gore{i}'] = wet(240+i*9, 1.1, 90, .42, 38, 6)
     T = t(.5); X['thud'] = pk(np.tanh(2*np.sin(2*np.pi*85*T*np.exp(-T*4))*np.exp(-T*16) + bp(wn(.5), 200, 1400)*np.exp(-T*38)), .8)
     T = t(1.1); X['shotgun'] = pk(room(np.tanh((wn(1.1)*np.exp(-T*42)*2.6 + lp(wn(1.1), 900)*np.exp(-T*9)*2.4 + 2*np.sin(2*np.pi*62*T*np.exp(-T*3))*np.exp(-T*11))*1.6), 1.4, .55), .95)
     a = np.zeros(int(.55*SR)); 

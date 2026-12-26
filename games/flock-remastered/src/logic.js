@@ -184,9 +184,11 @@ function combat(){
   if (S.paused || S.over || S.intro > 0 || S.hitStop > 0 || S.done) return;
   if (S.rifleAmmo > 0){
     if (S.rifleCd === 0){ const t = near(0, B), b = !t && bossNear(0);
-      if (t || b){ S.rifleAmmo--; S.rifleCd = 160; emit('rifle', t || b); if (b) hurtBoss(1, 'rifle'); else if (t.shield) emit('clang', t); else if (--t.hp <= 0) kill(t, 'rifle'); else { t.slått = 1; emit('hurt', t); } S.z = S.z.filter(z => !z.død); return; } }
-  } else if (S.shells > 0 && S.shotCd === 0){ const t = near(SHOT_A, B), b = !t && bossNear(.3);
-    if (t || b){ S.shells--; S.shotCd = SHOT_CD; S.hitStop = 45; emit('shotgun', t || b); if (b) hurtBoss(3, 'shotgun'); else { if (t.shield){ t.shield = false; emit('unshield', t); } if (--t.hp <= 0) kill(t, 'shotgun'); else push(t); } S.z = S.z.filter(z => !z.død); return; } }
+      if (t || b){ S.rifleAmmo--; S.rifleCd = 160; emit('rifle', t || b); if (b) hurtBoss(1, 'rifle'); else if (t.shield && t.d >= .72){ t.shield = false; emit('unshield', t); push(t); } else if (t.shield) emit('clang', t); else if (--t.hp <= 0) kill(t, 'rifle'); else { t.slått = 1; emit('hurt', t); } S.z = S.z.filter(z => !z.død); return; } }
+      if (near(A, B)) return;                                                 // armed: the gun answers, never the bat
+  } else if (S.shells > 0){
+    const close = near(A, B); if (S.shotCd > (close ? SHOT_CD-220 : 0)){ if (close) return; } else { const t = near(SHOT_A, B), b = !t && bossNear(.3);
+    if (t || b){ S.shells--; S.shotCd = SHOT_CD; S.hitStop = 45; emit('shotgun', t || b); if (b) hurtBoss(3, 'shotgun'); else { if (t.shield){ t.shield = false; emit('unshield', t); } if (--t.hp <= 0) kill(t, 'shotgun'); else push(t); } S.z = S.z.filter(z => !z.død); return; } } }
   if (S.hugg > 0) return;
   const z = S.z.filter(z => !z.død && z.slått <= 0 && z.kol === S.kol && z.d >= A && z.d <= B).sort((a,b) => b.d-a.d)[0]; if (!z) return;
   const perfect = S.elapsed-S.movedAt <= 320 && S.usedMove !== S.moveSerial && z.d <= .99; if (perfect){ S.usedMove = S.moveSerial; S.perfects++; S.score += 2; }
@@ -218,7 +220,8 @@ export function tick(dt, scroll){
   advance(run, scroll); clearOfCars(); if (S.over) return; if (S.want && !S.bus && S.intro === 0) special(); runBus(dt); if (S.back && (S.back.t -= run) <= 0){ const n = S.back.n; S.back = null; hurtBoss(n, 'tyre'); if (S.over) return; } if (S.hitStop === 0) runBoss(Math.min(run, 100)*(S.slow > 0 ? .6 : 1)); if (S.over) return; holdOn(run); S.z = S.z.filter(z => !z.død);
   const f = Math.min(dt, 100); S.rifleCd = Math.max(0, S.rifleCd-f); S.shotCd = Math.max(0, S.shotCd-f); S.hugg = Math.max(0, S.hugg-f/23); if (S.slow > 0){ S.slow = Math.max(0, S.slow-f); if (!S.slow) emit('slowend'); }
   if (S.intro > 0 && S.elapsed >= INTRO){ S.intro = 0; emit('go'); }
-  if (S.folk.raincoat === 'ok' && S.intro === 0 && S.phase !== 'dawn' && (S.tossT -= f) <= 0){ S.tossT = 21000; if (!S.rifleAmmo && S.shells < 3){ S.shells = Math.min(6, S.shells+2); emit('toss'); } }
+  if (S.folk.raincoat === 'ok' && S.intro === 0 && S.phase !== 'dawn' && (S.tossT -= f) <= 0){ S.tossT = 21000; if (!S.rifleAmmo && S.shells < 3 && !S.drop.some(d => d.type === 'hagle' && d.d > .3)){   // she throws a shotgun into the street: you still pick it up yourself
+      const go_ = S.phase === 'walk', at = go_ ? -6 : 0, free = S.lanes.filter(k => k !== S.kol && Math.abs(k-S.kol) <= 2 && !wall(k, at-.7, at+.7)); if (free.length){ lay('hagle', go_ ? 6/mPerTick : 0, pick(free)); emit('toss', S.drop[S.drop.length-1]); } } }
   if (S.elapsed > S.nextLightning){ S.nextLightning = S.elapsed+26000+R()*24000; emit('lightning'); }
   combat();
 }

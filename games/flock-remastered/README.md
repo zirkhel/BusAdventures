@@ -16,8 +16,9 @@ Pick-ups: shotgun, auto rifle, first aid, coffee (slow motion), extinguisher (pu
 Passengers: the old man warns of fast ones, the girl in the raincoat finds shells, the nurse makes first aid turn up.
 
 Credits: three.js (MIT). Instruments: FluidR3 GM by Frank Wen (MIT). Models, textures, animation and music are original.
-RAM: every kill fills the button between the arrows. When it turns red, a bus runs over the whole street. It has nothing to do with finishing a stop.
+BACKUP: every kill fills the button between the arrows. When it turns red, a bus runs over the whole street. It has nothing to do with finishing a stop.
 Warnings are a `!` over the enemy it concerns. Nothing is marked on the ground. Results are shown on an LED board (`drawBoard`).
 Tyres: stand in front of them. A tyre hit with the bat flies back and hurts the Dispatcher.
 Cars and buses are solid (`World.hit`, `setSolid` in logic.js): the driver is pushed to the next lane, enemies and passengers walk round.
 Weapon pictures `assets/w_*.webp` are side views of the game's own models. `burst()` and `onLens()` in main.js make the GOREFEAST splatter. `compose.py fx` renders the wet hits (`splat*`, `gore*`).
+While the driver has ammo, the gun answers every zombie. The bat only comes out for tyres and the Dispatcher. The girl in the raincoat throws a shotgun into the street; nothing is given without a pick-up. `PICK` in main.js holds the plate and text of each pick-up.

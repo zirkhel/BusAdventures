@@ -1,12 +1,13 @@
 // Music per stop in two synchronised layers (base + heat) and one sprite of effects.
 // Follows the shared Bus Adventures setting: music + effects → effects only → off.
+const SFXV = '?v=3';                       // raise when the sprite is rendered again: sound and index must be from the same run
 const PAD = .15, LEN = { s1:99.3103448275862, s2:68.57142857142857, s3:55.65217391304348, s4:55.38461538461539, s5:63.1578947368421, s6:65.08474576271186, music_menu:58.18181818181818, rain:7.5, wind:7.5 };
 let ac, master, mus, fx, idx = null, want = null, now = null, heat = -1, stopSting = null;
 const raw = {}, buf = {}, nodes = {};
 const mode = () => window.BASound ? BASound.mode() : 'all', ramp = (g, v, t) => g.gain.setTargetAtTime(v, ac.currentTime, t);
 const len = n => LEN[n] || LEN[n.slice(0,2)], ok = n => buf[n] && buf[n] !== 'loading';
-const grab = n => raw[n] ||= fetch('assets/'+n+'.mp3').then(r => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); });
-export function load(){ ['sfx','music_menu','s1_base','s1_heat','rain'].forEach(grab); fetch('assets/sfx.json').then(r => r.json()).then(j => { idx = j; }); }
+const grab = n => raw[n] ||= fetch('assets/'+n+'.mp3'+(n === 'sfx' ? SFXV : '')).then(r => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); });
+export function load(){ ['sfx','music_menu','s1_base','s1_heat','rain'].forEach(grab); fetch('assets/sfx.json'+SFXV).then(r => r.json()).then(j => { idx = j; }); }
 /** Fetch a song early, e.g. while the result is on screen. */
 export function prepare(song){ [song+'_base', song+'_heat'].forEach(n => { grab(n); if (ac) decode(n); }); }
 function decode(n){ if (buf[n]) return; buf[n] = 'loading'; grab(n).then(b => new Promise((y, x) => ac.decodeAudioData(b.slice(0), y, x))).then(b => { buf[n] = b; if (want) scene(want.s, want.song, true); }).catch(() => { delete buf[n]; delete raw[n]; }); }
