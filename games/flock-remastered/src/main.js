@@ -8,7 +8,7 @@ import * as A from './audio.js';
 const $ = id => document.getElementById(id), rnd = (a=1, b) => b === undefined ? Math.random()*a : a+Math.random()*(b-a), clamp = (x,a,b) => Math.min(b, Math.max(a, x)), damp = (a,b,k,dt) => b+(a-b)*Math.exp(-k*dt);
 const LANE = 1.25, laneX = k => (k-2)*LANE, SCALE = 20, C0 = .45/.55;
 const depthZ = d => SCALE*Math.log(Math.max(.06, d+C0)/(1+C0));         // constant walking speed in metres
-const STREET = .35, HOUSE_X = 5.2, NEAR = 30;
+const STREET = L.STREET, HOUSE_X = 5.2, NEAR = 30;
 const low = matchMedia('(pointer: coarse)').matches;
 
 // ── renderer ───────────────────────────────────────────────────────────────
@@ -191,7 +191,7 @@ const on = {
     A.play(Math.random() < .5 ? 'scream' : 'scream2', { vol:.95 }); A.play('hit2', { vol:.7, delay:.25 }); shake = 6; $('hurt').classList.remove('on'); void $('hurt').offsetWidth; $('hurt').classList.add('on'); buzz([80,40,120,40,80]);
     const s = $('scream'); s.innerHTML = L.S.liv === 0 ? '<b>THEY TOOK THE LAST</b><i>THE BUS IS QUIET</i>' : '<b>THEY TOOK ONE</b><i>A SCREAM FROM THE BACK</i>'; s.classList.remove('on'); void s.offsetWidth; s.classList.add('on');
     if (L.S.over) gameOver(); },
-  drop(d){ const o = new T.Group(), m = P['p_'+d.type].clone(); m.position.set(0,0,0); m.traverse(x => { if (x.isMesh) x.castShadow = true; }); o.add(m); const c = { liv:'#ff5a5a', hagle:'#ffb45a', rifle:'#7af0dc' }[d.type], g = new T.Mesh(flat, glowMat(soft, c, .75)); g.scale.set(1.7,1,1.7); g.position.y = .02; g.renderOrder = 3; const b = new T.Sprite(glowMat(soft, c, .42)); b.scale.set(.7,3.4,1); b.position.y = 1.3; o.add(g, b); o.scale.setScalar(1.12); o.position.set(laneX(d.kol), floorY(laneX(d.kol)), depthZ(d.d)); scene.add(o); drops.set(d.id, { o, m, d }); },
+  drop(d){ const o = new T.Group(), m = P['p_'+d.type].clone(); m.position.set(0,0,0); m.traverse(x => { if (x.isMesh) x.castShadow = true; }); o.add(m); const c = { liv:'#ff5a5a', hagle:'#ffb45a', rifle:'#7af0dc' }[d.type], g = new T.Mesh(flat, glowMat(soft, c, .75)); g.scale.set(1.7,1,1.7); g.position.y = .02; g.renderOrder = 3; const b = new T.Sprite(glowMat(soft, c, .42)); b.scale.set(.7,3.4,1); b.position.y = 1.3; o.add(g, b); o.scale.setScalar(1.12); m.rotation.y = rnd(-.5,.5); o.position.set(laneX(d.kol), floorY(laneX(d.kol)), depthZ(d.d)); scene.add(o); drops.set(d.id, { o, m, d }); },
   pickup(d, used){ const q = drops.get(d.id); if (q){ scene.remove(q.o); drops.delete(d.id); } if (!used) return;
     if (d.type === 'liv'){ A.play('heal', { rate:1 }); say('ONE CAME BACK','red'); const f = flock.find(f => f.state !== 'ok'); if (f){ f.reset(); f.o.rotation.y = Math.PI; f.state = 'ok'; f.o.position.set(f.slot*2.2, 0, 7.5); f.go('walk', { rate:2 }); } }
     else { A.play('pickup', { rate:1 }); A.play('pump', { vol:.7, delay:.1 }); say(d.type === 'rifle' ? 'AUTO RIFLE · '+L.S.rifleAmmo+' ROUNDS' : 'SHOTGUN · '+L.S.shells+' SHELLS', d.type === 'rifle' ? 'teal' : 'gold'); } buzz([10,15,10]); },
@@ -217,7 +217,7 @@ function actors(dt, S, playing){
   for (let i=dying.length-1;i>=0;i--){ const a = dying[i]; a.dead += dt; const p = a.o.position; if (a.grab !== undefined){ const g = a.grab; if (g){ p.x = damp(p.x, g.o.position.x+.1, 7, dt); p.z = damp(p.z, g.o.position.z-.55, 7, dt); if (a.dead > .3 && a.dead < 2.4 && Math.random() < dt*26) blood(g.o.position.x,.6,g.o.position.z,3,2.6,[0,.6,0]); if (Math.random() < dt*2.5) stain(g.o.position.x+rnd(-.4,.4), g.o.position.z+rnd(-.4,.4), 1.2); } a.o.rotation.y = damp(a.o.rotation.y, 0, 5, dt); }
     else { const k = Math.exp(-a.dead*4.2); p.x += a.vx*k*dt; p.z += a.vz*k*dt; a.o.rotation.y += a.spin*k*dt; if (a.spray > 0){ a.spray -= dt; if (Math.random() < .8) blood(p.x,a.z.type === 'crawler' ? .4 : clamp(1.5-a.dead*2.2,.2,1.5),p.z-a.dead*.8,2,2.6,[0,1,0]); } }
     p.y = floorY(p.x)-.008; a.mx.update(dt); if (p.z > 11 || a.dead > 14){ a.grab = undefined; delete a.grab; a.stun = a.push = 0; a.v = undefined; dying.splice(i,1); give(a); } }
-  for (const [id,q] of drops){ q.o.position.z = q.gone ? q.o.position.z+dt*2 : depthZ(q.d.d); q.m.rotation.y += dt*1.5; q.m.position.y = .12+.07*Math.sin(time.value*3+id); if (q.o.position.z > 9){ scene.remove(q.o); drops.delete(id); } }
+  for (const [id,q] of drops){ q.o.position.z = q.gone ? q.o.position.z+dzAcc : depthZ(q.d.d); if (q.o.position.z > 9){ scene.remove(q.o); drops.delete(id); } }
 }
 let street = .8;
 function moveLoose(dz){ for (const d of decs) d.z += dz; for (let i=decs.length-1;i>=0;i--) if (decs[i].z > 12) decs.splice(i,1); for (const a of dying) a.o.position.z += dz; for (const f of flock) if (f.state === 'taken') f.o.position.z += dz; for (const p of parts) if (p.life > 0) p.o.position.z += dz; for (const c of casings) if (c.life > 0) c.o.position.z += dz; }
@@ -260,7 +260,7 @@ function showMenu(result){
   $('menu').classList.add('on'); $('menu').classList.toggle('dimmed', mode !== 'menu'); document.body.classList.remove('playing');
 }
 function hideMenu(){ $('menu').classList.remove('on'); document.body.classList.add('playing'); shown = false; if (document.activeElement) document.activeElement.blur(); }
-function start(m){ A.unlock(); L.reset(m); resetCast(); mode = 'play'; begun = Date.now(); deadT = 0; heatV = 0; shake = 0; snap = true; for (const k in shownH) delete shownH[k]; $('notes').textContent = ''; ['scream','hurt','feast'].forEach(i => $(i).classList.remove('on')); hideMenu(); A.scene('game'); A.setHeat(0); last = 0; }
+function start(m){ A.unlock(); resetCast(); L.reset(m); mode = 'play'; begun = Date.now(); deadT = 0; heatV = 0; shake = 0; snap = true; for (const k in shownH) delete shownH[k]; $('notes').textContent = ''; ['scream','hurt','feast'].forEach(i => $(i).classList.remove('on')); hideMenu(); A.scene('game'); A.setHeat(0); last = 0; }
 function pause(){ if (mode !== 'play' || L.S.over) return; mode = 'pause'; L.S.paused = true; showMenu(false); A.scene('pause'); }
 function resume(){ if (mode !== 'pause') return; mode = 'play'; L.S.paused = false; hideMenu(); A.scene('game'); heatV = Math.min(heatV,.3); last = 0; }
 function gameOver(){ mode = 'over'; deadT = 0; L.S.rec = setBest(L.S.mode, L.S.score); hero.busy = 9; hero.go('kneel', { once: true, fade: .25 }); A.scene('over'); }
@@ -279,7 +279,7 @@ const suspend = () => { release.forEach(f => f()); pause(); }; addEventListener(
 
 (async () => {
   try {
-    resize(); A.load(); await loadAll(); buildStreet(); buildCast(); L.reset('B'); resetCast(); hero.gun = 'bat';
+    resize(); A.load(); await loadAll(); buildStreet(); buildCast(); L.reset('B'); resetCast();  hero.gun = 'bat';
     for (const t of ['walker','walker','walker','runner','runner','brute','crawler','crawler']) (pool._ ||= []).push(take(t)); for (const a of pool._) give(a); delete pool._;      // warm the pools
     for (const n of ['g_head','g_arm','g_leg','g_chest']) gib(n,0,-9,30,0,0,0);
     moveStreet(0); mode = 'menu'; tickAll(16); for (const k in pool) for (const a of pool[k]) a.o.visible = true; R.compile(scene, cam); R.render(scene, cam); for (const k in pool) for (const a of pool[k]) a.o.visible = false; for (const p of parts) p.life = 0;

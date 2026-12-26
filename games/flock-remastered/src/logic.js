@@ -6,6 +6,10 @@ const GRUNNFART = 0.034;
 export const fram = (d, andel, fart) => (d + .45/.55) * Math.pow(1 + GRUNNFART * (fart || 1) * .55, andel) - .45/.55;
 export const SLASH_A = .86, SLASH_B = 1.10, SHOT_A = .40, SHOT_B = SLASH_B, SHOT_COOLDOWN = 650, FORBI = 1.16, INTRO = 2100;
 const RUTE = 0.20;
+// Pick-ups lie still on the street, so they approach at walking pace (Flock 2.0 let them glide at .9).
+// They are laid out earlier instead, which keeps them reaching the hero as often as before.
+export const STREET = .35;
+const DROP_A = .93, DROP_B = 1.04, C0 = .45/.55, perTick = Math.log(1 + GRUNNFART*.55*STREET);
 export const NIVA = {
   A: {interval:215, neste:[28, 40], runner:.06, brute:.04, crawler:.10, jakt:.22},
   B: {interval:160, neste:[16, 24], runner:.16, brute:.10, crawler:.12, jakt:.40},
@@ -22,8 +26,11 @@ export function reset(mode){
   const n = NIVA[mode];
   S = { mode, n, kol:2, paused:false, z:[], drop:[], elapsed:0, combo:0, bestCombo:0, kills:0, perfects:0,
         movedAt:-9999, moveSerial:0, usedMove:-1, hitStop:0, killTimes:[], goreUntil:0, nextLightning:32000+Math.random()*24000,
-        score:0, meter:0, liv:3, maxLiv:3, tick:0, nesteZ:4, nesteDrop:40, hugg:0, rifleAmmo:0, rifleCd:0, shells:0, shotCd:0,
+        score:0, meter:0, liv:3, maxLiv:3, tick:0, nesteZ:4, nesteDrop:20+Math.floor(Math.random()*40), hugg:0, rifleAmmo:0, rifleCd:0, shells:0, shotCd:0,
         intro:4, storm:0, pressure:0, interval:n.interval, over:false, acc:0 };
+  // the first box already lies there when the walk begins, 88 ticks away
+  const f = {id:++serial, type:Math.random() < .38 ? 'rifle' : 'hagle', kol:Math.floor(Math.random()*KOL), d:(1+C0)*Math.exp(-88*perTick)-C0};
+  S.drop.push(f); emit('drop', f);
   return S;
 }
 function zType(){
@@ -108,7 +115,7 @@ function advanceWorld(dt, scroll){
   while (remaining > 0 && !S.over && S.hitStop === 0){
     const slice = Math.min(remaining, 1000/120), fraction = slice/S.interval; remaining -= slice;
     scroll(fraction);
-    for (const d of S.drop) d.d = fram(d.d, fraction, .9);
+    for (const d of S.drop) d.d = fram(d.d, fraction, STREET);
     collectDrops();
     for (const z of S.z){ if (z.slått > 0){ z.slått = Math.max(0, z.slått-fraction); continue; } z.d = fram(z.d, fraction, z.fart); }
     combat();
@@ -118,7 +125,7 @@ function advanceWorld(dt, scroll){
 function collectDrops(){
   if (S.paused || S.over) return;
   S.drop = S.drop.filter(d => {
-    if (d.d >= SLASH_A && d.d <= SLASH_B && d.kol === S.kol){ plukk(d); return false; }
+    if (d.d >= DROP_A && d.d <= DROP_B && d.kol === S.kol){ plukk(d); return false; }
     if (d.d < FORBI) return true;
     emit('dropgone', d); return false;
   });

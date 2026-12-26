@@ -1,6 +1,6 @@
 # Flock Remastered
 
-A 3D reskin of `games/flock` (which is left untouched). Rules, speeds, spawns and scoring are the same;
+A 3D reskin of `games/flock` (which is left untouched). Rules, speeds, spawns and scoring are the same, except that pick-ups lie still on the street;
 best scores are stored separately (`flock-remastered-best-A/B/C`).
 
 - `src/logic.js` — the rules, taken from Flock 2.0. `src/main.js` — three.js presentation. `src/audio.js` — music and effects.
