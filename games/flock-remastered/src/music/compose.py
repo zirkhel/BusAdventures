@@ -290,6 +290,43 @@ def over():
     T = lambda p, **k: Track(p, 60, **k); a, b, c, d, e = T(48), T(52), T(43), T(0, drum=True), T(0); [a.add(0, [62,65,69,74], 1.4, 110), a.add(1.4, [61,64,67,73], 1.4, 104), a.add(2.8, [57,62,65], 3.6, 92)]; [b.add(0, [62,69], 1.4, 110), b.add(1.4, [61,67], 1.4, 100), b.add(2.8, [50,57,62], 3.6, 90)]; [c.add(0,38,1.4,120), c.add(1.4,33,1.4,116), c.add(2.8,26,3.6,120)]; [d.add(0,49,2,120), d.add(0,36,1,120), d.add(2.8,41,1,120), d.add(2.8,36,1,120), d.add(2.8,57,2,90)]; [e.add(2.8,[26,38],4,116), e.add(4.2,'A5',2,60), e.add(4.7,'F5',2,56), e.add(5.2,'D5',2,60)]
     m = lambda t, r: norm(t.render(9), r); x = verb(m(a,.05)+m(b,.045)+m(c,.05)+m(d,.045)+m(e,.04), 3.6, .7); save(limit(x*np.minimum(1, (9-np.arange(len(x))/SR)/2)[:, None]*1.7), 'music_over', 112)
 
+# ── the bus: sampled brass for the horn, a diesel built from single ignitions ──
+def bus():
+    r = np.random.default_rng(77); X = {}; tt = lambda s: np.arange(int(s*SR))/SR; nz = lambda m: r.normal(size=m); pk = lambda x, g=.9: x/np.abs(x).max()*g
+    band = lambda x, a, b, o=2: sosfilt(butter(o, [a, b], 'band', fs=SR, output='sos'), x); low = lambda x, f, o=2: sosfilt(butter(o, f, fs=SR, output='sos'), x); high = lambda x, f, o=2: sosfilt(butter(o, f, 'high', fs=SR, output='sos'), x)
+    def street(x, sec, w): y = np.concatenate([x, np.zeros(int(sec*SR))]); return y + w*fftconvolve(y, ir(sec, bright=3800, seed=9)[:, 0])[:len(y)]
+    def warp(x, speed): p = np.cumsum(speed); return np.interp(p, np.arange(len(x)), x, right=0)          # doppler: read faster coming, slower going
+    def diesel(sec, hz, load):                                                # six cylinders, no two bangs alike
+        m = int(sec*SR); T = np.arange(m)/SR; ph = np.cumsum(np.interp(T, *hz))/SR; at = np.searchsorted(ph, np.arange(1, int(ph[-1]))); cyl = r.uniform(.72, 1.15, 6); imp = np.zeros(m); rat = np.zeros(m)
+        for i, j in enumerate(at):
+            j = min(m-1, max(0, j+int(r.normal(0, .0006*SR)))); a = cyl[i%6]*r.uniform(.8, 1.15); imp[j] += a; k = min(m-j, 330); rat[j:j+k] += nz(k)*np.exp(-np.arange(k)/70)*a
+        q = tt(.09); pipe = sum(np.sin(2*np.pi*f*q+p)*np.exp(-q*d)*a for f, d, a, p in ((58,26,1.5,0),(97,34,1.2,.6),(163,46,.9,1.1),(241,60,.6,.3),(388,85,.4,.9),(610,120,.22,.2))) + low(nz(len(q)), 900)*np.exp(-q*70)*1.6
+        ld = np.interp(T, *load); body = fftconvolve(imp, pipe)[:m]; body = np.tanh(pk(body, 1)*(1.6+1.8*ld)); clat = band(rat, 1100, 4200); air = band(nz(m), 500, 2600)*(.5+.5*ld)
+        return body*(.6+.5*ld) + pk(clat, 1)*.16 + pk(air, 1)*.13*ld + pk(low(nz(m), 120), 1)*.25*ld
+    def brass(notes, sec, prog, v): a = Track(prog, 60, human=.004); a.add(0, notes, sec, v); y = a.render(sec+.6).mean(1); return pk(y, 1)
+    def horn(sec, press=1):                                                   # two trumpets a rough third apart, driven hard
+        y = brass(['Eb4','G4'], sec, 61, 124)*.8 + brass(['Eb3','G3'], sec, 57, 120)*.7 + brass(['Eb4'], sec, 56, 118)*.4; m = len(y); T = np.arange(m)/SR; y = np.tanh(y*3.2*press); y = band(y, 210, 3600, 1) + .5*band(y, 700, 1700, 1)
+        return pk(y*np.minimum(1, T*45)*np.clip((sec+.03-T)*16, 0, 1) + band(nz(m), 900, 4200)*.05*(T < sec), 1)
+    def metal(sec, n, lo, hi, dec):                                           # sheet metal: many short, inharmonic modes
+        T = tt(sec); return sum(np.sin(2*np.pi*r.uniform(lo, hi)*T+r.uniform(0, 6))*np.exp(-T*r.uniform(dec*.5, dec*2))*r.uniform(.2, 1) for _ in range(n))/n**.5
+    def smash(sec):
+        T = tt(sec); m = len(T); x = nz(m)*np.exp(-T*30)*2 + low(nz(m), 320)*np.exp(-T*7)*5 + 2.2*np.sin(2*np.pi*52*T*np.exp(-T*3))*np.exp(-T*8)
+        for p, g, a, b, d in ((0,1.5,180,1400,11),(.05,1.1,300,2600,14),(.13,.9,140,1100,10),(.27,.6,400,3200,16),(.42,.4,250,1900,14)): j = int(p*SR); q = metal(.7, 26, a, b, d); e = min(m, j+len(q)); x[j:e] += q[:e-j]*g; k = int(.05*SR); x[j:j+k] += band(nz(k), 600, 5000)*np.exp(-np.arange(k)/500)*g
+        for _ in range(130):                                                  # glass: grains of noise, not tones
+            j = int((.03+r.exponential(.26))*SR); k = int(r.uniform(.006, .022)*SR)
+            if j+k < m: x[j:j+k] += high(nz(k+200), 3200)[200:]*np.exp(-np.arange(k)/(k*.25))*r.uniform(.05, .35)
+        return np.tanh(x*1.3)
+    y = horn(1.05); X['horn'] = pk(np.tanh(pk(street(y, 1.1, .34), 1)*1.9), .9)
+    X['engine'] = pk(street(diesel(4.0, ([0,.5,1.7,2.1,4],[30,36,82,50,96]), ([0,.4,1.6,1.9,2.3,4],[.2,.9,1,.3,.8,1]))*np.minimum(1, tt(4.0)*6)*np.minimum(1, (4-tt(4.0))*1.6), .5, .2), .8)
+    T = tt(1.6); m = len(T); g = 1+.5*np.interp(T, np.linspace(0, 1.6, 90), r.normal(size=90)); sq = sum(band(nz(m), c*.985, c*1.015, 1)*a for c, a in ((1180,1.0),(1795,.8),(2420,.6),(3130,.35)))*g; X['brake'] = pk(street((pk(sq, 1)*.75 + pk(band(nz(m), 250, 1900), 1)*.5*np.exp(-T*1.4) + pk(low(nz(m), 140), 1)*.5)*np.minimum(1, T*12)*np.minimum(1, (1.6-T)*3.5), .6, .28), .75)
+    X['crash'] = pk(street(smash(2.0), .9, .32), .95)
+    # BACKUP: it comes from behind, lands at .48 s, ploughs through and is gone
+    S_ = 3.1; T = tt(S_); m = len(T); sp = np.interp(T, [0,.4,.62,1.5,S_], [1.14,1.12,.98,.84,.80]); lv = np.interp(T, [0,.25,.48,.9,1.5,2.4,S_], [.18,.55,1,.9,.45,.14,0]); far = np.interp(T, [0,.4,.9,2.2,S_], [.25,0,0,.85,1])
+    e = warp(np.concatenate([diesel(4.0, ([0,.5,1.4,4],[62,84,104,112]), ([0,4],[1,1])), np.zeros(SR)]), sp)[:m]; h = warp(np.concatenate([np.zeros(int(.03*SR)), horn(1.25, 1.2), np.zeros(4*SR)]), sp)[:m]; wind = band(nz(m), 160, 1500)*np.interp(T, [0,.4,.55,1.4,2.4], [0,.5,1,.4,0]); x = pk(e, 1)*lv*.9 + h*lv*.95 + pk(wind, 1)*.45
+    j = int(.46*SR); c = smash(1.7); x[j:j+len(c)] += c[:m-j]*.95
+    for p in (.60,.71,.79,.92,1.03,1.17,1.33): j = int((p+r.uniform(-.02,.02))*SR); q = tt(.16); x[j:j+len(q)] += (1.5*np.sin(2*np.pi*78*q*np.exp(-q*8))*np.exp(-q*26) + band(nz(len(q)), 260, 1700)*np.exp(-q*38)*1.5)*np.interp(p, [.6,1.4], [.9,.35])   # what it hits
+    x = x*(1-far) + low(x, 1100)*far; X['backup'] = pk(street(np.tanh(x*1.15), 1.0, .26), .97); return X
+
 # ── sound effects, one sprite ──────────────────────────────────────────────
 def fx():
     t = lambda s: np.arange(int(s*SR))/SR; wn = lambda s: rng.normal(size=int(s*SR)); bp = lambda x, a, b, o=2: sosfilt(butter(o, [a, b], 'band', fs=SR, output='sos'), x); lp = lambda x, f, o=2: sosfilt(butter(o, f, fs=SR, output='sos'), x); hp = lambda x, f, o=2: sosfilt(butter(o, f, 'high', fs=SR, output='sos'), x); pk = lambda x, g=.9: x/np.abs(x).max()*g
@@ -328,18 +365,14 @@ def fx():
     X['heal'] = pk(room(sum(np.sin(2*np.pi*f*np.maximum(T-p,0))*np.exp(-np.maximum(T-p,0)*5)*(T > p) for f, p in ((440,0),(554,.08),(659,.16),(880,.24))), .8, .5), .5)
     T = t(.8); X['perfect'] = pk(room(sum(np.sin(2*np.pi*f*T)*np.exp(-T*(6+i*2))/(i+1) for i, f in enumerate((1318,1976,2637,3520))) , .6, .4), .4)
     for i in range(2): T = t(.16); X[f'step{i}'] = pk(lp(wn(.16), 700+200*i)*np.exp(-T*55) + bp(wn(.16), 2200, 7000)*np.exp(-T*38)*.16, .45)
-    T = t(1.5); X['horn'] = pk(room(np.tanh(sum(np.sign(np.sin(2*np.pi*f*T))*.5+np.sin(2*np.pi*f*T) for f in (311,392,466))*.6)*np.minimum(1,T*40)*np.minimum(1,(1.5-T)*9), .6, .3), .85)
-    T = t(1.6); fq = 1900-500*T; X['brake'] = pk(room((np.sin(2*np.pi*np.cumsum(fq+rng.normal(0,60,len(T)))/SR)*.7+np.sin(2*np.pi*np.cumsum(fq*1.51)/SR)*.35+bp(wn(1.6),1500,5200)*.6)*np.minimum(1,T*9)*np.minimum(1,(1.6-T)*4), .4, .25), .7)
-    T = t(2.2); cr = np.tanh((wn(2.2)*np.exp(-T*16)*2.4+lp(wn(2.2),260)*np.exp(-T*5)*4+2*np.sin(2*np.pi*48*T*np.exp(-T*2))*np.exp(-T*6))*1.5)
-    for _ in range(46): j = int(rng.uniform(.04,1.2)*SR); q = t(.25); f = rng.uniform(1800,7200); cr[j:j+len(q)] += np.sin(2*np.pi*f*q)*np.exp(-q*rng.uniform(18,50))*rng.uniform(.05,.3)
-    X['crash'] = pk(room(cr, .9, .4), .95); T = t(1.1); X['hiss'] = pk(hp(wn(1.1),2400)*(np.exp(-T*5)+.5*np.exp(-((T-.45)/.09)**2))*np.minimum(1,T*60)+.6*np.sin(2*np.pi*70*T)*np.exp(-np.maximum(T-.75,0)*40)*(T>.75), .6)
+    X.update(bus())
+    T = t(1.1); X['hiss'] = pk(hp(wn(1.1),2400)*(np.exp(-T*5)+.5*np.exp(-((T-.45)/.09)**2))*np.minimum(1,T*60)+.6*np.sin(2*np.pi*70*T)*np.exp(-np.maximum(T-.75,0)*40)*(T>.75), .6)
     T = t(1.6); X['pling'] = pk(room(sum(np.sin(2*np.pi*f*T)*np.exp(-T*d)*a for f,d,a in ((1174,3.2,1),(2348,5,.45),(3527,9,.3))), .5, .25), .55); T = t(.9); X['clang'] = pk(room(sum(np.sin(2*np.pi*f*T)*np.exp(-T*d) for f,d in ((437,7),(1093,9),(1687,12),(2911,16),(4120,22)))+bp(wn(.9),2000,8000)*np.exp(-T*70)*2, .5, .3), .8)
     T = t(.45); X['bounce'] = pk(np.sin(2*np.pi*110*T*np.exp(-T*5))*np.exp(-T*13)+bp(wn(.45),150,700)*np.exp(-T*30), .7); T = t(2.4); X['boom'] = pk(room(np.tanh((lp(wn(2.4),420)*np.exp(-T*3.4)*5+wn(2.4)*np.exp(-T*22)*2+2.4*np.sin(2*np.pi*42*T*np.exp(-T*1.4))*np.exp(-T*3.4))*1.5), 1.2, .5), .95)
     X['roar'] = groan(2.6, 62, 40, 61, 1.0, .5); X['roar2'] = groan(1.3, 74, 52, 63, 1.0, .35); T = t(1.7); X['spray'] = pk(bp(wn(1.7),900,9000)*np.minimum(1,T*30)*np.minimum(1,(1.7-T)*3)*(1+.25*np.sin(2*np.pi*23*T)), .6)
     a = np.zeros(int(1.1*SR)); 
     for p in (.05,.3,.52): q = t(.22); j = int(p*SR); a[j:j+len(q)] += bp(rng.normal(size=len(q)),500,2600)*np.sin(np.pi*q/.22)**2*(1+np.sin(2*np.pi*31*q))
     X['slurp'] = pk(a, .5); T = t(1.0); X['bikebell'] = pk(sum(np.sin(2*np.pi*f*np.maximum(T-p,0))*np.exp(-np.maximum(T-p,0)*9)*(T>p) for p in (0,.09,.18,.27) for f in (2093,4210)), .4)
-    T = t(4.0); rpm = np.interp(T,[0,.6,1.8,2.2,4],[24,30,62,40,74]); ph = np.cumsum(rpm)/SR; X['engine'] = pk(np.tanh((np.sin(2*np.pi*ph)+.7*np.sin(4*np.pi*ph+.4)+.5*np.sign(np.sin(6*np.pi*ph))+lp(wn(4.0),700)*.5*(1+np.sin(2*np.pi*ph)))*1.1)*np.minimum(1,T*5)*np.minimum(1,(4-T)*1.6), .75)
     T = t(.8); X['whistle'] = pk(room(np.sin(2*np.pi*np.cumsum(2300+260*np.sin(2*np.pi*27*T))/SR)*np.minimum(1,T*40)*np.minimum(1,(.8-T)*12), .5, .3), .4); T = t(.5); X['stamp'] = pk(np.sin(2*np.pi*120*T)*np.exp(-T*30)*1.4+bp(wn(.5),300,3000)*np.exp(-T*60), .8)
     T = t(.12); X['click'] = pk(np.sin(2*np.pi*900*T)*np.exp(-T*70), .4); off = 0; parts = []; idx = {}
     for k, v in X.items(): idx[k] = [round(off/SR, 4), round(len(v)/SR, 4)]; parts += [v, np.zeros(int(.12*SR))]; off += len(v)+int(.12*SR)
