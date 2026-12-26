@@ -178,7 +178,7 @@ const NEWS = { inspector:'INSPECTOR: CHANGES LANE', guard:'GUARD: BREAK THE SHIE
 const busBox = () => busBox.b ||= new T.Box3().setFromObject(P.bus), hitAny = (x, z, r) => world.hit(x, z, r) || (stopBus.o.visible && inBox(busBox(), stopBus.o.position.x, stopBus.o.position.z, stopBus.o.rotation.y, x, z, r));
 L.setSolid((k, z) => hitAny(laneX(k), z+HZ, .40));
 // What each pick-up is and does. The plate stands over it on the street, the same words show when you take it.
-const PICK = { hagle:['SHOTGUN','+3 shells','#ffb45a'], rifle:['AUTO RIFLE','+24 rounds','#7af0dc'], liv:['REVIVE','One passenger comes back','#ff8a8a'], kaffe:['SLOW MOTION','Coffee','#e2ab70'], spray:['PUSH BACK','Fire extinguisher','#bfe6ff'], kort:['FREE PASS','The next miss costs nothing','#ffd94a'], stopp:['FULL BACKUP','The bus is ready','#ff7a5a'] }, plates = {};
+const PICK = { hagle:['SHOTGUN','+2 shells','#ffb45a'], rifle:['AUTO RIFLE','14 rounds','#7af0dc'], liv:['REVIVE','One passenger comes back','#ff8a8a'], kaffe:['SLOW MOTION','Coffee','#e2ab70'], spray:['PUSH BACK','Fire extinguisher','#bfe6ff'], kort:['FREE PASS','The next miss costs nothing','#ffd94a'], stopp:['FULL BACKUP','The bus is ready','#ff7a5a'] }, plates = {};
 const plate = t => plates[t] ||= canvasTex(384, 84, (g, w, h) => { const [n,,c] = PICK[t]; g.font = '900 50px "Roboto Condensed","Arial Narrow",Arial,sans-serif'; const tw = Math.min(w-40, g.measureText(n).width), x0 = (w-tw)/2-18; g.fillStyle = 'rgba(12,9,7,.9)'; g.beginPath(); g.roundRect ? g.roundRect(x0,4,tw+36,h-8,12) : g.rect(x0,4,tw+36,h-8); g.fill(); g.lineWidth = 5; g.strokeStyle = c; g.stroke(); g.fillStyle = c; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, w/2, h/2+3, w-40); });
 const on = {
   spawn(z){
@@ -360,8 +360,8 @@ function hud(S, dt){
   putH('ammo', (S.pass ? '<em class="kort">PASS</em>' : '')+(S.slow > 0 ? `<em class="kaffe">${Math.ceil(S.slow/1000)}s</em>` : ''));
   const w = S.rifleAmmo > 0 ? 'rifle' : S.shells > 0 ? 'shotgun' : 'bat', n = w === 'rifle' ? S.rifleAmmo : w === 'shotgun' ? S.shells : 0;
   if (w !== gunWas){ if (w === 'bat' && gunWas && !S.over && mode === 'play'){ say('OUT OF AMMO', '#ff6a5a', 1100); A.play('click', { vol:.8, rate:.7 }); } gunWas = w; pop('gun'); }
-  $('gun').className = $('gun').className.replace(/\b(rifle|shotgun|bat|last)\b/g, '').trim()+' '+w+(n && n <= (w === 'rifle' ? 6 : 1) ? ' last' : '');
-  putH('gunIn', `<img src="assets/w_${w}.webp" alt="${{ rifle:'Auto rifle', shotgun:'Shotgun', bat:'Bat' }[w]}">`+(n ? `<div><strong>${n}</strong><span>${Array.from({ length:w === 'rifle' ? 16 : 6 }, (_,i) => `<i class="${i < (w === 'rifle' ? n/3 : n) ? 'on' : ''}"></i>`).join('')}</span></div>` : ''));
+  $('gun').className = $('gun').className.replace(/\b(rifle|shotgun|bat|last)\b/g, '').trim()+' '+w+(n && n <= (w === 'rifle' ? 4 : 1) ? ' last' : '');
+  putH('gunIn', `<img src="assets/w_${w}.webp" alt="${{ rifle:'Auto rifle', shotgun:'Shotgun', bat:'Bat' }[w]}">`+(n ? `<div><strong>${n}</strong><span>${Array.from({ length:w === 'rifle' ? 14 : 4 }, (_,i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span></div>` : ''));
   $('fill').style.transform = `scaleY(${S.charge/L.FULL})`; $('busBtn').classList.toggle('full', S.charge >= L.FULL); if (S.boss) $('bosshp').style.transform = `scaleX(${S.boss.hp/S.boss.max})`; document.body.classList.toggle('slow', S.slow > 0); document.body.classList.toggle('feasting', S.goreUntil > S.elapsed);
 }
 function drawLogo(){ const cv = $('logo'); if (cv && cv.clientWidth) LED.paint(cv, 65, 28, s => { LED.text((x,y,c) => { for (let i=0;i<4;i++) s(x*2+i%2, y*2+(i>>1), c); }, 'FLOCK', 2, 1, '#ffc04a'); LED.text(s, 'REMASTERED', 3, 19, '#ffc04a'); }, 'rgba(255,190,90,.10)'); }
