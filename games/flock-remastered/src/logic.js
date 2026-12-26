@@ -16,13 +16,25 @@ const TYPE = {                                         // base speed, spread, hi
   courier:[1.75,.30,1,5], gasser:[.54,.18,1,4], tyre:[1.55,.15,1,1],
 };
 export const STOPS = [
-  { name:'CENTRUM',    theme:'city',   song:'s1', len:58, lanes:[0,1,2,3,4], iv:[168,138], next:[18,26], mix:{ runner:.10, crawler:.10, brute:.05, inspector:.06 }, drops:['hagle','flare','kaffe'] },
-  { name:'TUNNEL',     theme:'tunnel', song:'s2', len:68, lanes:[0,1,2,3,4], iv:[148,116], next:[14,20], mix:{ runner:.12, crawler:.18, brute:.07, inspector:.08, gasser:.12 }, drops:['hagle','flare','kaffe','spray'], rifle:true },
-  { name:'THE BRIDGE', theme:'bridge', song:'s3', len:78, lanes:[1,2,3],     iv:[138,106], next:[13,18], mix:{ runner:.14, brute:.08, inspector:.10, guard:.14, courier:.10 }, drops:['hagle','flare','spray','kort'] },
-  { name:'SUBURBIA',   theme:'suburb', song:'s4', len:76, lanes:[0,1,2,3,4], iv:[142,112], next:[15,21], side:.42, mix:{ runner:.14, crawler:.08, brute:.08, couple:.16, gasser:.08, courier:.08 }, drops:['hagle','flare','kaffe','spray','kort','stopp'], rifle:true },
-  { name:'THE DEPOT',  theme:'depot',  song:'s5', len:46, lanes:[0,1,2,3,4], iv:[146,122], next:[16,22], boss:true, mix:{ runner:.16, brute:.10, inspector:.08, guard:.12, gasser:.10, courier:.07 }, drops:['hagle','flare','spray','kort','stopp'] },
+  { name:'CENTRUM',    theme:'city',   song:'s1', len:58, lanes:[0,1,2,3,4], iv:[168,138], next:[18,26], mix:{ runner:.10, crawler:.10, brute:.05, inspector:.06 } },
+  { name:'TUNNEL',     theme:'tunnel', song:'s2', len:68, lanes:[0,1,2,3,4], iv:[148,116], next:[14,20], mix:{ runner:.12, crawler:.18, brute:.07, inspector:.08, gasser:.12 } },
+  { name:'THE BRIDGE', theme:'bridge', song:'s3', len:78, lanes:[0,1,2,3,4], side:.24, iv:[138,106], next:[13,18], mix:{ runner:.14, brute:.08, inspector:.10, guard:.14, courier:.10 } },
+  { name:'SUBURBIA',   theme:'suburb', song:'s4', len:76, lanes:[0,1,2,3,4], iv:[142,112], next:[15,21], side:.42, mix:{ runner:.14, crawler:.08, brute:.08, couple:.16, gasser:.08, courier:.08 } },
+  { name:'THE DEPOT',  theme:'depot',  song:'s5', len:46, lanes:[0,1,2,3,4], iv:[146,122], next:[16,22], boss:true, mix:{ runner:.16, brute:.10, inspector:.08, guard:.12, gasser:.10, courier:.07 } },
 ];
-export const NIGHT = { name:'NIGHT BUS', night:true, song:'s6', len:56, lanes:[0,1,2,3,4], iv:[150,52], next:[15,20], side:0, mix:{ runner:.15, crawler:.09, brute:.09, inspector:.08, guard:.08, couple:.08, courier:.08, gasser:.09 }, drops:['hagle','flare','kaffe','spray','kort','stopp'], rifle:true };
+// ── loot: the chance, in per cent, of what is in each crate. One row per stop, every row adds up to 100. ──
+// A stop has three to five crates (DROP_GAP). At most one auto rifle a stop, and never the same thing twice running.
+// REVIVE stands outside the table: with a passenger gone, half the crates are that until one has been laid.
+export const LOOT = {
+  //              shotgun   flare gun  auto rifle  slow motion  push back  free pass  full backup
+  'CENTRUM':    { hagle:40, flare:15,  rifle:10,   kaffe:25,    spray:10 },
+  'TUNNEL':     { hagle:30, flare:22,  rifle:15,   kaffe:18,    spray:15 },
+  'THE BRIDGE': { hagle:25, flare:20,  rifle:12,   kaffe:8,     spray:20,  kort:15 },
+  'SUBURBIA':   { hagle:25, flare:18,  rifle:12,   kaffe:15,    spray:12,  kort:10,   stopp:8 },
+  'THE DEPOT':  { hagle:25, flare:25,  rifle:10,                spray:15,  kort:15,   stopp:10 },
+  'NIGHT BUS':  { hagle:28, flare:18,  rifle:10,   kaffe:14,    spray:14,  kort:10,   stopp:6 },
+};
+export const NIGHT = { name:'NIGHT BUS', night:true, song:'s6', len:56, lanes:[0,1,2,3,4], iv:[150,52], next:[15,20], side:0, mix:{ runner:.15, crawler:.09, brute:.09, inspector:.08, guard:.08, couple:.08, courier:.08, gasser:.09 } };
 const LEGS = ['city','tunnel','bridge','suburb','depot'];
 export const FOLK = ['oldman','raincoat','nurse'];
 
@@ -48,11 +60,11 @@ const R = Math.random, pick = a => a[Math.floor(R()*a.length)];
 
 export function reset(lv, folk, total = 0, diff = 0){
   const D = DIFF[diff], L0 = lv === 'night' ? NIGHT : STOPS[lv], L = { ...L0, len:L0.len*D.sp**.8, iv:L0.iv.map(x => x/D.sp) };
-  S = { lv, L, diff, sp:D.sp, gap:D.gap, bag:[], perfRow:0, quick:[], theme:L.theme || LEGS[0], leg:0, kol:2, paused:false, z:[], drop:[], elapsed:0, combo:0, bestCombo:0, kills:0, perfects:0, movedAt:-9999, moveSerial:0, usedMove:-1,
+  S = { lv, L, diff, sp:D.sp, gap:D.gap, perfRow:0, quick:[], theme:L.theme || LEGS[0], leg:0, kol:2, paused:false, z:[], drop:[], elapsed:0, combo:0, bestCombo:0, kills:0, perfects:0, movedAt:-9999, moveSerial:0, usedMove:-1,
         hitStop:0, killTimes:[], goreUntil:0, score:0, total, tick:0, meter:0, nesteZ:4, nesteDrop:44, hugg:0, rifleAmmo:0, rifleCd:0, shells:0, shotCd:0, flares:0, flareCd:0, shot:null, berserk:0, intro:4, pressure:0,
         interval:L.iv[0], over:false, done:false, acc:0, road:0, walk:1, phase:'walk', holdT:0, folk:folk || { oldman:'ok', raincoat:'ok', nurse:'ok' }, charge:0, bus:null, slow:0, pass:false,
         tossT:24000, boss:null, nextLightning:20000+R()*20000 };
-  S.lanes = L.lanes; if (L.rifle) S.rifleAt = 1+Math.floor(R()*2);
+  S.lanes = L.lanes;
   return S;
 }
 export const liv = () => FOLK.filter(f => S.folk[f] !== 'lost').length;
@@ -81,7 +93,7 @@ function spawnPair(){
   }
   if (wide.length && R() < .65) rest = wide;
   let t2 = pickType(); if (t2 === 'couple' || (t2 === t1 && t1 !== 'walker')) t2 = 'walker';
-  const one = (t, k, d) => { const side = S.L.side || (S.theme === 'suburb' ? .42 : 0); if (R() < side && t !== 'courier') arrive(t, k, .10+R()*.16, { side:k < 2 ? -1 : k > 2 ? 1 : R() < .5 ? -1 : 1, d0:0 }); else arrive(t, k, d); };
+  const one = (t, k, d) => { const side = S.L.side || { suburb:.42, bridge:.24 }[S.theme] || 0; if (R() < side && t !== 'courier') arrive(t, k, .10+R()*.16, { side:k < 2 ? -1 : k > 2 ? 1 : R() < .5 ? -1 : 1, d0:0 }); else arrive(t, k, d); };
   one(t1, k1, -.04-R()*.06); if (S.phase !== 'boss') one(t2, pick(rest), -.15-R()*.10);
 }
 
@@ -89,11 +101,11 @@ function spawnPair(){
 function charge(n){ const was = S.charge; S.charge = Math.min(FULL, S.charge+n); if (was < FULL && S.charge >= FULL) emit('charged'); }
 function kill(z, how){
   if (z.død) return; z.død = true;
-  S.killTimes = S.killTimes.filter(t => S.elapsed-t <= 5000); if (how !== 'bus') S.killTimes.push(S.elapsed);
-  const feast = S.killTimes.length >= 4; if (feast && how !== 'bus'){ if (S.goreUntil <= S.elapsed) emit('gorefeast'); S.goreUntil = S.elapsed+3000; }
-  S.score += how === 'shotgun' ? 5 : how === 'rifle' ? 3 : how === 'bus' ? 2 : TYPE[z.type][3]; if (how !== 'bus' && z.type !== 'tyre') charge(how === 'perfect' ? 2 : 1);
+  S.killTimes = S.killTimes.filter(t => S.elapsed-t <= 5000); const end = S.boss && S.boss.hp <= 0; if (!end) S.killTimes.push(S.elapsed);   // the bus counts like any other weapon, except that it does not fill its own BACKUP
+  const feast = !end && S.killTimes.length >= 4; if (feast){ if (S.goreUntil <= S.elapsed) emit('gorefeast'); S.goreUntil = S.elapsed+3000; }
+  S.score += how === 'shotgun' ? 5 : how === 'rifle' ? 3 : TYPE[z.type][3]; if (how !== 'bus' && z.type !== 'tyre') charge(how === 'perfect' ? 2 : 1);
   if (z.type === 'tyre' && S.boss && (how === 'bat' || how === 'perfect')) S.back = { t:420, n:how === 'perfect' ? 3 : 2 };   // batted back at him
-  emit('kill', z, how, feast && how !== 'bus');
+  emit('kill', z, how, feast);
   if (z.type !== 'tyre'){ S.kills++; S.combo++; S.bestCombo = Math.max(S.bestCombo, S.combo); if (S.combo >= 100 && S.combo%50 === 0){ S.berserk = S.combo === 100 ? 8000 : 10000; for (const q of S.z) if (!q.død && q !== z && q.type !== 'tyre') push(q, .34, 11); } if ([5,10,20,30,50,75].includes(S.combo) || (S.combo >= 100 && S.combo%50 === 0)) emit('combo', S.combo);
     S.quick = S.quick.filter(t => S.elapsed-t < 420); S.quick.push(S.elapsed); if (how !== 'bus' && S.quick.length === 4) emit('multi', 4); if (how !== 'bus' && S.quick.length === 5) emit('multi', 5); if (how === 'bus' && S.bus && ++S.bus.n === 6) emit('multi', 6);
     if (how === 'perfect'){ S.perfRow++; if ([3,5,8,12].includes(S.perfRow)) emit('perfects', S.perfRow); } else if (how === 'bat') S.perfRow = 0; }
@@ -109,12 +121,11 @@ function slip(z){
   if (!v) return emit('slip', z);
   S.folk[v] = 'lost'; S.hitStop = 90; if (!liv()) S.over = true; emit('lost', z, v);
 }
-// Pick-ups are rare, so each one matters: three or four on a stop. They come from a shuffled bag, so every kind turns up.
-// The auto rifle is the big prize: one on the tunnel, one in the suburb, and one on every third leg of the night bus.
+// Pick-ups are rare, so each one matters.
 const RIFLE = 14, DROP_GAP = [104, 128, 146];
-function fromBag(){
-  const n = S.dropN = (S.dropN || 0)+1; if (S.rifleAt === n){ S.rifleAt = S.lv === 'night' ? n+9 : 0; return 'rifle'; }
-  if (!S.bag.length) S.bag = [...S.L.drops].sort(() => R()-.5); return S.bag.shift();
+function loot(){
+  const t = Object.entries(LOOT[S.L.name]).filter(([k]) => k !== S.lastLoot && !(k === 'rifle' && S.rifled === S.leg+1) && !(k === 'kort' && S.pass) && !(k === 'stopp' && S.charge >= FULL)); let r = R()*t.reduce((a,[,p]) => a+p, 0), k = t[0][0];
+  for (const [n,p] of t){ k = n; if ((r -= p) < 0) break; } S.lastLoot = k; if (k === 'rifle') S.rifled = S.leg+1; return k;
 }
 function take(d){
   const t = d.type;
@@ -170,7 +181,7 @@ function step(){
   if (S.meter % 6 === 0 && S.phase !== 'dawn') S.score++;
   if (S.intro > 0 || S.phase === 'dawn') return;
   if (S.tick >= S.nesteDrop && S.phase === 'walk' && S.L.len-S.road > 16){
-    let t = liv() < 3 && S.folk.nurse === 'ok' && !S.healed && R() < .5 ? (S.healed = S.lv !== 'night', 'liv') : fromBag(); if (t === 'kort' && S.pass) t = 'hagle';
+    let t = liv() < 3 && S.folk.nurse === 'ok' && !S.healed && R() < .5 ? (S.healed = S.lv !== 'night', 'liv') : loot();
     const busy = new Set([...S.z.filter(z => z.d < .1), ...S.drop.filter(d => d.d < .15)].map(z => z.kol)), free = S.lanes.filter(k => !busy.has(k)); if (free.length) lay(t, 123, pick(free));
     S.nesteDrop = S.tick+DROP_GAP[S.diff]+Math.floor(R()*48);
   }
@@ -180,7 +191,7 @@ function road(f){
   if (S.phase !== 'walk') { S.walk = 0; return 0; }
   const left = S.L.len-S.road; S.walk = S.L.night ? 1 : Math.min(1, .12+left/2.2); const m = mPerTick*f*S.walk; S.road += m;
   if (left <= .02 || S.road >= S.L.len){
-    if (S.L.night){ S.road = 0; S.leg++; S.theme = LEGS[S.leg%5]; S.lanes = S.theme === 'bridge' ? [1,2,3] : NIGHT.lanes; if (!S.lanes.includes(S.kol)) S.kol = S.kol < 2 ? 1 : 3; const f_ = FOLK.find(f => S.folk[f] === 'lost'); if (f_) S.folk[f_] = 'ok'; S.score += 25; S.z = []; S.drop = []; S.nesteZ = S.tick+8; emit('leg', S.theme, f_); }
+    if (S.L.night){ S.road = 0; S.leg++; S.theme = LEGS[S.leg%5]; const f_ = FOLK.find(f => S.folk[f] === 'lost'); if (f_) S.folk[f_] = 'ok'; S.score += 25; S.z = []; S.drop = []; S.nesteZ = S.tick+8; emit('leg', S.theme, f_); }
     else if (S.L.boss){ S.phase = 'boss'; S.boss = { hp:32, max:32, kol:2, d:-.1, state:'enter', t:0, n:0 }; emit('boss', S.boss, 'enter'); }
     else { S.phase = 'hold'; S.holdT = 0; emit('hold'); }
   }

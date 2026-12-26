@@ -22,9 +22,10 @@ Tyres: stand in front of them. A tyre hit with the bat flies back and hurts the 
 Cars and buses are solid (`World.hit`, `setSolid` in logic.js): the driver is pushed to the next lane, enemies and passengers walk round.
 Weapon pictures `assets/w_*.webp` are side views of the game's own models. `burst()` and `onLens()` in main.js make the GOREFEAST splatter. `compose.py fx` renders the wet hits (`splat*`, `gore*`).
 While the driver has ammo, the gun answers every zombie. The bat only comes out for tyres and the Dispatcher. The girl in the raincoat throws a shotgun into the street; nothing is given without a pick-up. `PICK` in main.js holds the plate and text of each pick-up.
-Difficulty: `DIFF` in logic.js (speed and gaps). Best scores are kept per difficulty. Pick-ups are rare (three or four a stop, `DROP_GAP`); the auto rifle comes once on stops 2 and 4 and does not stack.
+Difficulty: `DIFF` in logic.js (speed and gaps). Best scores are kept per difficulty. Pick-ups are rare (three to five a stop, `DROP_GAP`). What is in a crate comes from the table `LOOT` in logic.js, per cent per stop; change the numbers there.
 The intro has its own score and ambience (`compose.py intro`), cut to `ST` in main.js. `slam()` is the big moment for streaks, multi-kills and perfect runs.
 A trip is one try: lose all three passengers and it starts over at stop 1. There is no continue and no stop select. The best trip is kept per difficulty (`nis-run`).
 `src/feast.js` draws the word GOREFEAST as flesh: letters land, run and burst. Street signs are drawn in `neon()` in worlds.js; the names are twisted versions of Oslo bars, cinemas, cafes and hotels.
 The ending (`playOutro` in main.js, times in `EN`) plays when the Dispatcher is beaten: `base.glb` (base.py), `soldier.glb` (characters.py soldier) and `compose.py outro`. The base is only fetched once the player is past the bridge.
 The row (`S.combo`) counts kills until a zombie gets past and follows the player from stop to stop; a FREE PASS keeps it. At 100 and every 50 after that `rage()` runs and `S.berserk` lets the bat take the neighbouring lanes. The flare gun (`explode()` in logic.js, extra.py) fires by itself at a crowd.
+The bridge has five lanes: wrecks close an outer lane now and then, and some climb in over the railing.
