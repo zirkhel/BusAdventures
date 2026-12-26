@@ -437,6 +437,17 @@ def fx():
     T = t(.8); X['perfect'] = pk(room(sum(np.sin(2*np.pi*f*T)*np.exp(-T*(6+i*2))/(i+1) for i, f in enumerate((1318,1976,2637,3520))) , .6, .4), .4)
     for i in range(2): T = t(.16); X[f'step{i}'] = pk(lp(wn(.16), 700+200*i)*np.exp(-T*55) + bp(wn(.16), 2200, 7000)*np.exp(-T*38)*.16, .45)
     X.update(bus()); X.update(slams())
+    def mush(seed, sec, weight, crush, tear, suck):                           # rotten meat giving way: a dull blow, bones and pulp being ground, a skin tearing, the club pulled out again
+        r = np.random.default_rng(seed); T = t(sec); m = len(T); q = lambda: r.normal(size=m)
+        x = filt(q(), 'band', [55, 260])*np.exp(-T*21)*weight*3.4 + filt(q(), 'band', [700, 3600])*np.exp(-T*95)*2.2
+        def grain(p, lo, hi, l, a):
+            j = int(p*SR); n_ = int(l*SR); y = filt(r.normal(size=n_+500), 'band', [lo, hi])[500:]*np.sin(np.pi*np.linspace(0, 1, n_)**.45)**1.5; e = min(m, j+n_); x[j:e] += y[:max(0, e-j)]*a
+        for _ in range(crush): p = .012+r.beta(1.2, 2.6)*sec*.55; f = r.uniform(260, 1500); grain(p, f*.7, f*1.8, r.uniform(.012, .05), r.uniform(.9, 2.6)*np.exp(-p*3.2))          # pulp
+        for _ in range(crush//4): p = .008+r.exponential(.045); grain(min(p, sec*.5), 2200, 7600, r.uniform(.003, .008), r.uniform(.6, 1.5))                                           # small bones
+        if tear: s0 = .05; g = np.interp(T, np.linspace(0, sec, int(sec*95)), r.uniform(0, 1, int(sec*95))**2.2); x += filt(q(), 'band', [420, 2300])*g*np.exp(-np.maximum(T-s0, 0)*9)*(T > s0)*tear*2.4
+        if suck: c = sec*.62; w_ = np.exp(-((T-c)/.055)**2); x += (filt(q(), 'band', [350, 1100])*w_*(T < c+.02) + filt(q(), 'band', [900, 3200])*np.exp(-((T-c-.035)/.016)**2)*1.5)*suck
+        return pk(room(np.tanh(x*1.2)*np.minimum(1, (sec-T)*16), .14, .06), .95)
+    for i, a_ in enumerate(((.46, 3.6, 30, .5, 0), (.60, 2.6, 46, 1.1, .9), (.52, 4.4, 24, .3, 1.5), (.68, 3.2, 60, 1.6, 0))): X[f'mush{i}'] = mush(500+i*13, *a_)
     for i in range(3):                                                        # in, and out again
         T = t(.4); y_ = wet(300+i*11, .4, 15+4*i, .10, 4, 1)*.95; e_ = np.random.default_rng(77+i).normal(size=len(T)); y_[:len(T)] += filt(e_, 'band', [2600, 9500])*np.exp(-((T-.016)/.011)**2)*.9; X[f'stab{i}'] = pk(y_, .9)
     T = t(.7); X['shing'] = pk(room(sum(np.sin(2*np.pi*f*(1+.012*T)*T)*np.exp(-T*d)*a for f,d,a in ((3120,7,.5),(4710,9,.4),(6890,12,.3),(8230,15,.2)))*np.minimum(1,T*40) + bp(np.random.default_rng(88).normal(size=len(T)),3500,11000)*np.exp(-((T-.05)/.045)**2)*1.1, .4, .2), .6)
