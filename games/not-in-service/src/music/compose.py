@@ -1,0 +1,339 @@
+"""Original score for Not in Service. Sampled instruments (FluidR3 GM, MIT licence) played by
+fluidsynth, plus an analogue-style synth bass, mixed here. Output: seamless loops + stings + effects."""
+import numpy as np, subprocess, os, struct, sys
+from scipy.signal import butter, sosfilt, fftconvolve, lfilter
+import soundfile as sf
+SR = 44100; SF2 = '/usr/share/sounds/sf2/FluidR3_GM.sf2'; W = os.environ.get('FLOCK_WORK', '/home/claude/w'); OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets')
+rng = np.random.default_rng(11)
+N = {n: i for i, n in enumerate(['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'])}
+def n(s): return N[s[:-1]] + 12*(int(s[-1])+1)
+
+class Track:
+    def __init__(s, prog, bpm, drum=False, human=.006): s.p, s.bpm, s.drum, s.h, s.ev = prog, bpm, drum, human, []
+    def add(s, beat, note, dur, vel=90):
+        for k in (note if isinstance(note, (list, tuple)) else [note]):
+            k = n(k) if isinstance(k, str) else k; t = max(beat*60/s.bpm + rng.normal(0, s.h), 0); s.ev.append((t, k, t + dur*60/s.bpm*.97, int(np.clip(vel + rng.normal(0, 5), 5, 127))))
+    def render(s, secs):
+        q = []; T = 480; f = 2*T
+        for t, k, e, v in s.ev: q += [(int(t*f), 1, k, v), (int(e*f), 0, k, 0)]
+        q.sort(); ch = 9 if s.drum else 0; b = bytearray(b'\x00\xff\x51\x03\x07\xa1\x20'); b += bytes([0, 0xC0|ch, s.p, 0, 0xB0|ch, 91, 0, 0, 0xB0|ch, 93, 0]); last = 0
+        def vl(x): o = [x & 127]; x >>= 7; 
+        def var(x):
+            o = [x & 127]; x >>= 7
+            while x: o.append(x & 127 | 128); x >>= 7
+            return bytes(o[::-1])
+        for t, on, k, v in q: b += var(t-last) + bytes([(0x90 if on else 0x80)|ch, k, v]); last = t
+        b += var(2*f) + b'\xff\x2f\x00'; fn = f'{W}/t{os.getpid()}'
+        open(fn+'.mid', 'wb').write(b'MThd'+struct.pack('>IHHH', 6, 0, 1, T)+b'MTrk'+struct.pack('>I', len(b))+bytes(b))
+        subprocess.run(['fluidsynth', '-ni', '-q', '-g', '0.7', '-r', str(SR), '-R', '0', '-C', '0', '-F', fn+'.wav', SF2, fn+'.mid'], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        a, _ = sf.read(fn+'.wav'); m = int(secs*SR); o = np.zeros((m, 2)); o[:min(m, len(a))] = a[:m]; return o
+
+def filt(a, kind, f, o=2): return sosfilt(butter(o, f, kind, fs=SR, output='sos'), a, axis=0)
+def ir(sec, bright=5000, seed=1, pre=.012):
+    r = np.random.default_rng(seed); m = int(sec*SR); t = np.arange(m)/SR; x = r.normal(size=(m, 2))*np.exp(-t*6.9/sec)[:, None]; x = filt(x, 'low', bright); x = filt(x, 'high', 180); x[:int(pre*SR)] *= .0; return x/np.sqrt((x**2).sum(0))
+def verb(a, sec, wet, **k): i = ir(sec, **k); return a + wet*np.stack([fftconvolve(a[:, c], i[:, c])[:len(a)] for c in (0, 1)], 1)
+def pan(a, p): return a*np.array([np.cos((p+1)*np.pi/4), np.sin((p+1)*np.pi/4)])*1.414
+def drive(a, g, tone=4200): x = np.tanh(filt(a, 'high', 110)*g); x = np.tanh(x*1.5 + .12); x = filt(filt(x, 'low', tone, 4), 'high', 80); pk = filt(x, 'band', [900, 2600], 1); return (x + .5*pk)*.4
+def norm(a, rms): return a*(rms/np.sqrt((a**2).mean()+1e-12))
+def limit(a, ceil=.89):
+    e = np.abs(a).max(1); w = int(.004*SR); from_ = np.maximum.reduceat(e, np.arange(0, len(e), w)); from_ = np.maximum(np.maximum(from_, np.roll(from_, 1)), np.roll(from_, -1)); g = np.minimum(1, ceil/np.maximum(from_, 1e-6))
+    for i in range(1, len(g)): g[i] = min(g[i], g[i-1] + .035)
+    return a*np.interp(np.arange(len(e)), np.arange(len(g))*w+w/2, g)[:, None].clip(0, 1)
+def loop(a, secs):
+    """Fold the ringing tail back onto the start so the loop is seamless."""
+    m = int(round(secs*SR)); o = a[:m].copy(); t = a[m:m*2]; o[:len(t)] += t; return o
+def synth(notes, bpm, secs, cut=900, res=1.0, det=.006):
+    """Three detuned saws through an enveloped low-pass: the pulse of the street."""
+    o = np.zeros(int(secs*SR)+SR)
+    for b, k, d, v in notes:
+        k = n(k) if isinstance(k, str) else k; f = 440*2**((k-69)/12); m = int(d*60/bpm*SR); t = np.arange(m)/SR; x = sum(2*((f*(1+q)*t+i*.31) % 1)-1 for i, q in enumerate((-det, 0, det)))/3 + .5*np.sign(np.sin(np.pi*f*t))
+        lo = sosfilt(butter(4, cut*.45, fs=SR, output='sos'), x); hi = sosfilt(butter(2, min(cut*3.2, 9000), fs=SR, output='sos'), x); e = np.exp(-t*11); y = lo + hi*e*res; y *= np.minimum(1, t*400)*np.minimum(1, (t[-1]-t)*150)*v; i = int(b*60/bpm*SR); o[i:i+m] += y
+    return np.stack([o, o], 1)[:int(secs*SR)]
+def save(a, name, kb=128):
+    """Loops get 0.15 s of wrapped audio on both sides; the player loops inside it, so encoder padding never shows."""
+    sf.write(f'{W}/{name}.wav', a, SR); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{W}/{name}.wav', '-c:a', 'libmp3lame', '-b:a', f'{kb}k', f'{OUT}/{name}.mp3'], check=True); print(name, round(len(a)/SR, 3), 's', os.path.getsize(f'{OUT}/{name}.mp3')//1024, 'KB', 'peak', round(np.abs(a).max(), 2), 'rms', round(np.sqrt((a**2).mean()), 3))
+def wrap(a): p = int(.15*SR); return np.concatenate([a[-p:], a, a[:p]])
+
+CH = {'Dm':('D','F','A'),'Bb':('Bb','D','F'),'Gm':('G','Bb','D'),'A':('A','C#','E'),'F':('F','A','C'),'C':('C','E','G'),'Eb':('Eb','G','Bb'),'Dm9':('D','F','E'),'Am':('A','C','E'),'E':('E','G#','B'),'G':('G','B','D'),'Em':('E','G','B'),'B':('B','Eb','F#'),'D':('D','F#','A'),'Bm':('B','D','F#')}
+def voice(ch, lo): 
+    o = []
+    for x in CH[ch]:
+        k = N[x]
+        while k < lo: k += 12
+        o.append(k)
+    return sorted(o)
+
+def busbits(BPM, BARS, R, wip=.016, bell=True):
+    """Windscreen wipers on two and four, and the stop bell at the end of every phrase."""
+    o = np.zeros((int(R*SR), 2)); q = 60/BPM
+    for b in range(BARS*2):
+        for k, (f0, f1, p) in enumerate(((900,2600,-.5),(1500,4200,.5))):
+            m = int(.34*SR); x = filt(rng.normal(size=(m,1)).repeat(2,1), 'band', [f0,f1])*np.sin(np.pi*np.arange(m)/m)[:, None]**2; i = int((b*2+k)*q*SR); o[i:i+m] += pan(x, p)*wip*2.2
+    if bell:
+        t = np.arange(int(1.6*SR))/SR; x = sum(np.sin(2*np.pi*f*t)*np.exp(-t*d)*a for f, d, a in ((1174,3.2,1),(2348,5,.4),(3527,8,.25)))*.05
+        for b in range(7, BARS, 8): i = int((b*4+3)*q*SR); o[i:i+len(x)] += pan(np.stack([x,x],1), .25)
+    return verb(o, 1.4, .3)
+
+def finish(name, base, heat, secs, gb=.115, gh=.125, kb=96):
+    base = filt(loop(base, secs), 'high', 28); heat = filt(loop(heat, secs), 'high', 32)
+    for x, n_, g in ((base, name+'_base', gb), (heat, name+'_heat', gh)): save(wrap(limit(np.tanh(x*g/np.sqrt((x**2).mean())*1.05), .8)), n_, kb)
+    print('LOOP', name, secs)
+
+class Band:
+    """Shorthand: tracks by name, rendered to a level, pan and reverb."""
+    def __init__(s, bpm, secs): s.bpm, s.R, s.t = bpm, secs+7, {}
+    def __call__(s, name, prog, drum=False, human=.007):
+        if name not in s.t: s.t[name] = Track(prog, s.bpm, drum=drum, human=human)
+        return s.t[name]
+    def out(s, name, rms, p=0, rev=0, wet=.4, fx=None):
+        a = s.t[name].render(s.R); a = fx(a) if fx else a; a = pan(norm(a, rms), p); return verb(a, rev, wet) if rev else a
+def pw(root): return [root, root+7, root+12]
+
+def tunnel():
+    """Level 2. 84 bpm, E minor: half-time dub under the city. Metal, drips, low choir."""
+    BPM, BARS = 84, 24; secs = BARS*4*60/BPM; B = Band(BPM, secs); pr = ['Em','Em','C','C','Am','Am','B','B','Em','Em','F','F','Am','C','F#d','B','Em','G','C','B','Em','G','F','B']
+    CH.update({'Em':('E','G','B'),'B':('B','Eb','F#'),'G':('G','B','D'),'F#d':('F#','A','C')}); sub = []
+    for b, c in enumerate(pr):
+        t = b*4; r = N[CH[c][0]]; lo = 24+r+(12 if r < 4 else 0); v = voice(c, 52); s = b//8
+        for q, d, k in ((0,1.4,0),(1.75,.5,0),(2.5,.9,7 if b%2 else 12),(3.5,.4,10)): sub.append((t+q, lo+k, d, 1 if q == 0 else .7))
+        k = B('kit', 0, True); k.add(t, 36, .4, 116); k.add(t+2.5, 36, .3, 84); k.add(t+2, 38, .4, 112); [k.add(t+i*.5, 42, .2, 60 if i%2 else 40) for i in range(8)]; k.add(t+3.75, 46, .2, 56)
+        m = B('metal', 0, True); [m.add(t+a, n_, .4, vv) for a, n_, vv in ((.75,56,58),(1.5,81,44),(2.75,53,62),(3.25,76,54))] if b%2 else [m.add(t+a, n_, .4, vv) for a, n_, vv in ((1.25,77,50),(3,58,64))]
+        e = B('epi', 4); [e.add(t+a, [v[1]+12, v[2]+12], .3, 64) for a in ((.5,1.5) if b%2 else (.5,3.5))]
+        dr = B('drip', 11); [dr.add(t+a, x, .3, 52) for a, x in zip((.25,1.75,3.25), (v[2]+24, v[0]+24, v[1]+24))] if s != 1 else None
+        B('low', 52).add(t, [v[0]-12, v[0]], 4, 82); B('pad', 95).add(t, v, 4, 70); h = B('hk', 0, True); [h.add(t+a, 36, .3, 120) for a in (0,1.5,2.5,3.25)]; h.add(t+2, 40, .3, 122); [h.add(t+i*.25, 51 if i%4 == 0 else 42, .2, 78) for i in range(16)]
+        if b % 8 == 0: h.add(t, 49, 2, 116)
+        gt = 28+r+(12 if r < 4 else 0); [B(x, 30, human=.01).add(t+a, pw(gt+kk), d, 110) for x in ('gl','gr') for a, kk, d in ((0,0,1.4),(1.5,1 if c != 'B' else 3,.45),(2,0,.95),(3.25,6 if b%4 == 3 else 3,.7))]
+        if b % 4 == 3: [B('tom', 0, True).add(t+2+i*.25, (50,48,47,45,43,41,41,36)[i], .3, 80+5*i) for i in range(8)]
+    for a, k, d in [(0,'B4',3),(3,'C5',1),(4,'B4',2),(6,'G4',2),(8,'E5',3),(11,'D5',1),(12,'C5',4),(16,'A4',2),(18,'C5',2),(20,'E5',3),(23,'F#5',1),(24,'Eb5',6)]: [B('tpt', 59).add(32*o+a, k, d, 92 if o else 78) for o in (0,1)]; B('str', 48).add(64+a, [n(k), n(k)+12], d, 100); B('ld', 81).add(64+a, k, d, 90)
+    sb = norm(synth(sub, BPM, B.R, 300, .5, .003), .085); d = int(60/BPM*.75*SR)
+    def echo(a, k=.55): o = a.copy(); [o.__iadd__(np.concatenate([np.zeros((d*i,2)), a[:-d*i]*k**i*np.array([1,.5] if i%2 else [.5,1])])) for i in (1,2,3)]; return o
+    base = sb + B.out('kit',.05,0,1.2,.3) + echo(B.out('metal',.016,.4,3.5,.8)) + echo(B.out('epi',.02,-.3,2,.4)) + echo(B.out('drip',.011,.5,4,1)) + B.out('low',.034,0,4,.8) + B.out('pad',.014,-.2,3,.6) + echo(B.out('tpt',.022,.15,3,.8), .4) + busbits(BPM, BARS, B.R, .008)
+    heat = B.out('gl',.05,-.85,fx=lambda a: drive(a,10,3300)) + B.out('gr',.05,.85,fx=lambda a: drive(a,11,3100)) + B.out('hk',.055,0,1.6,.4) + B.out('tom',.03,.1,2,.5) + B.out('str',.034,.2,3,.6) + B.out('ld',.02,-.2,2,.5); finish('s2', base, heat, secs)
+
+def bridge():
+    """Level 3. 12/8 gallop at 138, G minor: strings, horns and big drums in the wind."""
+    BPM, BARS = 138, 32; secs = BARS*4*60/BPM; B = Band(BPM, secs); T3 = 1/3; CH.update({'Cm':('C','Eb','G'),'D':('D','F#','A'),'Eb':('Eb','G','Bb'),'Ab':('G#','C','Eb')})
+    pr = ['Gm','Gm','Eb','Eb','Cm','Cm','D','D','Gm','Bb','Eb','F','Cm','Gm','Ab','D','Gm','Gm','Ab','Ab','Gm','Eb','Cm','D','Gm','Bb','F','Cm','Eb','F','D','D']
+    for b, c in enumerate(pr):
+        t = b*4; r = N[CH[c][0]]; lo = 24+r+(12 if r < 4 else 0); v = voice(c, 55); s = b//8
+        for i in range(4):
+            for j, (o, vv) in enumerate(((0,96),(T3,58),(2*T3,72))): B('sp', 48).add(t+i+o, v[(i+j)%3]+12, .28, vv); B('vc', 42).add(t+i+o, lo+12+(7 if j == 2 and i%2 else 0), .28, vv)
+            B('tk', 0, True).add(t+i, 36 if i%2 == 0 else 41, .3, 104 if i%2 == 0 else 86); B('tk', 0, True).add(t+i+2*T3, 45, .2, 62)
+            if s: B('kit', 0, True).add(t+i, 51, .3, 70); B('kit', 0, True).add(t+i+2*T3, 51, .2, 48)
+        B('timp', 47).add(t, lo+12, 1, 104); B('timp', 47).add(t+3+2*T3, lo+12, .3, 76) if b%2 else None; B('pad', 48).add(t, v, 4, 60); B('hp', 46).add(t+3, [v[0]+12], 1, 60) if s != 2 else None
+        if s == 2: B('fl', 73).add(t, v[2]+12, 2, 70); B('fl', 73).add(t+2, v[1]+12, 2, 66)
+        g = 28+r+(12 if r < 4 else 0); [B(x, 30, human=.009).add(t+i+o, pw(g) if o == 0 else [g, g+7], .26 if o else .3, 112 if o == 0 else 92) for x in ('gl','gr') for i in range(4) for o in (0, 2*T3)]
+        h = B('hk', 0, True); [h.add(t+i+o, 36, .2, 116 if o == 0 else 88) for i in range(4) for o in ((0,2*T3) if s%2 else (0,))]; [h.add(t+i, 38, .3, 118) for i in (1,3)]; [h.add(t+i, 49 if b%4 == 0 and i == 0 else 46, .4, 88) for i in range(4)]
+        B('ch', 52).add(t, v+[v[0]+12], 4, 96) if s in (1,3) else B('ch', 52).add(t, [v[0]], 4, 70)
+    th = [(0,'D5',2),(2,'G5',1),(3,'A5',1),(4,'Bb5',3),(7,'A5',1),(8,'G5',2),(10,'Bb5',2),(12,'A5',3),(15,'F5',1),(16,'G5',2),(18,'Eb5',1),(19,'F5',1),(20,'G5',2),(22,'D5',2),(24,'C5',2),(26,'Eb5',2),(28,'D5',2),(30,'F#5',2)]
+    for o in (32, 96): [B('hn', 60).add(o+a, [n(k)-12, n(k)], d, 104) for a, k, d in th]; [B('ld', 30).add(o+a, k, d, 92) for a, k, d in th]; [B('vh', 48).add(o+a, [n(k), n(k)+12], d, 96) for a, k, d in th]
+    [B('hn', 60).add(a, k, d, 78) for a, k, d in ((8,'G4',3),(11,'Bb4',1),(12,'C5',4),(24,'F#4',4),(28,'A4',4))]; [B('ld', 30).add(64+a, k, d, 88) for a, k, d in ((0,'G5',3),(3,'Bb5',1),(4,'D6',4),(8,'C6',3),(11,'Eb6',1),(12,'C6',4),(16,'D6',3),(19,'Bb5',1),(20,'G5',4),(24,'Eb5',4),(28,'F#5',4))]
+    base = B.out('sp',.036,.35,2,.4) + B.out('vc',.04,-.3,1.8,.3) + B.out('tk',.05,0,2.2,.5) + B.out('kit',.012,.3,1,.2) + B.out('timp',.034,-.1,2.6,.5) + B.out('pad',.024,0,3,.6) + B.out('hp',.012,.5,3,.8) + B.out('fl',.016,-.4,3,.8) + B.out('hn',.034,.2,2.8,.6) + busbits(BPM, BARS, B.R, .007)
+    heat = B.out('gl',.045,-.85,fx=lambda a: drive(a,10)) + B.out('gr',.045,.85,fx=lambda a: drive(a,11,3800)) + B.out('hk',.055,0,1.2,.3) + B.out('ch',.042,0,3.4,.7) + B.out('ld',.032,.1,2.2,.5,fx=lambda a: drive(a,5,5200)) + B.out('vh',.034,-.2,2.6,.5); finish('s3', base, heat, secs)
+
+def suburb():
+    """Level 4. A crooked waltz in A minor: music box, organ, twangy guitar, tuba. Something is wrong with the ice-cream van."""
+    BPM, BARS = 156, 48; secs = BARS*3*60/BPM; B = Band(BPM, secs); CH.update({'E7':('E','G#','D'),'Bbm':('Bb','C#','F')})
+    pr = ['Am','Am','Dm','Dm','E','E','Am','Am','F','F','C','C','Bb','E','Am','E7'] + ['Am','Am','Bb','Bb','E','E','Am','Am','Dm','Dm','Am','Am','F','E','Am','Am'] + ['Dm','Dm','G','G','C','C','F','F','Bb','Bb','E','E','Am','F','E','E7']
+    for b, c in enumerate(pr):
+        t = b*3; r = N[CH[c][0]]; lo = 28+r+(12 if r < 0 else 0); v = voice(c, 57); s = b//16
+        B('tuba', 58).add(t, lo+(0 if b%2 == 0 else 7 if lo+7 < 46 else -5), 1.1, 100); [B('acc', 21).add(t+i, v, .4, 70) for i in (1,2)]; [B('org', 19).add(t+i, v, .35, 60) for i in (1,2)] if s else None
+        k = B('kit', 0, True); k.add(t, 36, .3, 88); [k.add(t+i, 37 if s != 1 else 40, .2, 66) for i in (1,2)]; [k.add(t+i*.5, 42 if i else 51, .2, 44) for i in range(6)] if s else None
+        if b%4 == 3: B('wh', 0, True).add(t+2, 81, .4, 50); B('wh', 0, True).add(t+1, 80, .3, 46)
+        g = 33+r-(12 if r > 9 else 0); g += 12 if g < 33 else 0
+        [B(x, 30, human=.01).add(t+i, pw(g) if i == 0 else [g, g+7], .8 if i == 0 else .35, 112 if i == 0 else 92) for x in ('gl','gr') for i in (0,1,2)]
+        h = B('hk', 0, True); h.add(t, 36, .3, 120); h.add(t+1.5, 36, .3, 96); [h.add(t+i, 38, .3, 112 if i == 2 else 88) for i in (1,2)]; [h.add(t+i, 46, .3, 78) for i in range(3)]; h.add(t, 49, 2, 112) if b%8 == 0 else None
+        B('chr', 52).add(t, v, 3, 88)
+    mel = [(0,'E5',1),(1,'A5',1),(2,'G#5',1),(3,'A5',2),(5,'E5',1),(6,'F5',1),(7,'D5',1),(8,'F5',1),(9,'A5',3),(12,'G#5',1),(13,'E5',1),(14,'B4',1),(15,'G#4',2),(17,'B4',1),(18,'C5',1),(19,'B4',1),(20,'A4',1),(21,'A4',3),(24,'C5',1),(25,'F5',1),(26,'A5',1),(27,'C6',2),(29,'A5',1),(30,'G5',1),(31,'E5',1),(32,'C5',1),(33,'E5',3),(36,'F5',1),(37,'D5',1),(38,'Bb4',1),(39,'B4',1),(40,'E5',1),(41,'G#5',1),(42,'A5',3),(45,'E5',2)]
+    for a, k, d in mel: B('box', 10).add(a, n(k)+12, d, 84); B('box', 10).add(48+a, n(k)+12, d, 70); B('tw', 26).add(48+a, n(k)-12, d, 100); B('cl', 71).add(96+a+.02, n(k)-(1 if a in (13,31) else 0), d, 84); B('hvln', 48).add(48+a, n(k), d, 96); B('hvln', 48).add(96+a, [n(k), n(k)+12], d, 104); B('hld', 30).add(96+a, k, d, 92)
+    trem = lambda a: a*(1+.55*np.sin(2*np.pi*6.2*np.arange(len(a))/SR))[:, None]
+    base = B.out('tuba',.046,-.1,1.4,.25) + B.out('acc',.03,.35,1.6,.35) + B.out('org',.02,-.35,3,.6) + B.out('kit',.03,0,1.2,.3) + B.out('wh',.006,.5,2,.5) + verb(pan(norm(trem(B.t['tw'].render(B.R)), .032), -.25), 3, .7) + B.out('box',.026,.15,3.4,.9) + B.out('cl',.026,.2,2.4,.5)
+    heat = B.out('gl',.05,-.85,fx=lambda a: drive(a,10)) + B.out('gr',.05,.85,fx=lambda a: drive(a,11,3800)) + B.out('hk',.052,0,1.2,.3) + B.out('chr',.034,0,3.2,.7) + B.out('hvln',.034,.25,2.4,.5) + B.out('hld',.03,-.1,2,.5,fx=lambda a: drive(a,5,5000)); finish('s4', base, heat, secs)
+
+def depot():
+    """Level 5 and the Dispatcher. 152 bpm, C sharp minor: double kick, brass stabs, anvils."""
+    BPM, BARS = 152, 40; secs = BARS*4*60/BPM; B = Band(BPM, secs); CH.update({'C#m':('C#','E','G#'),'Am':('A','C','E'),'G#':('G#','C','Eb'),'F#m':('F#','A','C#'),'Dd':('D','F','G#'),'E':('E','G#','B')}); pul = []
+    pr = ['C#m']*4+['Dd','Dd','C#m','G#'] + ['C#m','C#m','A','A','F#m','F#m','G#','G#'] + ['C#m','A','E','G#','C#m','A','Dd','G#'] + ['C#m','C#m','Dd','C#m','C#m','C#m','F#m','G#'] + ['C#m','A','E','B','F#m','A','Dd','G#']
+    CH.setdefault('B', ('B','Eb','F#'))
+    for b, c in enumerate(pr):
+        t = b*4; r = N[CH[c][0]]; lo = 24+r+(12 if r < 1 else 0); v = voice(c, 56); s = b//8
+        for i in range(8): pul.append((t+i*.5, lo+12+((0,0,1,0,0,6,0,3) if s in (0,3) else (0,0,12,0,0,0,12,7))[i], .4, 1 if i%2 == 0 else .7))
+        k = B('kit', 0, True); [k.add(t+i, 36, .3, 112) for i in range(4)]; [k.add(t+i, 38, .3, 104) for i in (1,3)]; [k.add(t+i*.5, 42, .2, 70 if i%2 else 48) for i in range(8)]; B('anv', 0, True).add(t+3.5, 56, .3, 92) if b%2 else B('anv', 0, True).add(t+2.5, 80, .3, 84)
+        [B('br', 61).add(t+a, [v[0]-12, v[0], v[1]], .4, 108) for a in ((0,1.5) if b%2 else (0,))]; B('dbs', 43).add(t, lo+12, 4, 88); B('cho', 52).add(t, [v[0], v[2]], 4, 80) if s else None; [B('stc', 48).add(t+i*.25, (v+[v[0]+12])[(0,2,1,3)[i%4]]+12, .22, 82) for i in range(16)] if s in (1,2,4) else None
+        g = 25+r+(12 if r < 1 else 0); g = g if g > 24 else g+12
+        rf = [(0,0),(.25,0),(.5,0),(.75,0),(1,1),(1.5,0),(1.75,0),(2,6),(2.5,5),(3,3),(3.5,1)] if s in (0,3) else [(i*.5+o, 0) for i in range(8) for o in ((0,.25) if i%2 else (0,))]
+        for x in ('gl','gr'):
+            if s in (2,4): [B(x, 30, human=.008).add(t+a, pw(g), d, 112) for a, d in ((0,.9),(1,.9),(2,.45),(2.5,.45),(3,.9))]
+            else: [B(x, 30, human=.006).add(t+a, [g+q, g+q+7], .22, 112 if a%1 == 0 else 98) for a, q in rf]
+        [B('bg', 34).add(t+i*.5, g, .4, 104) for i in range(8)]; h = B('hk', 0, True); [h.add(t+i*.25, 36, .15, 112 if i%4 == 0 else 96) for i in range(16) if s in (0,1,3) or i%4 in (0,3)]; [h.add(t+i, kk, .3, 122) for i in (1,3) for kk in (38,40)]; [h.add(t+i, 49 if i == 0 and b%4 == 0 else 51, .4, 88) for i in range(4)]
+        if b%8 == 7: [h.add(t+2+i*.125, (50,48,45,43)[i//4], .2, 90+i*2) for i in range(16)]
+    th = [(0,'G#5',1.5),(1.5,'F#5',.5),(2,'E5',1),(3,'G#5',1),(4,'A5',2),(6,'G#5',1),(7,'E5',1),(8,'B5',1.5),(9.5,'A5',.5),(10,'G#5',2),(12,'Eb5',2),(14,'G#5',2),(16,'C#6',2),(18,'B5',1),(19,'G#5',1),(20,'A5',2),(22,'E5',2),(24,'F5',1),(25,'G#5',1),(26,'B5',2),(28,'C6',2),(30,'G#5',2)]
+    for o in (64, 128): [B('tb', 57).add(o+a, [n(k)-12, n(k)-24], d, 112) for a, k, d in th]; [B('ld', 30).add(o+a, k, d, 100) for a, k, d in th]; [B('vv', 48).add(o+a, [n(k), n(k)+12], d, 104) for a, k, d in th]; [B('cc', 52).add(o+a, [n(k)-12, n(k)], d, 104) for a, k, d in th]
+    for i in range(64): k = ('C#6','G#5','E5','G#5','D6','G#5','F5','G#5')[i%8]; B('ld', 30).add(96+i*.25, k, .24, 92)
+    base = norm(synth(pul, BPM, B.R, 900, 1.2), .07) + B.out('kit',.05,0,.9,.2) + B.out('anv',.014,.3,2.4,.6) + B.out('br',.034,-.2,1.8,.4) + B.out('dbs',.034,.1,1.6,.3) + B.out('cho',.024,0,3,.7) + B.out('stc',.024,.35,1.8,.4) + B.out('tb',.03,.1,2,.4) + busbits(BPM, BARS, B.R, .005)
+    heat = B.out('gl',.052,-.85,fx=lambda a: drive(a,12)) + B.out('gr',.052,.85,fx=lambda a: drive(a,13,3900)) + B.out('bg',.04,fx=lambda a: filt(np.tanh(a*4),'low',1700)) + B.out('hk',.062,0,1,.25) + B.out('ld',.034,0,1.8,.4,fx=lambda a: drive(a,6,5200)) + B.out('vv',.03,.3,2.2,.5) + B.out('cc',.034,0,3,.6); finish('s5', base, heat, secs)
+
+def night():
+    """The Night Bus. 118 bpm synthwave in F sharp minor: arpeggios, gated snare, endless motorway."""
+    BPM, BARS = 118, 32; secs = BARS*4*60/BPM; B = Band(BPM, secs); CH.update({'F#m':('F#','A','C#'),'Dj':('D','F#','A'),'E':('E','G#','B'),'A':('A','C#','E'),'Bm':('B','D','F#'),'C#':('C#','F','G#')}); bs, ar = [], []
+    pr = ['F#m','F#m','Dj','Dj','A','A','E','E'] + ['F#m','Dj','A','E','F#m','Dj','Bm','C#'] + ['Dj','E','F#m','A','Dj','E','C#','C#'] + ['F#m','Dj','A','E','Dj','E','F#m','C#']
+    for b, c in enumerate(pr):
+        t = b*4; r = N[CH[c][0]]; lo = 24+r+(12 if r < 3 else 0); v = voice(c, 57); s = b//8; a4 = v+[v[0]+12]
+        [bs.append((t+i*.25, lo+(12 if i%4 == 2 else 0), .22, 1 if i%4 == 0 else .75)) for i in range(16)]; [ar.append((t+i*.25, a4[(0,1,2,3,2,1,3,2)[i%8]]+12+(12 if i%16 > 11 else 0), .2, .8 if i%4 == 0 else .55)) for i in range(16)]
+        k = B('kit', 25, True); [k.add(t+i, 36, .3, 112) for i in range(4)]; [k.add(t+i*.5+.0, 42, .2, 70 if i%2 else 46) for i in range(8)]; sn = B('sn', 16, True); [sn.add(t+i, 38, .3, 118) for i in (1,3)]; B('pad', 50).add(t, v, 4, 74); B('bell', 98).add(t+2.5, v[2]+12, 1, 58)
+        if b%8 == 7: [B('tom', 16, True).add(t+2+i*.25, (50,50,48,48,47,45,43,41)[i], .3, 96) for i in range(8)]
+        g = 30+r-(12 if r > 9 else 0); [B(x, 29, human=.008).add(t+a, pw(g), d, 104) for x in ('gl','gr') for a, d in ((0,1.9),(2,.9),(3,.45),(3.5,.45))]; h = B('hk', 0, True); [h.add(t+a, 36, .3, 116) for a in (0,.75,2,2.75)]; [h.add(t+i, 40, .3, 118) for i in (1,3)]; [h.add(t+i*.5, 46 if i%2 else 51, .3, 80) for i in range(8)]; h.add(t, 49, 2, 110) if b%4 == 0 else None
+    th = [(0,'C#5',1.5),(1.5,'F#5',1.5),(3,'G#5',1),(4,'A5',2),(6,'F#5',2),(8,'E5',1.5),(9.5,'A5',1.5),(11,'B5',1),(12,'G#5',4),(16,'A5',1.5),(17.5,'C#6',1.5),(19,'B5',1),(20,'A5',2),(22,'F#5',2),(24,'D5',2),(26,'F#5',2),(28,'F5',2),(30,'G#5',2)]
+    for o in (32, 96): [B('ld', 81).add(o+a, k, d, 92) for a, k, d in th]; [B('hl', 30).add(o+a, k, d, 92) for a, k, d in th]; [B('hs', 50).add(o+a, [n(k), n(k)-12], d, 96) for a, k, d in th]
+    [B('sax', 65).add(64+a, k, d, 92) for a, k, d in ((0,'F#5',2),(2,'E5',1),(3,'D5',1),(4,'E5',3),(7,'G#5',1),(8,'A5',4),(12,'C#6',2),(14,'B5',2),(16,'A5',3),(19,'F#5',1),(20,'G#5',4),(24,'F5',4),(28,'G#5',4))]
+    gate = np.ones(int(B.R*SR)); d = int(60/BPM*.75*SR); arp = norm(synth(ar, BPM, B.R, 1500, 1.3, .004), .034); ec = arp.copy(); ec[d:] += arp[:-d]*np.array([.5,.12]); ec[2*d:] += arp[:-2*d]*np.array([.1,.35])
+    def gated(a): v_ = verb(a, 1.2, 1.4); q = np.zeros(len(a)); [q.__setitem__(slice(int(i*60/BPM*SR), int((i+.55)*60/BPM*SR)), 1) for i in range(1, BARS*4, 2)]; return v_*filt(q[:, None], 'low', 60)
+    base = norm(synth(bs, BPM, B.R, 620, .9), .07) + verb(ec, 2, .3) + B.out('kit',.045,0,.7,.15) + gated(B.out('sn',.036)) + B.out('pad',.032,0,3,.6) + B.out('bell',.010,.5,4,1) + B.out('ld',.028,.1,2.6,.6) + B.out('sax',.026,-.15,3,.7) + gated(B.out('tom',.014)) + busbits(BPM, BARS, B.R, .007)
+    heat = B.out('gl',.045,-.85,fx=lambda a: drive(a,7)) + B.out('gr',.045,.85,fx=lambda a: drive(a,8,3900)) + B.out('hk',.05,0,1,.25) + B.out('hl',.034,0,2.2,.5,fx=lambda a: drive(a,5,5200)) + B.out('hs',.034,.2,2.6,.5); finish('s6', base, heat, secs)
+
+def stings():
+    B = Band(116, 5); [B('b', 61).add(a, k, d, 110) for a, k, d in ((0,['D4','A4','D5'],.45),(.5,['D4','A4','D5'],.45),(1,['F4','C5','F5'],.9),(2,['G4','D5','G5'],.45),(2.5,['A4','E5','A5'],3.2))]; [B('t', 47).add(a, 'D2', .5, 110) for a in (0,.5,1,2,2.5)]; B('d', 0, True).add(2.5, 49, 2, 116); B('d', 0, True).add(0, 49, 2, 100); [B('d', 0, True).add(2+i*.125, 38, .1, 70+i*12) for i in range(4)]; B('s', 48).add(2.5, ['D4','A4','F#5','A5'], 3.4, 96); [B('g', 9).add(2.5+i*.25, k, .5, 80) for i, k in enumerate(('A5','D6','F#6','A6'))]
+    x = B.out('b',.06,0,2.2,.5)+B.out('t',.04,0,2,.4)+B.out('d',.04,0,1.6,.4)+B.out('s',.035,0,2.6,.6)+B.out('g',.016,.3,3,.8)+busbits(116, 0, B.R); x = x[:int(5.5*SR)]*np.minimum(1, (5.5-np.arange(int(5.5*SR))/SR)/1.2)[:, None]; save(limit(x*2.0), 'music_stop', 112)
+    B = Band(72, 30); pr = ['D','D','G','G','Bm','A','G','A','D']; CH.update({'D':('D','F#','A'),'G':('G','B','D'),'Bm':('B','D','F#'),'A':('A','C#','E')})
+    for b, c in enumerate(pr):
+        t = b*4; v = voice(c, 57); r = N[CH[c][0]]; [B('p', 0, human=.012).add(t+i*.5, (v[0],v[2],v[1]+12,v[2],v[0]+12,v[2],v[1]+12,v[2])[i], 1.2, 60+b*2) for i in range(8)] if b < 8 else B('p', 0).add(t, [v[0]-12]+v+[v[0]+12], 6, 84); B('s', 49).add(t, v, 4 if b < 8 else 7, 56+b*5); B('c', 42).add(t, 36+r-(12 if r > 9 else 0), 4 if b < 8 else 7, 80); B('h', 60).add(t, v[0], 4 if b < 8 else 7, 50+b*6) if b > 2 else None; B('ch', 52).add(t, v, 4 if b < 8 else 7, 90) if b > 4 else None
+    for a, k, d in ((4,'A4',2),(6,'B4',2),(8,'D5',3),(11,'B4',1),(12,'A4',4),(16,'F#5',3),(19,'E5',1),(20,'E5',3),(23,'C#5',1),(24,'D5',2),(26,'G5',2),(28,'E5',2),(30,'A5',2),(32,'F#5',7)): B('v', 40, human=.012).add(a, k, d, 88)
+    x = B.out('p',.045,-.15,3,.6)+B.out('s',.035,.1,3.4,.7)+B.out('c',.035,.2,2.4,.4)+B.out('h',.022,-.3,3,.6)+B.out('ch',.02,0,3.6,.8)+B.out('v',.03,-.1,3,.7); m = int(34*SR); x = x[:m]*np.minimum(1, (34-np.arange(m)/SR)/3)[:, None]; save(limit(x*1.9), 'music_dawn', 112)
+
+def game():
+    BPM = 116; BARS = 48; secs = BARS*4*60/BPM; R = secs + 6; T = lambda p, **k: Track(p, BPM, **k)
+    prog = (['Dm','Dm','Bb','Bb','Gm','Gm','A','A'] + ['Dm','Dm','Bb','Bb','Gm','Gm','Eb','A'] + ['Dm','Bb','F','C','Dm','Bb','Gm','A']
+          + ['Dm','Dm','Eb','Eb','Dm','Dm','E','A'] + ['Dm','Dm','Eb','Dm','Dm','Dm','Bb','A'] + ['Dm','Bb','F','C','Gm','Bb','Eb','A'])
+    S = lambda b: b//8                                                         # 0 stalk, 1 gather, 2 chorus, 3 breakdown, 4 riff, 5 last chorus
+    pulse, piano, pad, cel, kit, tomt, bell, harp = [], T(0), T(48), T(42), T(0, drum=True), T(47), T(14), T(46)
+    gL, gR, gm, choir, brass, vln, big, lead, bassg = T(30, human=.009), T(29, human=.011), T(28), T(52), T(61), T(48), T(0, drum=True), T(30), T(34)
+    for b in range(BARS):
+        t = b*4; c = prog[b]; s = S(b); r = N[CH[c][0]]; root = 36+r-(12 if r > 7 else 0); v = voice(c, 57); lastbar = b % 8 == 7
+        # ── base layer: synth pulse, piano figure, pad, tight kit
+        pat = {0:[0,0,12,0,0,0,10,12],1:[0,0,12,0,0,7,10,12],2:[0,0,0,12,0,0,12,7],3:[0,None,None,0,None,None,12,None],4:[0,0,1,0,0,0,6,5],5:[0,0,0,12,0,0,12,7]}[s]
+        for i in range(8):
+            if pat[i] is not None: q = pat[i] if c not in ('A','E') or pat[i] != 10 else 10; pulse.append((t+i*.5, root+q, .42, (1 if i%4 == 0 else .72)))
+        if s in (0,1,3):
+            m = [v[2]+12, v[1]+12, v[0]+12, v[1]+12]
+            for i in range(8): 
+                if s != 3 or i%2 == 0: piano.add(t+i*.5, m[i%4]+(12 if s == 1 and i in (3,7) else 0), .9 if s == 3 else .5, 78 if i%4 == 0 else 58)
+            if b % 2 == 0: piano.add(t, [root, root+12], 3.8, 74)
+        else:
+            for i in (0,1.5,3): piano.add(t+i, [v[0], v[1], v[2]], .8, 82)
+        if s >= 1: pad.add(t, v, 4, 62 if s != 3 else 50); cel.add(t, root+12, 4, 70)
+        if s == 0 and b >= 4: pad.add(t, [v[0]+12], 4, 40)
+        if s == 3: harp.add(t, [v[0]+12], 1, 80); harp.add(t+1.5, [v[1]+12], 1, 66); harp.add(t+3, [v[2]+12], 1, 72); (bell.add(t, 'D4' if c != 'Eb' else 'Eb4', 4, 88) if b % 2 == 0 else None)
+        if s != 3:
+            for i in range(4): kit.add(t+i, 36, .3, 104 if i%2 == 0 else 78) if s in (2,4,5) or i % 2 == 0 else None
+            [kit.add(t+i, 38 if s > 1 else 37, .3, 100) for i in (1,3)]
+            [kit.add(t+i*.5, 42, .2, 74 if i%2 else 54) for i in range(8)]; kit.add(t+3.5, 46, .4, 66) if b % 2 else None
+            if s == 1: [kit.add(t+i*.25, 70, .1, 46 if i%4 else 62) for i in range(16)]
+        else: [tomt.add(t+i, 'D2' if i < 3 else 'A1', 1, 96) for i in (0,.75,2.5)]; kit.add(t+2, 37, .3, 70)
+        if lastbar:
+            for i in range(8): kit.add(t+2+i*.25, (45,45,43,43,41,41,38,38)[i], .3, 76+i*6)
+        # ── heat layer: twin guitars, choir, brass, strings, heavy drums
+        g = 38+r if r < 5 else 26+r; g += 12 if g < 38 else 0; P = [g, g+7, g+12]
+        if s in (0,1):
+            for i in range(8): gm.add(t+i*.5, [g, g+7], .3, 100 if i%4 == 0 else 80)
+            for x in (gL, gR): x.add(t, P, 1.4 if s == 0 else .9, 100); x.add(t+2.5, P, .5, 92); x.add(t+3, P, .9, 98)
+        elif s in (2,5):
+            for x in (gL, gR): [x.add(t+i, P, d, 108) for i, d in ((0,1.4),(1.5,.45),(2,.95),(3,.45),(3.5,.45))]
+        elif s == 3:
+            for x in (gL, gR): x.add(t, P, 3.8, 96)
+        else:                                                                 # the riff
+            rf = [(0,0,.45),(.5,0,.2),(.75,0,.2),(1,1,.45),(1.5,0,.45),(2,6,.45),(2.5,5,.45),(3,3,.45),(3.5,1,.45)] if b % 4 != 3 else [(0,0,.45),(.5,0,.2),(.75,0,.2),(1,3,.45),(1.5,5,.45),(2,6,.95),(3,8,.45),(3.5,6,.45)]
+            for x in (gL, gR): [x.add(t+a, [g+k, g+k+7], d, 112) for a, k, d in rf]
+            [bassg.add(t+a, g+k-12, d, 105) for a, k, d in rf]
+        if s != 4: [bassg.add(t+i*.5, g-12, .45, 98) for i in range(8)]
+        [big.add(t+i, 36, .3, 118) for i in ((0,1.5,2,3.5) if s != 4 else (0,.5,.75,1.5,2,2.5,3.5))]; [big.add(t+i, k, .3, 116) for i in (1,3) for k in (38,40)]
+        [big.add(t+i, 51 if s in (2,5) else 46, .4, 82) for i in range(4)]
+        if b % 8 == 0: big.add(t, 49, 2, 118); big.add(t, 57, 2, 104)
+        elif b % 4 == 0: big.add(t, 57, 2, 96)
+        if s == 3: [big.add(t+i*.25, 41 if i%8 < 5 else 45, .3, 60+i*3) for i in range(16)] if b % 2 else None
+        if s in (1,2,3,5): choir.add(t, [v[0], v[1], v[2]]+([v[0]+12] if s != 1 else []), 4, 100 if s != 1 else 78)
+        if s == 4: [choir.add(t+i, [62,65,69], .5, 112) for i in (0,2)]
+        if s in (1,3): [vln.add(t+i*.25, (v+[v[0]+12])[(0,1,2,3,2,1,2,1)[i%8]]+12, .24, 78) for i in range(16)]
+    # the theme: brass and lead guitar, chorus twice, second time higher
+    th = [(0,'D5',1.5),(1.5,'C5',.5),(2,'D5',1),(3,'F5',1),(4,'D5',2.5),(6.5,'C5',.5),(7,'Bb4',1),(8,'A4',1.5),(9.5,'Bb4',.5),(10,'C5',1),(11,'F5',1),(12,'E5',3),(15,'C5',1),
+          (16,'D5',1.5),(17.5,'E5',.5),(18,'F5',1),(19,'A5',1),(20,'G5',1.5),(21.5,'F5',.5),(22,'D5',2),(24,'Bb5',1.5),(25.5,'A5',.5),(26,'G5',1),(27,'F5',1),(28,'E5',2),(30,'C#5',2)]
+    for a, k, d in th: brass.add(64+a, [n(k)-12, n(k)-24], d, 104); lead.add(64+a, k, d, 96); vln.add(64+a, [n(k), n(k)+12], d, 92)
+    th2 = th[:13]+[(16,'G5',1.5),(17.5,'F5',.5),(18,'D5',1),(19,'G5',1),(20,'F5',1.5),(21.5,'D5',.5),(22,'Bb4',2),(24,'Eb5',1),(25,'G5',1),(26,'Bb5',2),(28,'A5',2),(30,'C#5',1),(31,'E5',1)]
+    for a, k, d in th2: brass.add(160+a, [n(k)-12, n(k)], d, 110); lead.add(160+a, n(k)+(12 if a < 16 else 0), d, 100); vln.add(160+a, [n(k)+12, n(k)], d, 100); choir.add(160+a, n(k), d, 90)
+    for a, k, d in [(0,'A5',3),(3,'F5',1),(4,'D5',4),(8,'Bb5',3),(11,'A5',1),(12,'G5',4),(16,'A5',2),(18,'D6',2),(20,'A5',4),(24,'G#5',3),(27,'B5',1),(28,'C#6',4)]: lead.add(96+a, k, d, 88)     # breakdown solo
+    for a, k, d in [(0,'D4',3),(3,'E4',1),(4,'F4',4),(8,'F4',2),(10,'D4',2),(12,'D4',4),(16,'Bb4',3),(19,'A4',1),(20,'G4',4),(24,'G4',4),(28,'E4',2),(30,'C#4',2)]: cel.add(32+a, k, d, 88)
+    m = lambda tr, rms, p=0: pan(norm(tr.render(R), rms), p)
+    duck = np.ones(int(R*SR)); 
+    for i in range(BARS*4):
+        j = int(i*60/BPM*SR); k = int(.22*SR); duck[j:j+k] = np.minimum(duck[j:j+k], .62+.38*np.linspace(0,1,k)[:len(duck[j:j+k])]) if S(i//4) != 3 else 1
+    ps = norm(synth(pulse, BPM, R, 760, 1.1), .075)*duck[:, None]; delay = np.zeros_like(ps); d = int(60/BPM*.75*SR); hp = filt(ps, 'high', 700); delay[d:] += hp[:-d]*np.array([.5,.15]); delay[2*d:] += hp[:-2*d]*np.array([.1,.32])
+    base = ps + delay + verb(m(piano,.030,-.2), 2.4, .5) + verb(m(pad,.024,.1), 3, .7)*duck[:, None] + verb(m(cel,.030,.25), 2.2, .5) + verb(m(kit,.050), .9, .22) + verb(m(tomt,.021,-.1), 2.6, .6) + verb(m(bell,.013,.4), 4, .9) + verb(m(harp,.016,.45), 3, .8)
+    heat = pan(norm(drive(gL.render(R), 9), .050), -.85) + pan(norm(drive(gR.render(R), 10, 3900), .050), .85) + pan(norm(drive(gm.render(R), 6), .020), .3) + norm(filt(np.tanh(bassg.render(R)*4), 'low', 1800), .040)
+    ld = norm(drive(lead.render(R), 5, 5200), .036); e = np.zeros_like(ld); e[d:] = ld[:-d]*.35; heat += verb(ld + e, 2.2, .45) + verb(m(choir,.042), 3.2, .7) + verb(m(brass,.036,-.3), 2.2, .5) + verb(m(vln,.030,.3), 2.4, .5) + verb(filt(m(big,.060), 'high', 35), 1.1, .28)
+    sec = np.interp(np.arange(len(heat))/SR*BPM/60/4, [0,8,16,24,24.2,31.9,32.1,39.9,40.1,99], [1.1,1.1,1,1,.92,.92,1.4,1.4,1,1]); heat *= sec[:, None]
+    base = filt(loop(base, secs), 'high', 28); heat = filt(loop(heat, secs), 'high', 32); g = .115/np.sqrt((base**2).mean()); h = .125/np.sqrt((heat**2).mean())
+    base = base + loop(busbits(BPM, BARS, R), secs); save(wrap(limit(np.tanh(base*g*1.05), .8)), 's1_base', 96); save(wrap(limit(np.tanh(heat*h*1.05), .8)), 's1_heat', 96); print('LOOP', secs)
+    sf.write(f'{W}/preview.wav', limit(base*g + heat*h*.8), SR)
+
+def menu():
+    BPM = 66; BARS = 16; secs = BARS*4*60/BPM; R = secs+8; T = lambda p, **k: Track(p, BPM, human=.012, **k); pn, st, ch, cb, bl, vl_, tb = T(0), T(49), T(52), T(43), T(14), T(40), T(10)
+    pr = ['Dm','Dm','Bb','Bb','Gm','Gm','A','A','Dm','Bb','F','C','Gm','Dm','Eb','A']
+    for b, c in enumerate(pr):
+        t = b*4; v = voice(c, 57); r = N[CH[c][0]]; lo = 26+r+(12 if r < 2 else 0); [pn.add(t+i*.5, (v[0], v[2], v[1]+12, v[2], v[0]+12, v[2], v[1]+12, v[2])[i], 1.2, 62 if i else 76) for i in range(8)]; pn.add(t, [lo+12, lo+24], 4, 66); cb.add(t, lo+12, 4, 84); st.add(t, v, 4, 60 if b < 8 else 78)
+        if b >= 8: ch.add(t, [v[0], v[2], v[1]+12], 4, 74)
+        if b % 4 == 0: bl.add(t, 'D4', 4, 70)
+        if b in (3,7,11,15): [tb.add(t+2+i*.5, (v[2]+24, v[1]+24, v[0]+24, v[2]+12)[i], .5, 66) for i in range(4)]
+    for a, k, d in [(0,'A5',3),(3,'F5',1),(4,'D5',4),(8,'F5',3),(11,'E5',1),(12,'D5',4),(16,'Bb5',3),(19,'A5',1),(20,'G5',4),(24,'E5',4),(28,'C#5',4),(32,'D5',3),(35,'E5',1),(36,'F5',3),(39,'G5',1),(40,'A5',4),(44,'G5',2),(46,'E5',2),(48,'Bb5',3),(51,'G5',1),(52,'A5',4),(56,'G5',2),(58,'Bb5',2),(60,'A5',4)]: vl_.add(a, k, d, 84)
+    m = lambda tr, rms, p=0: pan(norm(tr.render(R), rms), p)
+    a = verb(m(pn,.040,-.15), 3, .7) + verb(m(st,.032,.15), 3.5, .8) + verb(m(ch,.030), 4, .9) + verb(m(cb,.030,.2), 2.5, .4) + verb(m(bl,.012,.4), 5, 1) + verb(m(vl_,.030,-.25), 3.2, .8) + verb(m(tb,.012,.5), 4, 1); a = filt(loop(a, secs), 'high', 30); save(wrap(limit(a*.11/np.sqrt((a**2).mean()))), 'music_menu', 112); print('LOOP', secs)
+
+def over():
+    T = lambda p, **k: Track(p, 60, **k); a, b, c, d, e = T(48), T(52), T(43), T(0, drum=True), T(0); [a.add(0, [62,65,69,74], 1.4, 110), a.add(1.4, [61,64,67,73], 1.4, 104), a.add(2.8, [57,62,65], 3.6, 92)]; [b.add(0, [62,69], 1.4, 110), b.add(1.4, [61,67], 1.4, 100), b.add(2.8, [50,57,62], 3.6, 90)]; [c.add(0,38,1.4,120), c.add(1.4,33,1.4,116), c.add(2.8,26,3.6,120)]; [d.add(0,49,2,120), d.add(0,36,1,120), d.add(2.8,41,1,120), d.add(2.8,36,1,120), d.add(2.8,57,2,90)]; [e.add(2.8,[26,38],4,116), e.add(4.2,'A5',2,60), e.add(4.7,'F5',2,56), e.add(5.2,'D5',2,60)]
+    m = lambda t, r: norm(t.render(9), r); x = verb(m(a,.05)+m(b,.045)+m(c,.05)+m(d,.045)+m(e,.04), 3.6, .7); save(limit(x*np.minimum(1, (9-np.arange(len(x))/SR)/2)[:, None]*1.7), 'music_over', 112)
+
+# ── sound effects, one sprite ──────────────────────────────────────────────
+def fx():
+    t = lambda s: np.arange(int(s*SR))/SR; wn = lambda s: rng.normal(size=int(s*SR)); bp = lambda x, a, b, o=2: sosfilt(butter(o, [a, b], 'band', fs=SR, output='sos'), x); lp = lambda x, f, o=2: sosfilt(butter(o, f, fs=SR, output='sos'), x); hp = lambda x, f, o=2: sosfilt(butter(o, f, 'high', fs=SR, output='sos'), x); pk = lambda x, g=.9: x/np.abs(x).max()*g
+    def room(x, s, w): y = np.concatenate([x, np.zeros(int(s*SR))]); return y + w*fftconvolve(y, ir(s, seed=5)[:, 0])[:len(y)]
+    def groan(s, f0, f1, seed, rough=.5, scream=0):                          # glottal pulses through moving formants
+        r = np.random.default_rng(seed); T = t(s); f = np.interp(T, np.linspace(0, s, 6), f0+(f1-f0)*np.linspace(0,1,6)+r.normal(0, f0*.10, 6)); f *= 1+.03*np.sin(2*np.pi*5.5*T)+rough*.25*np.interp(T, np.linspace(0, s, int(s*38)), r.normal(size=int(s*38))); ph = np.cumsum(f)/SR; g = ((ph % 1) < .42)*np.sin(np.pi*np.minimum((ph % 1)/.42, 1))**2 - .3; g = np.diff(g, prepend=0)*8 + r.normal(size=len(T))*.12*(1+scream*3)*(1+g); g *= 1+rough*np.sin(2*np.pi*np.cumsum(f/2)/SR)
+        out = np.zeros(len(T)); B = 24; w = np.hanning(2*(len(T)//B)+1); h = len(T)//B
+        for i in range(B+1):
+            a = max(0, i*h-h); b = min(len(T), i*h+h+1); q = i/B; o = np.sin(q*np.pi)**.7; F = [(300+380*o+scream*500, 90), (850+330*o+scream*700, 130), (2350+scream*600, 220), (3300, 300)]; seg = g[max(0, a-800):b]; y = sum(sosfilt(butter(1, [c-w_, c+w_], 'band', fs=SR, output='sos'), seg)*k for (c, w_), k in zip(F, (1,.75,.35,.2)))[-(b-a):]; out[a:b] += y*w[(a-(i*h-h)):(a-(i*h-h))+b-a]
+        return pk(room(np.tanh(pk(out)*1.8)*np.minimum(1, T*14)*np.minimum(1, (s-T)*5), .5, .25), .8)
+    X = {}
+    T = t(.30); X['swing'] = pk(sum(bp(wn(.3), c, c*1.8)*np.exp(-((T-p)/.045)**2) for c, p in ((500,.10),(900,.14),(1500,.17))), .5)
+    for i in range(3):                                                       # wood on bone, wet finish
+        T = t(.5); x = 1.2*np.sin(2*np.pi*(150+i*14)*T*np.exp(-T*5))*np.exp(-T*24) + bp(wn(.5), 700, 2600)*np.exp(-T*60)*1.3 + sum(bp(wn(.5), 1500+500*j, 5200)*np.exp(-np.maximum(T-.012*j-.01, 0)*160)*(T > .012*j+.01)*.7 for j in range(4)) + bp(wn(.5), 250, 900)*np.exp(-np.maximum(T-.05, 0)*17)*(T > .05)*np.abs(np.sin(2*np.pi*(19+i*3)*T))*1.0; X[f'hit{i}'] = pk(room(np.tanh(x*1.4), .25, .12))
+    T = t(.5); X['thud'] = pk(np.tanh(2*np.sin(2*np.pi*85*T*np.exp(-T*4))*np.exp(-T*16) + bp(wn(.5), 200, 1400)*np.exp(-T*38)), .8)
+    T = t(1.1); X['shotgun'] = pk(room(np.tanh((wn(1.1)*np.exp(-T*42)*2.6 + lp(wn(1.1), 900)*np.exp(-T*9)*2.4 + 2*np.sin(2*np.pi*62*T*np.exp(-T*3))*np.exp(-T*11))*1.6), 1.4, .55), .95)
+    a = np.zeros(int(.55*SR)); 
+    for p, f in ((.02,1900),(.05,2600),(.24,1500),(.27,3000)): j = int(p*SR); q = t(.07); a[j:j+len(q)] += (bp(rng.normal(size=len(q)), f, f*1.9)*np.exp(-q*80) + .3*np.sin(2*np.pi*f*.7*q)*np.exp(-q*90))
+    X['pump'] = pk(room(a, .2, .15), .6); T = t(.35); X['rifle'] = pk(room(np.tanh((wn(.35)*np.exp(-T*75)*2.4 + lp(wn(.35), 1300)*np.exp(-T*26)*2 + 1.4*np.sin(2*np.pi*95*T*np.exp(-T*8))*np.exp(-T*26))*1.7), .7, .35), .8)
+    for i, (a, b, s) in enumerate(((95,70,1.5),(78,92,1.3),(110,64,1.7),(88,60,1.2))): X[f'moan{i}'] = groan(s, a, b, 20+i)
+    X['runner'] = groan(1.0, 150, 230, 31, .8, .55); X['brute'] = groan(1.7, 58, 44, 33, .9); X['scream'] = groan(1.3, 430, 300, 35, .25, 1.0); X['scream2'] = groan(1.2, 260, 170, 37, .35, .7)
+    T = t(4.5); th_ = lp(wn(4.5), 180, 2)*6 + lp(wn(4.5), 700)*np.exp(-T*3)*2.2 + hp(wn(4.5), 1200)*np.exp(-T*20)*.8; env = np.interp(T, [0,.03,.5,1.1,1.6,2.6,4.5], [0,1,.5,.75,.35,.22,0]); X['thunder'] = pk(np.tanh(th_*env*1.2), .85)
+    T = t(.9); X['pickup'] = pk(room(sum(np.sin(2*np.pi*f*np.maximum(T-p,0))*np.exp(-np.maximum(T-p,0)*7)*(T > p) for f, p in ((587,0),(880,.07),(1175,.14))) + .4*bp(wn(.9), 2500, 6000)*np.exp(-T*60), .5, .3), .5)
+    X['heal'] = pk(room(sum(np.sin(2*np.pi*f*np.maximum(T-p,0))*np.exp(-np.maximum(T-p,0)*5)*(T > p) for f, p in ((440,0),(554,.08),(659,.16),(880,.24))), .8, .5), .5)
+    T = t(.8); X['perfect'] = pk(room(sum(np.sin(2*np.pi*f*T)*np.exp(-T*(6+i*2))/(i+1) for i, f in enumerate((1318,1976,2637,3520))) , .6, .4), .4)
+    for i in range(2): T = t(.16); X[f'step{i}'] = pk(lp(wn(.16), 700+200*i)*np.exp(-T*55) + bp(wn(.16), 2200, 7000)*np.exp(-T*38)*.16, .45)
+    T = t(1.5); X['horn'] = pk(room(np.tanh(sum(np.sign(np.sin(2*np.pi*f*T))*.5+np.sin(2*np.pi*f*T) for f in (311,392,466))*.6)*np.minimum(1,T*40)*np.minimum(1,(1.5-T)*9), .6, .3), .85)
+    T = t(1.6); fq = 1900-500*T; X['brake'] = pk(room((np.sin(2*np.pi*np.cumsum(fq+rng.normal(0,60,len(T)))/SR)*.7+np.sin(2*np.pi*np.cumsum(fq*1.51)/SR)*.35+bp(wn(1.6),1500,5200)*.6)*np.minimum(1,T*9)*np.minimum(1,(1.6-T)*4), .4, .25), .7)
+    T = t(2.2); cr = np.tanh((wn(2.2)*np.exp(-T*16)*2.4+lp(wn(2.2),260)*np.exp(-T*5)*4+2*np.sin(2*np.pi*48*T*np.exp(-T*2))*np.exp(-T*6))*1.5)
+    for _ in range(46): j = int(rng.uniform(.04,1.2)*SR); q = t(.25); f = rng.uniform(1800,7200); cr[j:j+len(q)] += np.sin(2*np.pi*f*q)*np.exp(-q*rng.uniform(18,50))*rng.uniform(.05,.3)
+    X['crash'] = pk(room(cr, .9, .4), .95); T = t(1.1); X['hiss'] = pk(hp(wn(1.1),2400)*(np.exp(-T*5)+.5*np.exp(-((T-.45)/.09)**2))*np.minimum(1,T*60)+.6*np.sin(2*np.pi*70*T)*np.exp(-np.maximum(T-.75,0)*40)*(T>.75), .6)
+    T = t(1.6); X['pling'] = pk(room(sum(np.sin(2*np.pi*f*T)*np.exp(-T*d)*a for f,d,a in ((1174,3.2,1),(2348,5,.45),(3527,9,.3))), .5, .25), .55); T = t(.9); X['clang'] = pk(room(sum(np.sin(2*np.pi*f*T)*np.exp(-T*d) for f,d in ((437,7),(1093,9),(1687,12),(2911,16),(4120,22)))+bp(wn(.9),2000,8000)*np.exp(-T*70)*2, .5, .3), .8)
+    T = t(.45); X['bounce'] = pk(np.sin(2*np.pi*110*T*np.exp(-T*5))*np.exp(-T*13)+bp(wn(.45),150,700)*np.exp(-T*30), .7); T = t(2.4); X['boom'] = pk(room(np.tanh((lp(wn(2.4),420)*np.exp(-T*3.4)*5+wn(2.4)*np.exp(-T*22)*2+2.4*np.sin(2*np.pi*42*T*np.exp(-T*1.4))*np.exp(-T*3.4))*1.5), 1.2, .5), .95)
+    X['roar'] = groan(2.6, 62, 40, 61, 1.0, .5); X['roar2'] = groan(1.3, 74, 52, 63, 1.0, .35); T = t(1.7); X['spray'] = pk(bp(wn(1.7),900,9000)*np.minimum(1,T*30)*np.minimum(1,(1.7-T)*3)*(1+.25*np.sin(2*np.pi*23*T)), .6)
+    a = np.zeros(int(1.1*SR)); 
+    for p in (.05,.3,.52): q = t(.22); j = int(p*SR); a[j:j+len(q)] += bp(rng.normal(size=len(q)),500,2600)*np.sin(np.pi*q/.22)**2*(1+np.sin(2*np.pi*31*q))
+    X['slurp'] = pk(a, .5); T = t(1.0); X['bikebell'] = pk(sum(np.sin(2*np.pi*f*np.maximum(T-p,0))*np.exp(-np.maximum(T-p,0)*9)*(T>p) for p in (0,.09,.18,.27) for f in (2093,4210)), .4)
+    T = t(4.0); rpm = np.interp(T,[0,.6,1.8,2.2,4],[24,30,62,40,74]); ph = np.cumsum(rpm)/SR; X['engine'] = pk(np.tanh((np.sin(2*np.pi*ph)+.7*np.sin(4*np.pi*ph+.4)+.5*np.sign(np.sin(6*np.pi*ph))+lp(wn(4.0),700)*.5*(1+np.sin(2*np.pi*ph)))*1.1)*np.minimum(1,T*5)*np.minimum(1,(4-T)*1.6), .75)
+    T = t(.8); X['whistle'] = pk(room(np.sin(2*np.pi*np.cumsum(2300+260*np.sin(2*np.pi*27*T))/SR)*np.minimum(1,T*40)*np.minimum(1,(.8-T)*12), .5, .3), .4); T = t(.5); X['stamp'] = pk(np.sin(2*np.pi*120*T)*np.exp(-T*30)*1.4+bp(wn(.5),300,3000)*np.exp(-T*60), .8)
+    T = t(.12); X['click'] = pk(np.sin(2*np.pi*900*T)*np.exp(-T*70), .4); off = 0; parts = []; idx = {}
+    for k, v in X.items(): idx[k] = [round(off/SR, 4), round(len(v)/SR, 4)]; parts += [v, np.zeros(int(.12*SR))]; off += len(v)+int(.12*SR)
+    a = np.concatenate(parts); save(np.stack([a, a], 1)[:, :1], 'sfx', 96); import json; json.dump(idx, open(f'{OUT}/sfx.json', 'w'))
+    s = 8; m = int(s*SR); T = np.arange(m)/SR; r2 = np.stack([bp(rng.normal(size=m), 500, 7500, 1)*.6 + lp(rng.normal(size=m), 400)*.5 for _ in (0,1)], 1)
+    for _ in range(500): j = rng.integers(0, m-900); q = np.arange(800)/SR; r2[j:j+800, rng.integers(0,2)] += np.sin(2*np.pi*rng.uniform(1200,4200)*q)*np.exp(-q*260)*rng.uniform(.2,1.4)
+    f = int(.5*SR); w = np.linspace(0,1,f)[:, None]; r3 = r2[f:].copy(); r3[-f:] = r3[-f:]*np.sqrt(1-w) + r2[:f]*np.sqrt(w); save(wrap(r3/np.abs(r3).max()*.5), 'rain', 80); print('LOOP', len(r3)/SR); T2 = np.arange(m)/SR; w2 = np.stack([bp(rng.normal(size=m), 180, 900, 1)*(1+.6*np.sin(2*np.pi*T2/8*k+k)) for k in (1,2)], 1); w3 = w2[f:].copy(); w3[-f:] = w3[-f:]*np.sqrt(1-w)+w2[:f]*np.sqrt(w); save(wrap(w3/np.abs(w3).max()*.5), 'wind', 80)
+if __name__ == '__main__':
+    for w in sys.argv[1:] or ['game','tunnel','bridge','suburb','depot','night','menu','over','stings','fx']: globals()[w]()

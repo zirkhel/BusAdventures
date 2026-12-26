@@ -1,0 +1,18 @@
+# Not in Service
+
+Line 13, last departure. Grew out of `games/flock` (untouched); replaces Flock Remastered, whose old address redirects here.
+
+Five stops of about 90 seconds (Centrum, Tunnel, The Bridge, Suburbia, The Depot), then the endless Night Bus.
+Progress and best scores are stored under `nis-*` in localStorage.
+
+- `src/logic.js` — all rules: `STOPS` holds length, tempo, enemies and pick-ups per stop. No drawing; reports through events.
+- `src/main.js` — presentation, intro film, menus. `src/worlds.js` — the five places. `src/led.js` — destination-sign lettering. `src/audio.js` — sound.
+- `src/build.sh` — bundles to `game.js` (`npm i three esbuild`, then `NODE_MODULES=/path/node_modules src/build.sh`).
+- `src/blender/` — models, textures, skeletons and animation, built in Blender 5.3 (`pip install bpy numba scikit-image pillow scipy`): `python3 characters.py [name ...]`, `python3 world.py`. `BLEND=1` also saves `.blend` files to `$FLOCK_WORK`.
+- `src/music/compose.py` — six songs in two layers each, stings and effects. Needs `fluidsynth`, `ffmpeg`, `fluid-soundfont-gm`.
+
+Enemies: walker, runner, brute, crawler, inspector (changes lane), guard (shield), newlyweds (kill one and the other runs), courier (bike), petrol carrier (explodes), the Dispatcher (boss, rolls tyres).
+Pick-ups: shotgun, auto rifle, first aid, coffee (slow motion), extinguisher (pushes everyone back), monthly pass (stops one), stop button (fills the bus meter).
+Passengers: the old man warns of fast ones, the girl in the raincoat finds shells, the nurse makes first aid turn up.
+
+Credits: three.js (MIT). Instruments: FluidR3 GM by Frank Wen (MIT). Models, textures, animation and music are original.
