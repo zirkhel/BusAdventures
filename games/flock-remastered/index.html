@@ -1,3 +1,79 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not in Service — Bus Adventures</title>
-<meta http-equiv="refresh" content="0;url=../not-in-service/index.html"><link rel="canonical" href="../not-in-service/index.html"><style>body{background:#0a0e15;color:#ffcf7c;font:18px sans-serif;padding:24px}a{color:inherit}</style></head>
-<body><p>Flock Remastered is now <a href="../not-in-service/index.html">Not in Service</a>.</p></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Flock Remastered — Bus Adventures</title>
+<meta name="description" content="Line 13, last departure. A bus driver, a bat, three passengers and five stops to go.">
+<meta name="theme-color" content="#0b0a09">
+<style>
+  :root{--led:#ffc04a;--red:#e2402f;--teal:#8ff0dc;--ink:#f1ebdf;--dim:#a39b8d;--panel:#14110ecc;--line:#ffffff24;--type:"Avenir Next Condensed","HelveticaNeue-CondensedBold","Roboto Condensed","Arial Narrow",Arial,sans-serif;
+    --t:env(safe-area-inset-top);--b:env(safe-area-inset-bottom);--l:env(safe-area-inset-left);--r:env(safe-area-inset-right)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b0a09;color:var(--ink);font-family:var(--type);touch-action:none;-webkit-user-select:none;user-select:none}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}button:disabled{cursor:default}
+  button:focus-visible{outline:2px solid var(--led);outline-offset:2px}
+  #view{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 46%,rgba(4,4,6,.6) 100%),linear-gradient(rgba(6,6,8,.66),transparent 17%);transition:box-shadow .5s}
+  .slow #vig{box-shadow:inset 0 0 120px rgba(214,150,90,.55)}
+  #hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 40%,transparent 25%,rgba(130,0,10,.85) 100%)}#hurt.on{animation:hurt 1s ease-out}@keyframes hurt{0%{opacity:1}100%{opacity:0}}
+  #fade,#black{position:fixed;inset:0;z-index:3;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}#fade.on{opacity:1}#black{transition:opacity .5s}#black.cut{opacity:1;transition:none}
+  .bar{position:fixed;z-index:6;top:calc(var(--t) + 8px);display:flex;gap:8px}.bar.a{left:calc(var(--l) + 10px)}.bar.b{right:calc(var(--r) + 10px)}
+  .ib,#baSnd{width:40px!important;height:40px!important;padding:0!important;margin:0!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:9px!important;background:var(--panel)!important;color:#ddd5c6!important;border:1px solid var(--line)!important}.ib svg{width:18px;height:18px;fill:currentColor}
+  #hud{position:fixed;z-index:4;top:calc(var(--t) + 56px);left:calc(var(--l) + 10px);right:calc(var(--r) + 10px);display:none;pointer-events:none;max-width:560px;margin:0 auto}.playing #hud{display:block}
+  #signBox{background:#0b0907;border:2px solid #2c2822;border-radius:7px;padding:6px 7px;box-shadow:0 6px 22px #0009,inset 0 0 0 1px #000}#sign{display:block;width:100%;height:auto;image-rendering:auto}
+  #route{position:relative;height:4px;margin:9px 8px 0;background:#ffffff2e;border-radius:2px}#prog{position:absolute;inset:0;background:var(--led);border-radius:2px;transform-origin:left;transform:scaleX(0)}#dot{position:absolute;top:-5px;width:5px;height:14px;margin-left:-2px;border-radius:2px;background:var(--led);box-shadow:0 0 0 2px #15110c}#route::after{content:"STOP";position:absolute;right:-8px;top:-7px;padding:2px 5px;border-radius:3px;background:var(--ink);color:#15110c;font-size:12px;line-height:14px;font-weight:900}
+  #row{display:flex;justify-content:space-between;align-items:center;margin-top:13px;min-height:30px}#folk svg{width:19px;height:28px;margin-right:6px;fill:var(--c);filter:drop-shadow(0 1px 3px #000)}#folk .lost{fill:#6b2a2a;opacity:.55}#folk .aboard{opacity:.45}
+  #ammo{display:flex;align-items:center;gap:4px;font-size:17px;font-weight:800;text-shadow:0 1px 5px #000}#ammo i{display:inline-block;width:6px;height:17px;border-radius:2px;background:#ffffff2b}#ammo i.on{background:linear-gradient(#d2442f 66%,#f0c05c 66%)}#ammo b{color:var(--teal)}#ammo em{font-style:normal;font-size:14px;padding:2px 7px;border-radius:5px;background:#e8b83c;color:#1d1503;margin-right:3px}#ammo .kaffe{background:#8a5a34;color:#fff3e2}
+  #bossbar{position:fixed;z-index:4;left:50%;transform:translateX(-50%);top:calc(var(--t) + 170px);width:min(300px,70vw);height:9px;background:#000a;border:1px solid #ffffff40;border-radius:5px;overflow:hidden}#bosshp{height:100%;background:var(--red);transform-origin:left}
+  .shout{position:fixed;z-index:4;left:16px;right:16px;text-align:center;pointer-events:none;opacity:0;text-shadow:0 3px 14px #000,0 0 4px #000}
+  #feast{top:27%;font-size:clamp(38px,11vw,62px);font-weight:900;letter-spacing:-.01em;color:var(--red)}#feast.on{animation:feast 1.3s cubic-bezier(.2,1,.3,1)}@keyframes feast{0%{opacity:0;transform:scale(2.1)}13%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:scale(.96)}}
+  #scream{top:34%}#scream b{display:block;font-size:clamp(27px,7.6vw,56px);line-height:1;font-weight:900;color:#ff7a6c}#scream i{font-style:normal;font-size:19px;color:#ffd4cd}#scream.on{animation:sc 2.4s ease-out}@keyframes sc{0%{opacity:0;transform:translateX(-9px)}5%{opacity:1;transform:translateX(8px)}10%{transform:translateX(-5px)}16%{transform:none}76%{opacity:1}100%{opacity:0}}
+  #title2{top:31%}#title2 canvas{width:min(330px,84vw);height:auto;background:#0b0907;border:2px solid #2c2822;border-radius:7px;padding:8px;box-shadow:0 8px 30px #000a}#title2 i{display:block;margin-top:10px;font-style:normal;font-size:20px;line-height:1.25}#title2.on{animation:tt 3.1s ease-out}@keyframes tt{0%,100%{opacity:0}9%,80%{opacity:1}}
+  #cap{position:fixed;z-index:5;left:22px;right:22px;bottom:calc(var(--b) + 15%);text-align:center;font-size:23px;font-weight:600;line-height:1.3;opacity:0;transition:opacity .35s;text-shadow:0 2px 10px #000,0 0 3px #000;pointer-events:none}#cap.on{opacity:1}#cap i{display:block;font-style:normal;color:var(--led);font-size:19px}#cap.big{font-size:clamp(38px,11vw,68px);font-weight:900;letter-spacing:-.01em}
+  #skip{position:fixed;z-index:6;right:calc(var(--r) + 14px);bottom:calc(var(--b) + 18px);padding:12px 18px;border-radius:9px;background:var(--panel);border:1px solid var(--line);font-size:17px;display:none}.film #skip{display:block}.film #vig{background:linear-gradient(#000 9%,transparent 9.2%,transparent 90.8%,#000 91%)}.film .bar.b,.film .bar.a{display:none}
+  #pad{position:fixed;z-index:5;left:calc(var(--l) + 10px);right:calc(var(--r) + 10px);bottom:calc(var(--b) + 12px);display:none;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}.playing #pad{display:flex}
+  #pad button{pointer-events:auto}#left,#rightBtn{flex:1;max-width:220px;height:78px;border-radius:16px;background:rgba(20,17,14,.52);border:1px solid #ffffff2e;display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}#left svg,#rightBtn svg{width:38px;height:38px;fill:#efe8da;pointer-events:none}#left.ned,#rightBtn.ned{background:rgba(255,176,60,.3);border-color:var(--led)}
+  #busBtn{position:relative;flex:none;width:92px;height:78px;border-radius:16px;overflow:hidden;background:rgba(20,17,14,.72);border:1px solid #ffffff2e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#busBtn svg{position:relative;width:46px;height:28px;fill:#a89e8d;pointer-events:none}#busBtn b{position:relative;font-size:19px;line-height:1;font-weight:900;color:#a89e8d;pointer-events:none}#fill{position:absolute;inset:0;background:rgba(255,176,60,.34);transform:scaleY(0);transform-origin:bottom;pointer-events:none}#busBtn.full{background:var(--red);border-color:#ffd9d0;animation:pulse .5s infinite alternate}#busBtn.full #fill{opacity:0}#busBtn.full svg{fill:#fff}#busBtn.full b{color:#fff;font-size:24px}@keyframes pulse{to{box-shadow:0 0 0 8px rgba(226,64,47,.4);background:#ff5a45}}
+  @media (hover:hover) and (pointer:fine){#left,#rightBtn{height:52px;max-width:96px;opacity:.6}#busBtn{width:84px;height:60px}}
+  #menu{position:fixed;z-index:5;inset:0;display:none;overflow-y:auto;touch-action:pan-y;padding:calc(var(--t) + 58px) calc(var(--r) + 18px) calc(var(--b) + 18px) calc(var(--l) + 18px);background:linear-gradient(transparent 26%,rgba(10,8,7,.62) 46%,rgba(10,8,7,.95) 78%)}#menu.on{display:flex}#menu.dimmed{background:rgba(10,8,7,.8)}
+  #card{margin:auto auto 0;width:100%;max-width:400px}#menu.dimmed #card{margin:auto}#logo{display:block;width:100%;height:auto;background:#0b0907;border:3px solid #2c2822;border-radius:10px;padding:10px;box-shadow:0 14px 44px #000c,0 0 60px rgba(255,170,50,.16)}#sub{margin:9px 2px 14px;font-size:18px;color:#d8cfbf}
+  .go{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 18px;margin-top:9px;border-radius:11px;background:rgba(38,33,27,.9);border:1px solid var(--line);text-align:left}.go b{font-size:20px;font-weight:800;white-space:nowrap}.go span{font-size:16px;color:#c2b8a6;text-align:right}.go:active{background:#4a3a22}.go:disabled{opacity:.5}
+  .go.p{background:var(--led);color:#1d1503;border-color:transparent}.go.p span{color:#5b430f}@media(hover:hover){.go:not(:disabled):hover{border-color:var(--led)}}
+  #stops{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}#stops button{min-height:74px;padding:7px 3px;border-radius:9px;background:rgba(38,33,27,.9);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px}#stops b{font-size:21px;line-height:1;color:var(--led)}#stops span{font-size:12.5px;line-height:1.1;text-align:center;color:#ded5c4}#stops small{font-size:13px;color:var(--teal)}#stops :disabled{opacity:.42}
+  .lk{display:block;margin:12px auto 0;padding:10px 16px;font-size:16px;color:#c9bfad;text-decoration:underline;text-underline-offset:3px}#hint{font-size:16px;line-height:1.42;color:#c9bfad;margin:13px 2px 0}
+  #board{display:block;width:100%;height:auto;background:#0b0907;border:3px solid #2c2822;border-radius:10px;padding:8px;margin-bottom:12px;box-shadow:0 14px 44px #000c}#menu.res{background:linear-gradient(rgba(10,8,7,.25),rgba(10,8,7,.72))}
+  #loading{position:fixed;inset:0;z-index:9;background:#0b0a09;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;line-height:1.5}#loading a{color:var(--led)}#loading .t{font-size:21px;font-weight:700;color:var(--led)}#track{width:min(260px,70vw);height:4px;background:#2c2822;border-radius:2px;overflow:hidden}#bar{height:100%;width:3%;background:var(--led);transition:width .25s}
+  @media (min-aspect-ratio:1/1){#menu{background:linear-gradient(90deg,rgba(10,8,7,.92),rgba(10,8,7,.6) 34%,transparent 62%)}#card{margin:auto auto auto 4vw}#hud{top:calc(var(--t) + 8px);left:calc(var(--l) + 64px);right:calc(var(--r) + 110px)}#bossbar{top:calc(var(--t) + 104px)}#feast{top:22%;font-size:clamp(34px,5vw,62px)}#scream b{font-size:clamp(27px,4.4vw,54px)}#title2{top:26%}}
+  @media (max-height:480px){.go{min-height:42px;margin-top:6px}#hint,#sub{display:none}#logo{max-width:230px;margin-bottom:8px}#left,#rightBtn{height:60px;max-width:150px}#busBtn{width:84px;height:60px}#menu{padding-top:calc(var(--t) + 10px)}#stops button{min-height:52px}#stops small{display:none}#menu.res #card{display:grid;grid-template-columns:auto 1fr;gap:0 18px;max-width:620px;margin:auto;align-content:center}#menu.res #board{grid-row:1/9;width:min(280px,72vh);margin:0}}
+  @media (prefers-reduced-motion:reduce){#busBtn.full{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Flock Remastered"></canvas><div id="vig"></div><div id="hurt"></div><div id="fade"></div><div id="black"></div>
+<div class="bar a"><button id="btnHjem" class="ib" aria-label="Back to Bus Adventures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button></div>
+<div class="bar b"><button id="btnMeny" class="ib" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button></div>
+<div id="hud"><div id="signBox"><canvas id="sign" width="380" height="36"></canvas></div><div id="route"><div id="prog"></div><div id="dot"></div></div><div id="row"><div id="folk"></div><div id="ammo"></div></div></div>
+<div id="bossbar" hidden><div id="bosshp"></div></div>
+<div id="feast" class="shout">GOREFEAST</div><div id="scream" class="shout" aria-live="polite"></div><div id="title2" class="shout"></div><div id="cap" aria-live="polite"></div><button id="skip">Skip</button>
+<div id="pad"><button id="left" aria-label="Move left"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 8 11 20l14 12z"/></svg></button>
+<button id="busBtn" aria-label="Ram them with the bus"><i id="fill"></i><svg viewBox="0 0 46 28" aria-hidden="true"><path fill-rule="evenodd" d="M4 3h34q4 0 5 5l1.500 8v6h-4a5 5 0 0 0-10 0H17a5 5 0 0 0-10 0H2V5q0-2 2-2zM6 7v7h7V7zm10 0v7h7V7zm10 0v7h7V7zm10 0v7h5.500l-1.200-5.500Q40 7 38.500 7z"/><circle cx="12" cy="22.500" r="3.500"/><circle cx="35.500" cy="22.500" r="3.500"/></svg><b>RAM</b></button>
+<button id="rightBtn" aria-label="Move right"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 8l14 12-14 12z"/></svg></button></div>
+<div id="menu"><div id="card">
+  <div id="head"><canvas id="logo" width="400" height="170" role="img" aria-label="Flock Remastered"></canvas><p id="sub">Line 13. Five stops. Three passengers.</p></div><canvas id="board" role="img" hidden></canvas>
+  <button id="resume" class="go p" hidden><b>RESUME</b><span>Mind the doors.</span></button>
+  <button id="go" class="go p"><b>NEW GAME</b><span></span></button><button id="newB" class="go" hidden><b>NEW GAME</b><span>From stop 1</span></button><button id="again" class="go" hidden><b>PLAY THIS STOP AGAIN</b><span></span></button>
+  <div id="stops"></div><button id="nightB" class="go"><b>NIGHT BUS</b><span></span></button><button id="toMenu" class="go" hidden><b>MENU</b><span></span></button>
+  <p id="hint">Stand in their lane and you strike. Step in at the last moment for a perfect hit. Get everyone to the bus stop. Each kill fills RAM: when it turns red, press it and a bus runs over the whole street.</p><button id="film" class="lk">Watch the intro</button>
+</div></div>
+<div id="loading"><div class="t">Line 13 is departing…</div><div id="track"><div id="bar"></div></div></div>
+<script src="../../ui/sound.js" data-anchor="#btnMeny"></script>
+<script>
+addEventListener('error',function(e){var l=document.getElementById('loading');if(!l||!e.message)return;var gl=/webgl/i.test(e.message);
+l.innerHTML='<b>'+(gl?'This browser cannot show 3D graphics.':'Could not start the game.')+'</b><small></small><a href="../flock/index.html">Play Flock 2.0 instead</a>';
+l.querySelector('small').textContent=gl?'WebGL 2 is off or missing. Try Safari, Chrome or Edge, or turn on hardware acceleration.':e.message;});
+</script>
+<script src="game.js" defer></script>
+<script src="../../ui/gamepad.js" data-left="#left" data-right="#rightBtn" data-a="Enter" data-x="#busBtn" data-y="#busBtn" data-start="Escape"></script>
+</body>
+</html>

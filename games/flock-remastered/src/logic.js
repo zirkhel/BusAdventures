@@ -1,4 +1,4 @@
-// Not in Service: the rules. Built on Flock 2.0 (five lanes, two buttons, stand in their lane and
+// Flock Remastered: the rules. Built on Flock 2.0 (five lanes, two buttons, stand in their lane and
 // you strike) with stops, passengers, new enemies, pick-ups, a bus and a boss. No drawing here:
 // everything worth seeing or hearing goes out through emit().
 // d is depth on the street: 0 = far end, 1 = the driver's line.
@@ -29,6 +29,17 @@ export const FOLK = ['oldman','raincoat','nurse'];
 export let S = null;
 let emit = () => {}, serial = 0;
 export const onEvent = fn => { emit = fn; };
+// Solid things in the street (cars, buses). The scenery answers solid(lane, z); nobody walks through one.
+let solid = () => false;
+export const setSolid = fn => { solid = fn; };
+const wall = (k, a, b) => { for (let z=a;;z+=.4){ if (solid(k, Math.min(z,b))) return true; if (z >= b) return false; } };
+const around = (k, a, b, taken) => S.lanes.filter(n => n !== k && !wall(n, a, b) && !(taken && taken(n))).sort((x,y) => Math.abs(x-k)-Math.abs(y-k) || Math.abs(x-2)-Math.abs(y-2))[0];
+function clearOfCars(){
+  if (S.over || S.done) return;
+  if (wall(S.kol, -1.1, .55)){ const n = around(S.kol, -1.1, .55); if (n !== undefined){ S.kol = n; emit('bump'); gather(); } }
+  for (const z of S.z){ const at = depthZ(z.d); if (z.død || at > 1.2 || !wall(z.kol, at-.3, at+2.2)) continue; const n = around(z.kol, at-.3, at+2.2); if (n !== undefined && Math.abs(n-z.kol) <= 2) z.kol = n; }
+  for (const d of S.drop){ const at = depthZ(d.d); if (at < -4 && wall(d.kol, at-.7, at+.7)){ const n = around(d.kol, at-.7, at+.7); if (n !== undefined) d.kol = n; } }
+}
 const R = Math.random, pick = a => a[Math.floor(R()*a.length)];
 
 export function reset(lv, folk, total = 0){
@@ -50,6 +61,7 @@ function pickType(){
   return 'walker';
 }
 function arrive(type, kol, d, extra){
+  const at = depthZ(d); if (type !== 'tyre' && wall(kol, at-.5, at+2.6)) kol = around(kol, at-.5, at+2.6) ?? kol;
   const [f, s, hp] = TYPE[type], z = { id:++serial, type, kol, d, hp, maks:hp, fart:(f+R()*s)*(S.L.night ? 1+Math.min(.7, S.leg*.06) : 1), slått:0, død:false, ...extra };
   if (type === 'guard') z.shield = true; if (type === 'inspector') z.swap = .40+R()*.18;
   S.z.push(z); emit('spawn', z); return z;
@@ -76,6 +88,7 @@ function kill(z, how){
   S.killTimes = S.killTimes.filter(t => S.elapsed-t <= 5000); if (how !== 'bus') S.killTimes.push(S.elapsed);
   const feast = S.killTimes.length >= 4; if (feast && how !== 'bus'){ if (S.goreUntil <= S.elapsed) emit('gorefeast'); S.goreUntil = S.elapsed+3000; }
   S.score += how === 'shotgun' ? 5 : how === 'rifle' ? 3 : how === 'bus' ? 2 : TYPE[z.type][3]; if (how !== 'bus' && z.type !== 'tyre') charge(how === 'perfect' ? 2 : 1);
+  if (z.type === 'tyre' && S.boss && (how === 'bat' || how === 'perfect')) S.back = { t:420, n:how === 'perfect' ? 3 : 2 };   // batted back at him
   emit('kill', z, how, feast && how !== 'bus');
   if (z.type !== 'tyre'){ S.kills++; S.combo++; S.bestCombo = Math.max(S.bestCombo, S.combo); if ([5,10,20,30,50,75,100].includes(S.combo)) emit('combo', S.combo); }
   if (z.mate){ const m = S.z.find(q => q.id === z.mate && !q.død); if (m && !m.mad){ m.mad = true; m.fart = 1.45; emit('mad', m); } }
@@ -102,7 +115,9 @@ function take(d){
   S.score += 2; emit('pickup', d);
 }
 export function special(){
-  if (!S || S.charge < FULL || S.bus || S.over || S.paused || S.done || S.intro > 0) return false;
+  if (!S || S.charge < FULL || S.over || S.paused || S.done) return false;
+  if (S.bus || S.intro > 0){ S.want = true; return true; }                 // too early: it comes as soon as it can
+  S.want = false;
   S.charge = 0; S.bus = { t:0, boss:false }; emit('bus'); return true;
 }
 export const BUS_IN = 480, BUS_RUN = 950, busZ = t => 1.5-34*Math.min(1, Math.max(0, (t-BUS_IN)/BUS_RUN));
@@ -186,20 +201,21 @@ function advance(dt, scroll){
     for (const d of S.drop){ d.d = (d.d+C0)*Math.exp(TICK*f*S.walk)-C0; if (d.life !== undefined) d.life -= s; } gather();
     for (const z of S.z){
       if (z.slått > 0){ z.slått = Math.max(0, z.slått-zf); continue; } z.d = fram(z.d, zf, z.fart);
-      if (z.swap && z.d > z.swap){ z.swap = 0; const o = [z.kol-1, z.kol+1].filter(k => S.lanes.includes(k) && !S.z.some(q => q !== z && q.kol === k && Math.abs(q.d-z.d) < .14)), away = o.filter(k => k !== S.kol); const k = pick(away.length ? away : o); if (k !== undefined){ z.kol = k; emit('swap', z); } }
+      if (z.swap && z.d > z.swap){ z.swap = 0; const at = depthZ(z.d), o = [z.kol-1, z.kol+1].filter(k => S.lanes.includes(k) && !wall(k, at-.3, at+2.2) && !S.z.some(q => q !== z && q.kol === k && Math.abs(q.d-z.d) < .14)), away = o.filter(k => k !== S.kol); const k = pick(away.length ? away : o); if (k !== undefined){ z.kol = k; emit('swap', z); } }
     }
     combat(); S.z = S.z.filter(z => { if (z.død) return false; if (z.d >= FORBI){ slip(z); return false; } return true; });
   }
 }
 export function flytt(d){
   if (!S || S.over || S.paused || S.done) return; const i = S.lanes.indexOf(S.kol), n = S.lanes[Math.max(0, Math.min(S.lanes.length-1, i+d))];
+  if (n !== S.kol && wall(n, -.5, .5)) return emit('bump');
   if (n !== S.kol){ S.kol = n; S.movedAt = S.elapsed; S.moveSerial++; emit('move', d); gather(); combat(); }
 }
 /** One frame, dt in ms. scroll(metres) moves the scenery. */
 export function tick(dt, scroll){
   if (S.over || S.paused || S.done) return; S.elapsed += dt; const frozen = Math.min(dt, S.hitStop); S.hitStop = Math.max(0, S.hitStop-dt); const run = dt-frozen;
   S.acc += Math.min(1000, run); while (S.acc >= S.interval && !S.over && S.hitStop === 0){ S.acc -= S.interval; step(); }
-  advance(run, scroll); if (S.over) return; runBus(dt); if (S.hitStop === 0) runBoss(Math.min(run, 100)*(S.slow > 0 ? .6 : 1)); if (S.over) return; holdOn(run); S.z = S.z.filter(z => !z.død);
+  advance(run, scroll); clearOfCars(); if (S.over) return; if (S.want && !S.bus && S.intro === 0) special(); runBus(dt); if (S.back && (S.back.t -= run) <= 0){ const n = S.back.n; S.back = null; hurtBoss(n, 'tyre'); if (S.over) return; } if (S.hitStop === 0) runBoss(Math.min(run, 100)*(S.slow > 0 ? .6 : 1)); if (S.over) return; holdOn(run); S.z = S.z.filter(z => !z.død);
   const f = Math.min(dt, 100); S.rifleCd = Math.max(0, S.rifleCd-f); S.shotCd = Math.max(0, S.shotCd-f); S.hugg = Math.max(0, S.hugg-f/23); if (S.slow > 0){ S.slow = Math.max(0, S.slow-f); if (!S.slow) emit('slowend'); }
   if (S.intro > 0 && S.elapsed >= INTRO){ S.intro = 0; emit('go'); }
   if (S.folk.raincoat === 'ok' && S.intro === 0 && S.phase !== 'dawn' && (S.tossT -= f) <= 0){ S.tossT = 21000; if (!S.rifleAmmo && S.shells < 3){ S.shells = Math.min(6, S.shells+2); emit('toss'); } }

@@ -1,4 +1,4 @@
-"""Original score for Not in Service. Sampled instruments (FluidR3 GM, MIT licence) played by
+"""Original score for Flock Remastered. Sampled instruments (FluidR3 GM, MIT licence) played by
 fluidsynth, plus an analogue-style synth bass, mixed here. Output: seamless loops + stings + effects."""
 import numpy as np, subprocess, os, struct, sys
 from scipy.signal import butter, sosfilt, fftconvolve, lfilter

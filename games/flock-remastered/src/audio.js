@@ -7,7 +7,7 @@ const mode = () => window.BASound ? BASound.mode() : 'all', ramp = (g, v, t) => 
 const len = n => LEN[n] || LEN[n.slice(0,2)], ok = n => buf[n] && buf[n] !== 'loading';
 const grab = n => raw[n] ||= fetch('assets/'+n+'.mp3').then(r => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); });
 export function load(){ ['sfx','music_menu','s1_base','s1_heat','rain'].forEach(grab); fetch('assets/sfx.json').then(r => r.json()).then(j => { idx = j; }); }
-/** Fetch a song early, e.g. while the ticket is on screen. */
+/** Fetch a song early, e.g. while the result is on screen. */
 export function prepare(song){ [song+'_base', song+'_heat'].forEach(n => { grab(n); if (ac) decode(n); }); }
 function decode(n){ if (buf[n]) return; buf[n] = 'loading'; grab(n).then(b => new Promise((y, x) => ac.decodeAudioData(b.slice(0), y, x))).then(b => { buf[n] = b; if (want) scene(want.s, want.song, true); }).catch(() => { delete buf[n]; delete raw[n]; }); }
 export function unlock(){

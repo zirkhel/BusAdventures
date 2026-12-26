@@ -1,4 +1,4 @@
-# Not in Service
+# Flock Remastered
 
 Line 13, last departure. Grew out of `games/flock` (untouched); replaces Flock Remastered, whose old address redirects here.
 
@@ -16,3 +16,7 @@ Pick-ups: shotgun, auto rifle, first aid, coffee (slow motion), extinguisher (pu
 Passengers: the old man warns of fast ones, the girl in the raincoat finds shells, the nurse makes first aid turn up.
 
 Credits: three.js (MIT). Instruments: FluidR3 GM by Frank Wen (MIT). Models, textures, animation and music are original.
+RAM: every kill fills the button between the arrows. When it turns red, a bus runs over the whole street. It has nothing to do with finishing a stop.
+Warnings are a `!` over the enemy it concerns. Nothing is marked on the ground. Results are shown on an LED board (`drawBoard`).
+Tyres: stand in front of them. A tyre hit with the bat flies back and hurts the Dispatcher.
+Cars and buses are solid (`World.hit`, `setSolid` in logic.js): the driver is pushed to the next lane, enemies and passengers walk round.
