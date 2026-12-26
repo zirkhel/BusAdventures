@@ -32,3 +32,4 @@ The bridge has five lanes: wrecks close an outer lane now and then, and some cli
 The knife (`kniv`): whoever is about to be eaten uses it. One clip per passenger in `stab_*.glb` (src/blender/knife.py), plus a low one against crawlers and tyres; `CUTS` in main.js holds the moments the blade goes in.
 A hit picks one of eight kinds of spray (`SPLASH`, `KINDS` in main.js) and an amount.
 Before a trip `deal()` shows a card for each passenger (`CARD`, `card_*.webp`) and waits for a press; a new face at a stop gets a card too. In the intro they get off the bus and gather round the driver (`OFF`, `getOff()`).
+Monster library (`MON`, `openLib()` in main.js, `mon_*.webp`): a card per enemy with rarity and stats, a shadow until the player has met it (`nis-met` counts kills). Rarity follows the mixes in logic.js; change both together. The films have no buttons in the menu: the intro runs before a new game, the ending after stop 5.
