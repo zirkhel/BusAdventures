@@ -24,3 +24,4 @@ Weapon pictures `assets/w_*.webp` are side views of the game's own models. `burs
 While the driver has ammo, the gun answers every zombie. The bat only comes out for tyres and the Dispatcher. The girl in the raincoat throws a shotgun into the street; nothing is given without a pick-up. `PICK` in main.js holds the plate and text of each pick-up.
 Difficulty: `DIFF` in logic.js (speed and gaps). Best scores are kept per difficulty. Pick-ups come from a shuffled bag; the auto rifle is always among the first two on a stop.
 The intro has its own score and ambience (`compose.py intro`), cut to `ST` in main.js. `slam()` is the big moment for streaks, multi-kills and perfect runs.
+A trip is one try: lose all three passengers and it starts over at stop 1. There is no continue and no stop select. The best trip is kept per difficulty (`nis-run`).
