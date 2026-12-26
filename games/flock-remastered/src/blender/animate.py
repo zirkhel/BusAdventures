@@ -147,3 +147,23 @@ def animate(name, rig, J):
             A('ride', ride, .5, 14)
         A('idle', idle, 2.8, 16)
         A('walk', walk, .56 if run else 1.35 if br else 1.15, 20); A('hit', hit, .4, 9, False); A('die', die, .85, 18, False); A('grab', grab, .7, 12)
+
+# ── the knife: one way of using it for each passenger. `low` is the same thing against something that crawls. ──
+STAB = dict(oldman=1.75, raincoat=1.5, nurse=1.35)
+def stab(name, rig, J):
+    h = J['top'][2]/1.8
+    def stand(P, lean, turn, low, sink=0, step=.30): P.torso((0,-.14*lean-.10*low,-.05-.06*lean-.34*low-sink), (10*lean+22*low,0,turn), (10*lean+16*low,0,turn*.6), (8*lean+10*low,0,turn*.5), (0,0,0), (-14*lean-14*low,0,-turn*1.1)); P.feet('L',(J['anL'][0]*1.2,J['anL'][1]-step,J['anL'][2])); P.feet('R',(J['anR'][0]*1.3,J['anR'][1]+.24,J['anR'][2]+.03),16)
+    def T(P, S, p, d, low, pole=None): x = 1 if S == 'L' else -1; P.ik(S,'arm',(p[0], p[1]-.05*low, (p[2]-.72*low)*h), pole or (x,.5,-.8), (d[0], d[1], d[2]-.7*low))
+    def oldman(P, ph, low):      # takes hold of the collar, puts it in under the ribs, lifts, and pulls it out again
+        k = keys(ph,[(0,0.),(.20,.25),(.32,.2),(.42,1.),(.60,1.05),(.70,.5),(1,0.)]); tw = keys(ph,[(0,0.),(.30,-22.),(.42,16.),(.60,20.),(.72,-6.),(1,0.)]); stand(P, k, tw, low)
+        T(P,'R', keys(ph,[(0,(-.12,-.20,1.0)),(.18,(-.20,-.08,.98)),(.32,(-.26,.06,.96)),(.42,(-.06,-.50,1.10)),(.50,(-.05,-.51,1.12)),(.62,(-.03,-.50,1.27)),(.72,(-.22,-.20,1.10)),(1,(-.20,-.12,.86))]), keys(ph,[(0,(0,-.6,-.6)),(.18,(0,-1,0)),(.32,(.1,-1,.1)),(.42,(.12,-1,.28)),(.62,(.1,-.9,.55)),(.72,(0,-1,.1)),(1,(0,-.5,-.9))]), low)
+        T(P,'L', keys(ph,[(0,(.12,-.22,1.1)),(.22,(.10,-.50,1.40)),(.62,(.08,-.46,1.40)),(.74,(.12,-.56,1.36)),(1,(.18,-.14,.92))]), keys(ph,[(0,(0,-1,.2)),(.22,(-.3,-1,.1)),(.74,(-.1,-1,.2)),(1,(0,-.4,-1))]), low)
+    def raincoat(P, ph, low):    # both hands over her head, eyes shut, again and again and again
+        up = keys(ph,[(0,0.),(.12,1.),(.21,-1.),(.30,.9),(.38,-1.),(.46,.85),(.54,-1.),(.62,.8),(.70,-1.),(.84,-.2),(1,-.4)]); k = .5-.5*up; hop = .05*max(up,0); stand(P, .15+.95*k, 9*sin(ph*19), low, -hop, .24)
+        y, z = lerp(-.02,-.50,k), lerp(1.66,1.16,k); d = (0, lerp(-.25,-.80,k), lerp(1.0,-.62,k)); T(P,'R',(-.035,y,z),d,low,(-1,.3,-.4)); T(P,'L',(.035,y+.015,z-.05),d,low,(1,.3,-.4))
+    def nurse(P, ph, low):       # knows exactly where: one cut across, one straight in, done
+        tw = keys(ph,[(0,0.),(.16,38.),(.30,-34.),(.44,-40.),(.60,26.),(.74,12.),(1,0.)]); k = keys(ph,[(0,0.),(.16,.2),(.30,.7),(.44,.3),(.60,1.1),(.72,.5),(1,0.)]); stand(P, k, tw, low)
+        T(P,'R', keys(ph,[(0,(-.12,-.2,1.1)),(.16,(.20,-.26,1.40)),(.24,(0,-.52,1.40)),(.31,(-.40,-.40,1.38)),(.46,(-.32,.02,1.36)),(.60,(.0,-.56,1.42)),(.68,(.0,-.55,1.42)),(.80,(-.24,-.16,1.10)),(1,(-.20,-.10,.88))]), keys(ph,[(0,(0,-1,0)),(.16,(1,-.5,.05)),(.24,(.35,-1,0)),(.31,(-.8,-.8,0)),(.46,(.0,-1,.1)),(.68,(.05,-1,.08)),(.80,(0,-.8,-.4)),(1,(0,-.4,-1))]), low, (-1,.4,-.5))
+        T(P,'L', keys(ph,[(0,(.14,-.2,1.1)),(.30,(.22,-.26,1.22)),(.60,(.28,-.06,1.12)),(1,(.18,-.10,.90))]), (-.1,-.7,.3), low)
+    f = dict(oldman=oldman, raincoat=raincoat, nurse=nurse)[name]
+    for n, low in (('stab',0),('stablow',1)): action(rig, J, n, lambda P, ph: f(P, ph, low), STAB[name], 42, False)

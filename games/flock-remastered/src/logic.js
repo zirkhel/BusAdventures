@@ -26,13 +26,13 @@ export const STOPS = [
 // A stop has three to five crates (DROP_GAP). At most one auto rifle a stop, and never the same thing twice running.
 // REVIVE stands outside the table: with a passenger gone, half the crates are that until one has been laid.
 export const LOOT = {
-  //              shotgun   flare gun  auto rifle  slow motion  push back  free pass  full backup
+  //              shotgun   flare gun  auto rifle  slow motion  push back  knife      full backup
   'CENTRUM':    { hagle:40, flare:15,  rifle:10,   kaffe:25,    spray:10 },
   'TUNNEL':     { hagle:30, flare:22,  rifle:15,   kaffe:18,    spray:15 },
-  'THE BRIDGE': { hagle:25, flare:20,  rifle:12,   kaffe:8,     spray:20,  kort:15 },
-  'SUBURBIA':   { hagle:25, flare:18,  rifle:12,   kaffe:15,    spray:12,  kort:10,   stopp:8 },
-  'THE DEPOT':  { hagle:25, flare:25,  rifle:10,                spray:15,  kort:15,   stopp:10 },
-  'NIGHT BUS':  { hagle:28, flare:18,  rifle:10,   kaffe:14,    spray:14,  kort:10,   stopp:6 },
+  'THE BRIDGE': { hagle:25, flare:20,  rifle:12,   kaffe:8,     spray:20,  kniv:15 },
+  'SUBURBIA':   { hagle:25, flare:18,  rifle:12,   kaffe:15,    spray:12,  kniv:10,   stopp:8 },
+  'THE DEPOT':  { hagle:25, flare:25,  rifle:10,                spray:15,  kniv:15,   stopp:10 },
+  'NIGHT BUS':  { hagle:28, flare:18,  rifle:10,   kaffe:14,    spray:14,  kniv:10,   stopp:6 },
 };
 export const NIGHT = { name:'NIGHT BUS', night:true, song:'s6', len:56, lanes:[0,1,2,3,4], iv:[150,52], next:[15,20], side:0, mix:{ runner:.15, crawler:.09, brute:.09, inspector:.08, guard:.08, couple:.08, courier:.08, gasser:.09 } };
 const LEGS = ['city','tunnel','bridge','suburb','depot'];
@@ -110,13 +110,14 @@ function kill(z, how){
     S.quick = S.quick.filter(t => S.elapsed-t < 420); S.quick.push(S.elapsed); if (how !== 'bus' && S.quick.length === 4) emit('multi', 4); if (how !== 'bus' && S.quick.length === 5) emit('multi', 5); if (how === 'bus' && S.bus && ++S.bus.n === 6) emit('multi', 6);
     if (how === 'perfect'){ S.perfRow++; if ([3,5,8,12].includes(S.perfRow)) emit('perfects', S.perfRow); } else if (how === 'bat') S.perfRow = 0; }
   if (z.mate){ const m = S.z.find(q => q.id === z.mate && !q.død); if (m && !m.mad){ m.mad = true; m.fart = 1.45; emit('mad', m); } }
-  if (z.type === 'gasser'){ emit('boom', z); for (const q of S.z) if (!q.død && Math.abs(q.kol-z.kol) <= 1 && Math.abs(q.d-z.d) < .30) kill(q, 'blast'); if (S.boss && Math.abs(S.boss.kol-z.kol) <= 1 && Math.abs(S.boss.d-z.d) < .3) hurtBoss(4, 'blast'); }
+  if (z.type === 'gasser' && how !== 'knife'){ emit('boom', z); for (const q of S.z) if (!q.død && Math.abs(q.kol-z.kol) <= 1 && Math.abs(q.d-z.d) < .30) kill(q, 'blast'); if (S.boss && Math.abs(S.boss.kol-z.kol) <= 1 && Math.abs(S.boss.d-z.d) < .3) hurtBoss(4, 'blast'); }
 }
 const push = (z, n = RUTE, t = 7) => { z.d = Math.max(-.06, z.d-n); z.slått = t; emit('push', z); };
 function slip(z){
   if (S.over || S.done) return;
-  if (S.pass){ S.pass = false; emit('blocked', z); return; }
   const at = { oldman:1, raincoat:2, nurse:3 }, v = FOLK.filter(f => S.folk[f] === 'ok').sort((a,b) => Math.abs(at[a]-z.kol)-Math.abs(at[b]-z.kol))[0];
+  if (S.pass && v){   // the knife: whoever was about to be eaten uses it, and it counts as a kill like any other
+    S.pass = false; S.hitStop = 110; emit('stab', z, v); if (z.type === 'boss') hurtBoss(4, 'knife'); else kill(z, 'knife'); return; }
   S.combo = 0; S.killTimes = []; S.goreUntil = 0;
   if (!v) return emit('slip', z);
   S.folk[v] = 'lost'; S.hitStop = 90; if (!liv()) S.over = true; emit('lost', z, v);
@@ -124,7 +125,7 @@ function slip(z){
 // Pick-ups are rare, so each one matters.
 const RIFLE = 14, DROP_GAP = [104, 128, 146];
 function loot(){
-  const t = Object.entries(LOOT[S.L.name]).filter(([k]) => k !== S.lastLoot && !(k === 'rifle' && S.rifled === S.leg+1) && !(k === 'kort' && S.pass) && !(k === 'stopp' && S.charge >= FULL)); let r = R()*t.reduce((a,[,p]) => a+p, 0), k = t[0][0];
+  const t = Object.entries(LOOT[S.L.name]).filter(([k]) => k !== S.lastLoot && !(k === 'rifle' && S.rifled === S.leg+1) && !(k === 'kniv' && S.pass) && !(k === 'stopp' && S.charge >= FULL)); let r = R()*t.reduce((a,[,p]) => a+p, 0), k = t[0][0];
   for (const [n,p] of t){ k = n; if ((r -= p) < 0) break; } S.lastLoot = k; if (k === 'rifle') S.rifled = S.leg+1; return k;
 }
 function take(d){
@@ -135,7 +136,7 @@ function take(d){
   else if (t === 'liv'){ const f = ['nurse','oldman','raincoat'].find(f => S.folk[f] === 'lost'); if (f){ S.folk[f] = 'ok'; emit('back', f); } }
   else if (t === 'kaffe') S.slow = 6500;
   else if (t === 'spray'){ for (const z of S.z) if (z.type === 'tyre') kill(z, 'spray'); else push(z, .34, 11); if (S.boss && S.boss.state === 'charge') stunBoss(); }
-  else if (t === 'kort') S.pass = true;
+  else if (t === 'kniv') S.pass = true;
   else if (t === 'stopp') charge(FULL);
   S.score += 2; emit('pickup', d);
 }

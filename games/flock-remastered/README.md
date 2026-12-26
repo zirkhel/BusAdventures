@@ -27,5 +27,7 @@ The intro has its own score and ambience (`compose.py intro`), cut to `ST` in ma
 A trip is one try: lose all three passengers and it starts over at stop 1. There is no continue and no stop select. The best trip is kept per difficulty (`nis-run`).
 `src/feast.js` draws the word GOREFEAST as flesh: letters land, run and burst. Street signs are drawn in `neon()` in worlds.js; the names are twisted versions of Oslo bars, cinemas, cafes and hotels.
 The ending (`playOutro` in main.js, times in `EN`) plays when the Dispatcher is beaten: `base.glb` (base.py), `soldier.glb` (characters.py soldier) and `compose.py outro`. The base is only fetched once the player is past the bridge.
-The row (`S.combo`) counts kills until a zombie gets past and follows the player from stop to stop; a FREE PASS keeps it. At 100 and every 50 after that `rage()` runs and `S.berserk` lets the bat take the neighbouring lanes. The flare gun (`explode()` in logic.js, extra.py) fires by itself at a crowd.
+The row (`S.combo`) counts kills until a zombie gets past and follows the player from stop to stop; a KNIFE keeps it. At 100 and every 50 after that `rage()` runs and `S.berserk` lets the bat take the neighbouring lanes. The flare gun (`explode()` in logic.js, extra.py) fires by itself at a crowd.
 The bridge has five lanes: wrecks close an outer lane now and then, and some climb in over the railing.
+The knife (`kniv`): whoever is about to be eaten uses it. One clip per passenger in `stab_*.glb` (src/blender/knife.py), plus a low one against crawlers and tyres; `CUTS` in main.js holds the moments the blade goes in.
+A hit picks one of eight kinds of spray (`SPLASH`, `KINDS` in main.js) and an amount.

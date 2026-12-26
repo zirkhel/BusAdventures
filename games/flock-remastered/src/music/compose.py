@@ -437,6 +437,9 @@ def fx():
     T = t(.8); X['perfect'] = pk(room(sum(np.sin(2*np.pi*f*T)*np.exp(-T*(6+i*2))/(i+1) for i, f in enumerate((1318,1976,2637,3520))) , .6, .4), .4)
     for i in range(2): T = t(.16); X[f'step{i}'] = pk(lp(wn(.16), 700+200*i)*np.exp(-T*55) + bp(wn(.16), 2200, 7000)*np.exp(-T*38)*.16, .45)
     X.update(bus()); X.update(slams())
+    for i in range(3):                                                        # in, and out again
+        T = t(.4); y_ = wet(300+i*11, .4, 15+4*i, .10, 4, 1)*.95; e_ = np.random.default_rng(77+i).normal(size=len(T)); y_[:len(T)] += filt(e_, 'band', [2600, 9500])*np.exp(-((T-.016)/.011)**2)*.9; X[f'stab{i}'] = pk(y_, .9)
+    T = t(.7); X['shing'] = pk(room(sum(np.sin(2*np.pi*f*(1+.012*T)*T)*np.exp(-T*d)*a for f,d,a in ((3120,7,.5),(4710,9,.4),(6890,12,.3),(8230,15,.2)))*np.minimum(1,T*40) + bp(np.random.default_rng(88).normal(size=len(T)),3500,11000)*np.exp(-((T-.05)/.045)**2)*1.1, .4, .2), .6)
     q_ = np.random.default_rng(41); T = t(.9); m_ = len(T); n_ = q_.normal(size=m_); X['flare'] = pk(room(np.tanh((filt(n_, 'band', [300, 2600])*np.exp(-T*32)*3.2 + 1.4*np.sin(2*np.pi*95*T*np.exp(-T*6))*np.exp(-T*20) + filt(n_, 'band', [1800, 7000])*np.minimum(1, T*30)*np.exp(-T*3.6)*(.55+.45*np.interp(T, np.linspace(0, .9, 70), q_.uniform(0, 1, 70))))*1.4), .5, .2), .9)
     T = t(1.9); m_ = len(T); n_ = q_.normal(size=m_); y_ = np.tanh((filt(n_, 'low', 420)*np.exp(-T*3.4)*5 + filt(n_, 'band', [500, 4200])*np.exp(-T*11)*1.8 + 2.6*np.sin(2*np.pi*np.cumsum(30+75*np.exp(-T*9))/SR)*np.exp(-T*4.2))*1.7)
     for _ in range(46): j_ = int((.12+q_.exponential(.35))*SR); w_ = int(q_.uniform(.004, .018)*SR); y_[j_:j_+w_] += (filt(q_.normal(size=w_+300), 'band', [900, 5200])[300:]*np.exp(-np.arange(w_)/(w_*.3))*q_.uniform(.1, .5))[:max(0, m_-j_)] if j_+w_ < m_ else 0
