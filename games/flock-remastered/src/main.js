@@ -391,7 +391,7 @@ function endIntro(){ if (mode !== 'intro') return; if (act === 'out') return end
 
 // ── stops, scores and saves ────────────────────────────────────────────────
 const KEY = 'nis-', get = (k, d) => { try { const v = localStorage.getItem(KEY+k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set = (k, v) => { try { localStorage.setItem(KEY+k, JSON.stringify(v)); } catch (e) {} };
-const save = { run:get('run',{}) || {}, done:!!get('done',false), diff:clamp(get('diff',1)|0,0,2) }; if (get('pace',0) !== 2){ const r = save.run; for (const k of ['trip','night']){ delete r[k+0]; if (r[k+1]) r[k+0] = r[k+1]; delete r[k+1]; if (r[k+2]) r[k+1] = r[k+2]; delete r[k+2]; } set('run', r); set('pace', 2); }
+const save = { run:get('run',{}) || {}, done:!!get('done',false), diff:clamp(get('diff',1)|0,0,2) }; if (get('pace',0) !== 3){ save.run = {}; set('run', {}); set('pace', 3); }   // raise the number to wipe the best scores once in every browser
 let runTotal = 0, folkNow = null, shown = false, joined = null;
 const STORY = ['Hold the line. Every zombie that gets past eats a passenger.', 'The replacement bus made it four hundred metres.', 'The next one ran out of road.', 'This driver took the scenic route. Once.', 'End of the line. Something is still on shift.'];
 function begin(lv, folk, total, cine){
