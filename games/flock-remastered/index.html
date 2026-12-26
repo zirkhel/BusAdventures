@@ -73,6 +73,11 @@
 </div></div>
 <div id="loading"><div class="t">They are coming down the street…</div><div id="track"><div id="bar"></div></div></div>
 <script src="../../ui/sound.js" data-anchor="#btnMeny"></script>
+<script>
+addEventListener('error',function(e){var l=document.getElementById('loading');if(!l||!e.message)return;var gl=/webgl/i.test(e.message);
+l.innerHTML='<b>'+(gl?'This browser cannot show 3D graphics.':'Could not start the game.')+'</b><small></small><a href="../flock/index.html">Play Flock 2.0 instead</a>';
+l.querySelector('small').textContent=gl?'WebGL 2 is off or missing. Try Safari, Chrome or Edge, or turn on hardware acceleration.':e.message;});
+</script>
 <script src="game.js" defer></script>
 <script src="../../ui/gamepad.js" data-left="#left" data-right="#rightBtn" data-a="Enter" data-start="Escape"></script>
 </body>
