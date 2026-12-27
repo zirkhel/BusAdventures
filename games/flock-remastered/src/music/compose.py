@@ -503,15 +503,15 @@ def fx():
     X['munch'] = pk(room(np.tanh(y*1.4), .25, .12), .85)
     X['wail'] = groan(1.8, 236, 178, 451, .3, .35); X['muffle'] = pk(lp(groan(1.4, 100, 82, 463, .7, 0), 620), .8)
     # A real bicycle bell: a thin steel dome with partials that do not line up, each a pair that beats, struck by a little rattling clapper. Two pushes of the thumb.
-    r_ = np.random.default_rng(141); PART = ((1.0,1.0,3.6),(1.506,.32,5.2),(2.67,.85,5.0),(2.74,.30,6.0),(4.21,.42,8.5),(5.40,.34,10.),(7.05,.16,15.),(8.9,.08,22.))
-    def bell(T_, at, v, f0=1540):
+    r_ = np.random.default_rng(141); PART = ((1.0,.55,4.2),(1.506,.32,5.2),(2.67,.85,5.0),(2.74,.30,6.0),(4.21,.42,8.5),(5.40,.34,10.),(7.05,.16,15.),(8.9,.08,22.))
+    def bell(T_, at, v, f0=1760):
         d = np.maximum(T_-at, 0); on_ = T_ >= at; y = sum(a_*np.exp(-d*k_)*(np.sin(2*np.pi*f0*p_*d+i)+.75*np.sin(2*np.pi*f0*p_*1.0042*d+i*2.1)) for i, (p_, a_, k_) in enumerate(PART)); return on_*v*(y*np.minimum(1, d*2600) + filt(r_.normal(size=len(T_)), 'band', [3500, 14000])*np.exp(-d*650)*1.5)
     T = t(2.0); y = np.zeros(len(T))
     for c_ in (0., .46):
         p_ = c_
         for i in range(9): y += bell(T, p_, (.55+.45*np.sin(np.pi*(i+.6)/9))*r_.uniform(.75, 1.05)); p_ += .0265+.0011*i+r_.uniform(-.0015, .0015)      # the clapper slows down
         d_ = T-c_; y += (d_ > 0)*(d_ < .26)*filt(r_.normal(size=len(T)), 'band', [900, 4200])*.10*np.abs(np.sin(2*np.pi*19*d_))                 # the cogwheel inside
-    X['bikebell'] = pk(room(np.tanh(y*.32)*np.minimum(1, (2.0-T)*4), .4, .12), .75); T = t(1.5); X['bellding'] = pk(room(np.tanh(bell(T, 0., 1., 1470)*.5+bell(T, .21, .4, 1470)*.5)*np.minimum(1, (1.5-T)*4), .4, .12), .6)
+    X['bikebell'] = pk(room(np.tanh(y*.32)*np.minimum(1, (2.0-T)*4), .4, .12), .75); T = t(1.5); X['bellding'] = pk(room(np.tanh(bell(T, 0., 1., 1680)*.5+bell(T, .21, .4, 1680)*.5)*np.minimum(1, (1.5-T)*4), .4, .12), .6)
     X['bigboom'] = blast(901, 3.0, 34, 5.5, 3.4, .75, 80)
     T = t(2.6); m_ = len(T); q_ = np.random.default_rng(31); gz = q_.normal(size=m_); lfo = np.interp(T, np.linspace(0, 2.6, 60), q_.uniform(.4, 1, 60)); X['metalgate'] = pk(room((filt(gz, 'band', [90, 420])*2.4*lfo + filt(gz, 'band', [700, 2600])*.55*lfo**3 + sum(np.sin(2*np.pi*np.cumsum(f*(1+.05*lfo))/SR)*a for f, a in ((213,.10),(347,.08),(561,.05)))*lfo**2)*np.minimum(1, T*7)*np.minimum(1, (2.6-T)*4), .9, .3), .8)
     T = t(1.1); X['hiss'] = pk(hp(wn(1.1),2400)*(np.exp(-T*5)+.5*np.exp(-((T-.45)/.09)**2))*np.minimum(1,T*60)+.6*np.sin(2*np.pi*70*T)*np.exp(-np.maximum(T-.75,0)*40)*(T>.75), .6)
@@ -520,7 +520,7 @@ def fx():
     X['roar'] = groan(2.6, 62, 40, 61, 1.0, .5); X['roar2'] = groan(1.3, 74, 52, 63, 1.0, .35); T = t(1.7); X['spray'] = pk(bp(wn(1.7),900,9000)*np.minimum(1,T*30)*np.minimum(1,(1.7-T)*3)*(1+.25*np.sin(2*np.pi*23*T)), .6)
     a = np.zeros(int(1.1*SR)); 
     for p in (.05,.3,.52): q = t(.22); j = int(p*SR); a[j:j+len(q)] += bp(rng.normal(size=len(q)),500,2600)*np.sin(np.pi*q/.22)**2*(1+np.sin(2*np.pi*31*q))
-    X['slurp'] = pk(a, .5);)
+    X['slurp'] = pk(a, .5)
     T = t(.8); X['whistle'] = pk(room(np.sin(2*np.pi*np.cumsum(2300+260*np.sin(2*np.pi*27*T))/SR)*np.minimum(1,T*40)*np.minimum(1,(.8-T)*12), .5, .3), .4); T = t(.5); X['stamp'] = pk(np.sin(2*np.pi*120*T)*np.exp(-T*30)*1.4+bp(wn(.5),300,3000)*np.exp(-T*60), .8)
     T = t(.12); X['click'] = pk(np.sin(2*np.pi*900*T)*np.exp(-T*70), .4); off = 0; parts = []; idx = {}
     for k, v in X.items(): idx[k] = [round(off/SR, 4), round(len(v)/SR, 4)]; parts += [v, np.zeros(int(.12*SR))]; off += len(v)+int(.12*SR)
