@@ -7,6 +7,7 @@ from characters import painter, H, mix, step, fleshy, cloth
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from math import pi, sin, cos
 from mathutils import Vector, Matrix
+import town
 OUT = os.environ.get('FLOCK_WORK', '/home/claude/w'); HERE = os.path.dirname(os.path.abspath(__file__)); ASSETS = os.path.join(HERE, '..', '..', 'assets'); N = 512
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
@@ -95,6 +96,7 @@ def signs():
 
 # ── modelling helpers ──────────────────────────────────────────────────────
 class Kit:
+    pal = False
     """Collects boxes/cylinders/quads per material and turns them into one bevelled object."""
     def __init__(s, name): s.name, s.bm, s.mats = name, bmesh.new(), []; s.uv = s.bm.loops.layers.uv.new('UVMap'); s.M = Matrix()
     def mi(s, m):
@@ -138,18 +140,22 @@ class Kit:
                 elif r1 < 1e-5: q, uv = q[:3], uv[:3]
                 s.face([c+f(*p) for p in q], m, uv, smooth=True)
     def done(s):
+        if s.pal: town.palette(s, PLAIN)
         bmesh.ops.remove_doubles(s.bm, verts=s.bm.verts, dist=1e-4); bmesh.ops.recalc_face_normals(s.bm, faces=[f for f in s.bm.faces if s.mats[f.material_index] not in ('windows','signs')])
         me = bpy.data.meshes.new(s.name); s.bm.to_mesh(me); s.bm.free()
         for m in s.mats: me.materials.append(MAT(m))
         ob = bpy.data.objects.new(s.name, me); bpy.context.collection.objects.link(ob); return ob
 def MAT(n):
     if n in bpy.data.materials: return bpy.data.materials[n]
+    if n == 'pal': return material(n, f'{OUT}/{n}', True, 6.0)
     e = os.path.exists(f'{OUT}/{n}_emi.jpg')
     if os.path.exists(f'{OUT}/{n}_col.jpg'): return material(n, f'{OUT}/{n}', e, 1.0)
     c, r, me, em = PLAIN[n]; m = bpy.data.materials.new(n); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*(H(c)**2.2), 1); b.inputs['Roughness'].default_value = r; b.inputs['Metallic'].default_value = me
     if em: b.inputs['Emission Color'].default_value = (*(H(c)**2.2), 1); b.inputs['Emission Strength'].default_value = em
     return m
 PLAIN = dict(headl=('#fff1cf',.3,0,6), blinkl=('#ff9a2a',.4,0,.6), seat=('#7a2f36',.85,0,0), lampdim=('#ffe2b0',.5,0,1.6), blind=('#ffffff',.5,0,0), lineyellow=('#d8a820',.6,0,0), neon=('#ff8a50',.4,0,5), neondead=('#3a3632',.4,0,0), exit=('#4fe08a',.4,0,2.4), skylight=('#7f93a8',.4,0,.5), leaf=('#8a5a24',.9,0,0), hedgeleaf=('#26381f',.95,0,0), bark=('#2f2823',.95,0,0), coffee=('#2a160c',.3,0,0), goldc=('#e8b83c',.3,.7,0), redglow=('#e8301f',.35,0,1.4), linepaint=('#a59d78',.7,0,0), steel=('#aab0b4',.3,1,0), gun=('#30363c',.36,.9,0), brass=('#d9a441',.3,1,0), black=('#0c0d0f',.7,0,0), lamp=('#ffd79a',.4,0,5), tail=('#ff3a20',.4,0,2.5), white=('#ddd8cc',.6,0,0), red=('#b3202a',.45,0,.35), tape=('#1d1a1b',.8,0,0), glassd=('#0e1a22',.1,.4,0), green=('#2f4a3a',.7,.1,0), cream=('#d9cba4',.5,.1,0), shell=('#c23a2a',.5,0,.2), trim=('#28241f',.8,0,0), teallight=('#8ff0dc',.4,0,1.6))
+
+PLAIN.update(town.PLAIN)
 
 def house(name, wall, floors, sign, shop, bays=3, w=9.0, seed=0, roof='flat', escape=False):
     """Front faces -Y (turned to the street in the game). Origin at the pavement edge, middle of the house."""
@@ -193,6 +199,7 @@ def house(name, wall, floors, sign, shop, bays=3, w=9.0, seed=0, roof='flat', es
         [k.tube((x,y,H_),(x*.9,y*.98,H_+1.5),.06,'metal',n=5) for x in (-1,1) for y in (2.2,4.2)]; k.tube((0,3.2,H_+1.5),(0,3.2,H_+3.6),1.35,'wood',n=14); k.tube((0,3.2,H_+3.6),(0,3.2,H_+4.4),1.45,'metal',.05,n=14)
     elif roof == 'vents': k.box((-2,3,H_+.5), (1.4,1.4,1), 'metal', b=.04); k.tube((1.8,2.6,H_),(1.8,2.6,H_+1.3),.28,'metal',n=10); k.box((0,.15,H_+.35), (w,.3,.7), wall, scale=3)
     else: k.box((0,.15,H_+.3), (w,.3,.6), wall, scale=3)
+    k.pal = True; town.dress(k, w, floors, fh, gh, H_, bays, shop, seed, not shop)
     return k.done()
 
 def street():
@@ -303,18 +310,7 @@ def props():
     k = Kit('lamp'); k.lathe([(.0,0),(.2,0),(.2,.12),(.13,.2),(.12,.6),(.075,.7),(.055,3.9),(.075,3.95),(.075,4.1),(.03,4.15)],'metal',n=10); prev = None
     for t in np.linspace(0,1,8): q = (0,-1.15*sin(t*pi/2),4.1+.55*sin(t*pi)*.9+.15*t); k.tube(prev,q,.035,'metal',n=6,caps=False) if prev else None; prev = q
     k.lathe([(.05,.1),(.12,.05),(.26,-.1),(.25,-.12)],'metal',(0,-1.15,4.2),n=12); k.lathe([(.0,-.2),(.1,-.18),(.17,-.1),(.0,-.09)],'lamp',(0,-1.15,4.2),n=12); P.append(k.done())
-    def car(name, paint, burnt=False):                                 # crashed saloon, bonnet up
-        k = Kit(name); L_, W_ = 4.3, 1.75; prof = [(-2.15,.42),(-2.12,.78),(-1.2,.95),(-.62,1.42),(.75,1.45),(1.35,1.0),(2.1,.92),(2.15,.45)]; T = lambda z: W_/2*(1 if z < 1.0 else .80)
-        n = len(prof)
-        for (y0,z0),(y1,z1) in zip(prof,prof[1:]):
-            gl = (abs(z0-z1) > .3 and min(z0,z1) > .9); k.face([(-T(z0),y0,z0),(T(z0),y0,z0),(T(z1),y1,z1),(-T(z1),y1,z1)], 'glassd' if gl else paint)
-        for x in (-1,1):
-            k.face([(x*W_/2,y,z) for y,z in [(-2.15,.42),(-2.12,.78),(-1.2,.95),(1.35,1.0),(2.1,.92),(2.15,.45)]], paint); k.face([(x*W_/2,-1.2,.95),(x*T(1.4),-.62,1.42),(x*T(1.4),.75,1.45),(x*W_/2,1.35,1.0)], 'glassd')
-            k.tube((x*(W_/2+.005),.02,.97),(x*(T(1.4)+.02),.05,1.44),.035,paint,n=5); [k.box((x*(W_/2+.01),y,.72), (.02,.02,.5), 'black') for y in (-.55,.4,1.1)]; [k.box((x*(W_/2+.02),y+.3,.86), (.03,.16,.03), 'steel') for y in (-.45,.5)]
-            for y in (-1.35,1.32): k.tube((x*(W_/2-.2),y,.33),(x*(W_/2+.03),y,.33),.33,'rubber',n=16); k.tube((x*(W_/2),y,.33),(x*(W_/2+.045),y,.33),.19,'steel',n=10); k.ring((x*(W_/2+.0),y,.35),.37,.05,'black',n=16,k=5)
-            k.box((x*.62,-2.13,.68), (.32,.1,.16), 'white', b=.02); k.box((x*.66,2.12,.74), (.26,.08,.16), 'tail', b=.02); k.box((x*.95,-.75,1.0), (.16,.1,.12), paint, b=.02)
-        k.box((0,-2.18,.45), (W_,.16,.2), 'steel', b=.03); k.box((0,2.18,.47), (W_,.14,.2), 'steel', b=.03); k.face([(-.8,-1.2,.96),(.8,-1.2,.96),(.78,-1.75,1.55),(-.78,-1.75,1.55)], paint); k.face([(-.78,-1.75,1.54),(.78,-1.75,1.54),(.8,-1.2,.95),(-.8,-1.2,.95)], 'black'); k.box((0,-1.65,.7), (1.3,.8,.3), 'metal', b=.05); k.box((0,0,.4), (W_*.98,4.1,.25), 'black'); return k.done()
-    P += [car('car_red','paintred'), car('car_blue','paintblue')]
+    Soft = town.make(Kit); P += [town.car(Soft,'car_red','paintred','saloon','open',1), town.car(Soft,'car_blue','paintblue','estate','dented',2), town.car(Soft,'car_taxi','paintgold','saloon','smashed',3), town.car(Soft,'car_van','paintwhite','van','dented',4), town.car(Soft,'car_burnt','burnt','saloon','burnt',5)]; P += town.litter(Soft); P += town.pickups(Soft)
     def bus(name, paint, sign):
         """Low, rounded city bus. Front faces -Y. The destination blind is its own object ('blind')."""
         k = Kit(name); W_, L_, H_ = 2.5, 9.4, 3.0; f = -L_/2; b = L_/2
@@ -352,12 +348,6 @@ def props():
     k = Kit('shotgun'); k.box((0,.02,-.17), (.04,.075,.26), 'wood', b=.012); k.box((0,.035,-.33), (.042,.12,.12), 'wood', b=.012); k.box((0,0,.09), (.045,.07,.28), 'gun', b=.008); k.tube((0,-.018,.2),(0,-.018,.80),.0135,'gun',n=10); k.tube((0,.016,.2),(0,.016,.72),.0145,'gun',n=10); k.tube((0,.014,.36),(0,.014,.56),.027,'wood',n=10); [k.ring((0,.014,z),.027,.003,'black',axis='z',n=10,k=4) for z in np.linspace(.38,.54,6)]; k.ring((0,.055,.0),.028,.004,'gun',n=10,k=4); k.tube((0,-.034,.79),(0,-.042,.79),.004,'brass',n=5); [k.tube((.028,.0+.0*i,.0+i*.036),(.028,.045,.0+i*.036),.0105,'shell',n=7) for i in range(4)]; P.append(k.done())
     k = Kit('rifle'); k.box((0,.02,-.2), (.032,.05,.2), 'black', b=.008); k.box((0,.03,-.31), (.036,.12,.05), 'black', b=.01); k.box((0,0,.06), (.045,.075,.32), 'gun', b=.008); k.box((0,-.01,.34), (.042,.055,.26), 'green', b=.01); k.tube((0,-.012,.46),(0,-.012,.74),.0105,'gun',n=8); k.tube((0,-.012,.70),(0,-.012,.77),.016,'gun',n=8); k.M = Matrix.Rotation(-.28,4,'X'); k.box((0,.12,.13), (.026,.2,.07), 'gun', b=.006); k.M = Matrix(); k.box((0,.075,-.03), (.028,.11,.04), 'black', b=.008); k.box((0,-.055,.12), (.02,.02,.2), 'black', b=.004); k.tube((0,-.075,.05),(0,-.075,.19),.017,'gun',n=8); k.tube((0,-.075,.189),(0,-.075,.192),.013,'teallight',n=8); P.append(k.done())
     # pick-ups
-    k = Kit('p_liv'); k.box((0,0,.2), (.56,.34,.4), 'white', b=.05); k.tube((-.12,0,.42),(.12,0,.42),.022,'black',n=6)
-    for s in (-1,1):
-        y = s*.176; pts = [(.115*sin(t)**3*1.0, y, .2+.0075*(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t))) for t in np.linspace(0,2*pi,25)[:-1]]; k.face(pts if s < 0 else pts[::-1], 'red')
-    P.append(k.done())
-    k = Kit('p_hagle'); k.box((0,0,.14), (.62,.4,.28), 'wood', b=.02); [k.box((x,0,.14), (.05,.42,.3), 'metal') for x in (-.24,.24)]; [k.tube((x,y,.27),(x,y,.38),.035,'shell',n=9) for x in (-.13,-.045,.045,.13) for y in (-.09,0,.09)]; [k.tube((x,y,.24),(x,y,.285),.037,'brass',n=9) for x in (-.13,-.045,.045,.13) for y in (-.09,0,.09)]; P.append(k.done())
-    k = Kit('p_rifle'); k.box((0,0,.17), (.7,.36,.34), 'green', b=.03); k.box((0,0,.33), (.73,.39,.05), 'green', b=.015); [k.box((x,-.19,.24), (.06,.03,.1), 'steel', b=.005) for x in (-.2,.2)]; k.box((0,-.183,.15), (.3,.01,.07), 'teallight'); P.append(k.done())
     k = Kit('casing'); k.tube((0,0,-.03),(0,0,.03),.011,'shell',n=7); k.tube((0,0,-.034),(0,0,-.015),.0125,'brass',n=7); P.append(k.done())
     return P
 
@@ -378,7 +368,7 @@ def gore():
     s = Sculpt(); s.ell('flesh','x',(0,0,0),(.13,.08,.15),.02); [s.torus('bone','x',(0,0,-.09+i*.05),(.135-.008*abs(i-2),.09,1),.0095,.006,R=(8,0,0)) for i in range(5)]; s.cone('bone','x',(0,.08,-.17),(0,.08,.17),.017,k=.01); s.ell('cloth','x',(.07,.02,.05),(.1,.09,.13),.01); make('g_chest', s, 800, V(-.22,-.18,-.24), V(.22,.18,.24)); return out_
 
 if __name__ == '__main__':
-    textures(); textures2(); windows(); signs(); bpy.ops.wm.read_factory_settings(use_empty=True)
+    textures(); textures2(); town.textures(sys.modules[__name__]); town.paltex(PLAIN, H, OUT); windows(); signs(); bpy.ops.wm.read_factory_settings(use_empty=True)
     house('h_hotel','brick',4,0,False,3,9,1,'tank',True); house('h_bar','teal',2,1,True,3,9,2,'vents'); house('h_cafe','plaster',3,2,True,3,9,3,'flat'); house('h_apotek','brick2',3,3,True,3,9,4,'vents'); house('h_flats','brick2',5,None,False,4,9,5,'tank',True); house('h_kino','brick',2,4,True,3,9,7,'vents')
     street(); places(); props(); gore()
     print({o.name: len(o.data.polygons) for o in bpy.data.objects})
