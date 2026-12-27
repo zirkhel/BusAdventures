@@ -662,7 +662,7 @@ function drawBoard(){ const cv = $('board'), b = board; if (!b || !cv.clientWidt
 function tickBoard(dt){ if (!board || board.shown >= board.rows.length) return; board.at += dt; if (board.at > .3+board.shown*.13){ board.shown++; A.play('click', { vol:.35 }); drawBoard(); if (board.shown === board.rows.length && board.rec) A.play('pling', { vol:.7 }); } }
 let won_ = false, lv_ = 0;
 // ── the cards: who is on the bus and what they can do. They stay until you press. ──
-const CARD = { oldman:'Puts a ! over the fast ones while they are still far away.', raincoat:'Throws you a shotgun when you are out of ammo.', nurse:'While she lives, a crate can bring back someone you lost.', butcher:'The knife is ready at every stop. Whoever gets grabbed uses it.', bouncer:'20% chance to hit back instead of getting eaten.', cop:'Shoots a zombie every few seconds, in any lane.', punk:'BACKUP fills one and a half times as fast.', hunter:'20 rounds in the rifle, 7 shells, 3 flares, 5 tazer shots.', ronin:'60% chance to cut down whoever tries to eat her.', prepper:'Every 8 seconds he throws a molotov where it is worst.', collector:'Picks up the crates you walk past and throws them to you.', tourist:'When they get close, his flash makes them all stand still.', ninja:'Throws stars, fetches every crate, and saves whoever gets grabbed 8 times in 10.' };
+const CARD = { oldman:'Puts a ! over the fast ones while they are still far away.', raincoat:'Throws you a shotgun when you are out of ammo.', nurse:'While she lives, a crate can bring back someone you lost.', butcher:'The knife is ready at every stop. Whoever gets grabbed uses it.', bouncer:'20% chance to hit back instead of getting eaten.', cop:'Shoots a zombie every few seconds, in any lane.', punk:'BACKUP fills one and a half times as fast.', hunter:'20 rounds in the rifle, 7 shells, 3 flares, 5 tazer shots.', ronin:'60% chance to cut down whoever tries to eat her.', prepper:'Every 8 seconds he throws a molotov where it is worst.', collector:'Picks up the crates you walk past and throws them to you.', tourist:'When they get close, his flash makes them all stand still.', ninja:'Throws stars and fetches every crate. 80% chance to save whoever gets grabbed.' };
 let dealtAt = 0, hidden_ = null;
 function deal(who, head){
   if (mode !== 'play') return; who.forEach(n => note('f:'+n)); tickAll(16); mode = 'cards'; L.S.paused = true; dealtAt = performance.now(); A.scene('pause'); hidden_ = ['title2','scream'].filter(i => $(i).classList.contains('on')); hidden_.forEach(i => $(i).classList.remove('on'));
@@ -731,7 +731,7 @@ const FOLKS = [   // id, where he stands on the card, what he does
   ['hunter','couple','More rounds in every gun: 20 for the rifle, 7 shells, 3 flares, 5 tazer shots.'],
   ['ronin','guard','60% chance to cut down whoever tries to eat her.'],
   ['prepper','boss','Every 8 seconds he throws a molotov where it is worst.'],
-  ['ninja','inspector','Throws stars, fetches every crate, and saves whoever gets grabbed 8 times in 10.'],
+  ['ninja','inspector','Throws stars and fetches every crate. 80% chance to save whoever gets grabbed.'],
 ], OFTEN = { COMMON:'On board one trip in three', RARE:'On board one trip in five', LEGENDARY:'On board one trip in nine' };
 const BOOST = [   // id, rarity, where, background, what you get, what it does
   ['hagle','COMMON','Every stop','walker','5 shells','Blasts the closest one in your lane. Big ones need two.'],
