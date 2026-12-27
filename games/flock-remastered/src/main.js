@@ -682,7 +682,7 @@ function finish(won){
   const rows = [night ? ['PLACES',S.leg] : ['PASSENGERS',home+'/3'+(S.saved ? ' +'+S.saved : '')], ['BEST COMBO',S.bestCombo], ['PERFECT HITS',S.perfects], ...(night ? [['TIME',time_]] : []), ...(q ? [top ? [`NEW ${what} BEST`,q.b,'new','gap'] : [`BEST ${what} RUN`,q.b,'','gap'], [`AVG ${what} RUN`,Math.round(q.t/q.n)]] : []), ...(night || end ? [] : [['TRIP TOTAL',runTotal,'','gap'], [lap ? 'BEST RAMPAGE' : newTrip ? 'NEW BEST TRIP' : 'BEST TRIP',Math.max(prev,mine),newTrip ? 'new' : '']])];
   keepMet(); for (const [n, h] of newStars()){ rows.push([(GRADE_[h] === 'EASY' ? 'GREEN' : GRADE_[h] === 'NORMAL' ? 'YELLOW' : 'RED')+' STAR', n, 'new', 'gap']); fresh.push(n); if (KEEP.every(q => q === 2)) rows.push(['EVERY STAR RED','ALL DONE','new','gap']); }
   if (ninjaOn() > get('ninja', -1)){ set('ninja', ninjaOn()); rows.push(['UNLOCKED','THE NINJA','new','gap']); if (!flock.ninja) theOthers(); }
-  if (end){ fails[S.diff] = won ? 0 : fails[S.diff]+1; set('fails', fails); if (!won){ L.setFails(fails[S.diff]); S.nerve = 0; rows.push(['NINJA NEXT TIME',Math.floor(L.nerve()*100+.01)+'%','new','gap']); } }
+  if (end){ fails[S.diff] = won ? 0 : fails[S.diff]+1; set('fails', fails); }
   if (end && won && (get('xbow', -1)) < S.diff){ set('xbow', S.diff); rows.push(['UNLOCKED','CROSSBOW','new','gap']); }
   board = { at:0, shown:0, place:night ? 'NIGHT BUS' : end ? 'TERMINUS' : `${lv+1} ${S.L.name}`, word:!won ? (night ? 'END OF SHIFT' : end ? 'NOT TONIGHT' : 'LINE LOST') : end ? 'EVERYBODY OFF' : lv === 4 ? 'SHIFT OVER' : 'ALL ABOARD', won, score:S.score, rows, rec:rows.some(r => r[2] === 'new') };
   $('board').setAttribute('aria-label', [board.place, board.word, 'Score '+board.score, ...board.rows.map(r => r.slice(0,2).join(' '))].join('. ')); if (matchMedia('(prefers-reduced-motion:reduce)').matches) board.shown = board.rows.length;
@@ -726,7 +726,7 @@ FEAST.setup($('feast'), i => { if (i < 0){ A.play('gore1', { vol:.9 }); shake = 
 function hud(S, dt){
   if (S.killTimes.length > 1) FEAST.warm(); if (S.combo >= 88 && S.combo%50 >= 38) FEAST.warm(rageWord((Math.floor(S.combo/50)+1)*50), 'gold');
   sign(S, dt); $('prog').style.transform = `scaleX(${clamp(S.phase === 'walk' ? S.road/S.L.len : 1, 0, 1)})`; $('dot').style.left = (100*clamp(S.phase === 'walk' ? S.road/S.L.len : 1, 0, 1))+'%';
-  putH('ammo', L.guns().slice(1).map(g => `<em class="kniv"><img src="assets/w_${g}.webp" alt="Next: ${g}"><b>${g === 'sign' ? Math.ceil(S.signT/1000)+'s' : g === 'xbow' ? S.bolts : g === 'tazer' ? S.volts : g === 'mini' ? S.mini : g === 'rifle' ? S.rifleAmmo : g === 'flare' ? S.flares : S.shells}</b></em>`).join('')+(S.pass ? '<em class="kniv"><img src="assets/w_knife.webp" alt="Knife"></em>' : '')+(S.L.alone && S.folk.ninja === 'ok' ? `<em class="nerve">Ninja ${Math.floor(L.nerve()*100+.01)}%</em>` : '')+(S.slow > 0 ? `<em class="kaffe">${Math.ceil(S.slow/1000)}s</em>` : ''));
+  putH('ammo', L.guns().slice(1).map(g => `<em class="kniv"><img src="assets/w_${g}.webp" alt="Next: ${g}"><b>${g === 'sign' ? Math.ceil(S.signT/1000)+'s' : g === 'xbow' ? S.bolts : g === 'tazer' ? S.volts : g === 'mini' ? S.mini : g === 'rifle' ? S.rifleAmmo : g === 'flare' ? S.flares : S.shells}</b></em>`).join('')+(S.pass ? '<em class="kniv"><img src="assets/w_knife.webp" alt="Knife"></em>' : '')+(S.slow > 0 ? `<em class="kaffe">${Math.ceil(S.slow/1000)}s</em>` : ''));
   const w = L.gun() || 'bat', n = w === 'xbow' ? S.bolts : w === 'sign' ? Math.ceil(S.signT/1000) : w === 'tazer' ? S.volts : w === 'flare' ? S.flares : w === 'mini' ? S.mini : w === 'rifle' ? S.rifleAmmo : w === 'shotgun' ? S.shells : 0;
   if (w !== gunWas){ if (w === 'bat' && gunWas && !S.over && mode === 'play'){ say('OUT OF AMMO', '#ff6a5a', 1100); A.play('click', { vol:.8, rate:.7 }); } gunWas = w; pop('gun'); }
   $('gun').className = $('gun').className.replace(/\b(xbow|rifle|shotgun|flare|bat|mini|tazer|sign|last)\b/g, '').trim()+' '+w+(n && w !== 'flare' && n <= (w === 'mini' ? 30 : w === 'sign' ? 3 : w === 'rifle' ? 4 : 1) ? ' last' : '');
@@ -754,7 +754,7 @@ const MON = [   // id, name, rarity, where, speed of five, hits with the club, p
   ['bellringer','THE BELL RINGER','LEGENDARY','Vår Fressers, about one night in three',2,4,150,'Drops a church bell. Get out of that lane, or it knocks you flat. Every stroke wakes more of them.'],
 ];
 const met = get('met', {}) || {}, kind_ = t => t === 'bride' || t === 'groom' ? 'couple' : t;
-// How often Terminus has been lost on each grade since it was last cleared. Those who tried before this was counted get their visits.
+// How often Terminus has been lost on each grade since it was last cleared. The help this gives is never mentioned to the player. Those who tried before this was counted get their visits.
 const fails = get('fails', null) || (() => { const n = Math.max(0, (met['l:terminus'] || 0)-(met.lastbus || 0)); return [n, n, n]; })();
 // hue: the hardest grade each thing has been done on, 0 easy, 1 normal, 2 hard. A star takes the colour of the weakest thing in it.
 let metDirty = false; const hue = get('hue', null) || {}, tint = k => { const d = L.S?.diff ?? save.diff; if (!(hue[k] >= d)){ hue[k] = d; metDirty = true; } };
