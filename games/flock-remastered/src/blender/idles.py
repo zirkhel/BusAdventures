@@ -4,20 +4,21 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from math import sin, cos, pi
 from characters import *
 from animate import keys
-WHO = ['hero','raincoat','oldman','nurse','butcher','bouncer','cop','punk','hunter','ronin','prepper','collector','tourist']
+WHO = ['hero','raincoat','oldman','nurse','butcher','bouncer','cop','punk','hunter','ronin','prepper','collector','tourist','ninja']
 S1 = lambda p, o=0: sin(2*pi*(p+o)); T = lambda *a: np.array(a, float)
 hold = lambda ph, a=.18, b=.80: keys(ph, [(0,0.),(a,1.),(b,1.),(1,0.)])
 def make(name):
     J, sc = CAST[name]()[:2]; enlarge(sc, J); habits(name, build_rig(name+'_rig', J), J)
 def habits(name, rig, J):
     h = J['top'][2]/1.8 if name not in ('hero',) else 1.02; sx = J['shL'][0]
-    hunch = {'oldman':9,'punk':5,'hunter':4,'prepper':8,'collector':7}.get(name, 2); wide = {'butcher':1.35,'bouncer':1.35,'hero':1.3,'punk':1.25,'ronin':1.2}.get(name, 1.12)
+    hunch = {'oldman':9,'punk':5,'hunter':4,'prepper':8,'collector':7,'ninja':9}.get(name, 2); wide = {'ninja':1.55,'butcher':1.35,'bouncer':1.35,'hero':1.3,'punk':1.25,'ronin':1.2}.get(name, 1.12)
     side = lambda x: (T(x*(sx+.105), -.03, .84*h), T(x*.35,1,-.2), T(x*.05,-.25,-1))
     R = side(-1); L = side(1)
     if name == 'hero': R = (T(-.33,-.16,.90), T(-.6,1,-.2), T(-.10,-.42,-1)); L = (T(.31,-.02,.90), T(.5,1,-.2), T(0,-.2,-1))
     if name == 'cop': R = (T(-.10,-.25,.94*h), T(-1,.5,-.6), T(.25,-.5,-1)); L = (T(.03,-.26,.96*h), T(1,.5,-.6), T(-.5,-.6,-.7))
     if name == 'bouncer': R = (T(-.34*h,-.20,1.18*h), T(-1,.4,-.8), T(-.20,.30,1))
     if name == 'ronin': L = (T(.20,-.13,.97*h), T(1,.5,-.5), T(-.35,-.9,.25))
+    if name == 'ninja': L = (T(.09,-.33,1.10*h), T(1,.4,-.8), T(-.45,-.8,.35)); R = (T(-.27,.13,.92*h), T(-1,.6,0), T(0,.4,-1))
     if name == 'collector': R = (T(-.12,-.23,1.30*h), T(-1,.2,-1), T(.1,-.2,1))
     if name == 'hunter': R = (T(-.13,-.21,1.24*h), T(-1,.3,-1), T(.2,-.5,.8))
     if name == 'tourist': R = (T(-.05,-.27,1.10*h), T(-1,.3,-1), T(.1,-1,-.1)); L = (T(.07,-.26,1.08*h), T(1,.3,-1), T(-.5,-.8,0))
@@ -55,6 +56,8 @@ def habits(name, rig, J):
             y = keys(ph,[(0,0.),(.25,-1.),(.7,1.),(.82,1.),(1,0.)]); body(P, yaw=26*y, head=(-2,0,16*y), l=mixt(L,(T(.05,-.19,1.695*h),T(1,-.1,-.2),T(-1,-.15,.05)),k))
         elif name == 'ronin':                                                # one slow bow, thumb on the guard
             b = keys(ph,[(0,0.),(.28,1.),(.55,1.),(.85,0.),(1,0.)]); body(P, bow=34*b, head=(10*b,0,0), r=mixt(R,(T(-.13,-.20-.10*b,(.86-.03*b)*h),T(-1,.6,0),T(.1,-.5,-1)),b))
+        elif name == 'ninja':                                                # both hands together, still as a stone, then two quick looks
+            z = keys(ph,[(0,0.),(.55,0.),(.60,1.),(.70,1.),(.75,-1.),(.86,-1.),(.92,0.),(1,0.)]); body(P, pit=4*k, head=(6*k*(1-abs(z)),0,42*z), r=mixt(R,(T(-.018,-.27,1.27*h),T(-1,.2,-.7),T(.12,-.15,1)),k), l=mixt(L,(T(.030,-.28,1.22*h),T(1,.2,-.7),T(-.25,-.2,1)),k))
         elif name == 'prepper':                                              # looks up, and holds on to the tin hat
             body(P, pit=-5*k, head=(-24*k,0,12*sin(n*.7)*k), r=mixt(R,(T(-.10,-.05,1.79*h),T(-1,0,.1),T(.6,-.1,.5)),k))
         elif name == 'collector':                                            # counts what he has got
@@ -62,7 +65,7 @@ def habits(name, rig, J):
         else:                                                                # the tourist finds an angle: down in the knees, tries it upright too
             y = keys(ph,[(0,0.),(.2,-1.),(.45,-1.),(.62,1.),(.85,1.),(1,0.)]); body(P, yaw=30*y, head=(0,0,8*y), lift=0, pit=3*k, r=mixt(R,(T(-.05,-.27,1.53*h),T(-1,.2,-.8),T(.1,-1,.1)),k), l=mixt(L,(T(.07,-.27,1.52*h),T(1,.2,-.8),T(-.5,-.8,.2)),k))
     action(rig, J, name+'|rest', rest, 4.4, 16); action(rig, J, name+'|look', look, 3.4, 20, False); action(rig, J, name+'|habit', habit, {'raincoat':1.5,'ronin':3.4,'punk':3.0,'hero':3.4}.get(name,3.2), 40 if name in ('punk','raincoat','bouncer') else 24, False)
-    if name not in ('hero','cop','ronin'):                                      # frightened in three more ways than hands on the head. Only the upper half is used: the legs go on walking
+    if name not in ('hero','cop','ronin','ninja'):                                      # frightened in three more ways than hands on the head. Only the upper half is used: the legs go on walking
         # they are seen from behind, so each has an outline of its own: an arm thrown out, a back bent double, an arm pointing the other way
         def ward(P, ph): t = sin(6*pi*ph); body(P, yaw=20, pit=-5, head=(3+1.5*t,12,-32), l=(T(.47,-.34,(1.42+.014*t)*h),T(.4,.8,-.8),T(.25,-.35,1)), r=R if name in ('bouncer','collector','tourist') else (T(-.06,-.25,1.18*h),T(-1,.6,-.8),T(.5,-.4,.5)))
         def gasp(P, ph): t = sin(4*pi*ph); body(P, sp=15, pit=11+1.0*t, head=(4,0,6*sin(2*pi*ph)), l=(T(.05,-.36,1.27*h+.004*t),T(.8,.5,-1),T(-.55,.05,.8)), r=R if name in ('bouncer','tourist') else (T(-.05,-.37,1.25*h+.004*t),T(-.8,.5,-1),T(.55,.05,.8)))

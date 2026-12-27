@@ -521,6 +521,12 @@ def fx():
     for d_, g_, f_ in ((.074, .26, 2600), (.131, .19, 1900), (.223, .12, 1300)): k_ = int(d_*SR); y[k_:] += filt(y[:-k_].copy(), 'low', f_)*g_
     X['pistol'] = pk(np.tanh(room(y*np.minimum(1, (1.0-T)*8), .9, .30)*1.25), .97)
     # The legendary two: steel out of a scabbard, the cut, a lighter, a bottle that breaks and catches, and the card.
+    # The ninja's: three thin blades through the air, one going in, and a smoke bomb.
+    n_ = np.random.default_rng(301); N_ = lambda s_: n_.normal(size=int(s_*SR)); b_ = lambda x_, a_, c_: filt(x_, 'band', [a_, c_]); T = t(.55); y = np.zeros(len(T))
+    for d_ in (0, .045, .085): u = np.maximum(T-d_, 0); y += (T >= d_)*(b_(N_(.55), 2400, 9000)*np.minimum(1, u/.02)*np.exp(-u*11)*(.35+.65*np.maximum(0, np.sin(2*np.pi*(34*u+20*u*u)))**2)*1.5+.10*np.sin(2*np.pi*(5200-1500*u)*u)*np.exp(-u*16)*np.minimum(1, u/.01))
+    X['star'] = pk(room(y, .5, .14), .72)
+    T = t(.32); X['starin'] = pk(room(np.tanh(b_(N_(.32), 1200, 7000)*np.exp(-T*85)*4+b_(N_(.32), 200, 1100)*np.exp(-T*30)*3.2+np.sin(2*np.pi*150*T)*np.exp(-T*34)*1.2+.12*np.sin(2*np.pi*4100*T)*np.exp(-T*26)), .3, .1), .9)
+    T = t(.6); X['poof'] = pk(room(b_(N_(.6), 180, 1500)*np.minimum(1, T/.012)*np.exp(-T*9)*2+np.sin(2*np.pi*(95-60*T)*T)*np.exp(-T*17)*1.1+b_(N_(.6), 2500, 7000)*np.minimum(1, T/.02)*np.exp(-T*20)*.5, .5, .16), .85)
     r_ = np.random.default_rng(88); W = lambda s_: r_.normal(size=int(s_*SR)); bf = lambda x_, a_, b_: filt(x_, 'band', [a_, b_])
     T = t(1.1); sw = np.minimum(1, T/.16); g_ = np.exp(-np.maximum(T-.17, 0)*26); X['katana'] = pk(room(bf(W(1.1), 2600, 9500)*sw**2*g_*(.6+.4*np.sin(2*np.pi*(60+260*T)*T))*1.3 + sum(np.sin(2*np.pi*f_*T+i)*np.exp(-np.maximum(T-.15, 0)*d_)*np.minimum(1, np.maximum(T-.13, 0)*90)*a_ for i, (f_, d_, a_) in enumerate(((2113,5,.30),(3390,6,.26),(5127,8,.20),(7411,11,.13)))), .6, .22), .75)
     T = t(.75); X['slice'] = pk(room(np.tanh(bf(W(.75), 1800, 9000)*np.exp(-((T-.035)/.026)**2)*2.2 + bf(W(.75), 260, 1500)*np.exp(-np.maximum(T-.05, 0)*13)*(T > .045)*2.6 + bf(W(.75), 1500, 5200)*np.exp(-np.maximum(T-.09, 0)*9)*(T > .07)*np.interp(T, np.linspace(0, .75, 95), r_.uniform(0, 1, 95)**3*2)*.9), .2, .1), .95)

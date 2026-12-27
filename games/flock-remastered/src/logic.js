@@ -46,9 +46,9 @@ export const TOLL = { v:13, numb:750 }, PRIZE = 150; let sure = false; export co
 export const HIDE_P = .22; let ready = false, first = null, lastHid = null; export const openHidden = place => { ready = true; if (place) first = place; if (S?.L.night && !S.next) ahead(); };   // once their file has arrived; place: go there at once (for testing)
 const LEGS = ['city','tunnel','bridge','suburb','depot'];
 // Twelve people may be waiting for the bus and three get on. FOLK holds who sits where: left, middle, right.
-export const ALL = ['oldman','raincoat','nurse','butcher','bouncer','cop','punk','hunter','ronin','prepper','collector','tourist'], FOLK = ['oldman','raincoat','nurse'];
+export const ALL = ['oldman','raincoat','nurse','butcher','bouncer','cop','punk','hunter','ronin','prepper','collector','tourist','ninja'], FOLK = ['oldman','raincoat','nurse'];
 // How often a seat goes to each kind, in per cent. Never two legendary ones on the same bus.
-export const RANK = { oldman:'COMMON', raincoat:'COMMON', nurse:'COMMON', collector:'COMMON', tourist:'COMMON', butcher:'RARE', bouncer:'RARE', cop:'RARE', punk:'RARE', hunter:'RARE', ronin:'LEGENDARY', prepper:'LEGENDARY' }, ODDS = { COMMON:55, RARE:37, LEGENDARY:8 };
+export const RANK = { oldman:'COMMON', raincoat:'COMMON', nurse:'COMMON', collector:'COMMON', tourist:'COMMON', butcher:'RARE', bouncer:'RARE', cop:'RARE', punk:'RARE', hunter:'RARE', ronin:'LEGENDARY', prepper:'LEGENDARY', ninja:'LEGENDARY' }, ODDS = { COMMON:55, RARE:37, LEGENDARY:8 };
 // What the player still lacks makes itself a little easier to find the longer he looks. need: names, dry: places since the last hidden one, miss: visits without the boss, legend: trips without a legendary passenger.
 export const LUCK = { need:new Set(), dry:0, miss:{}, legend:0 }; const wants = n => LUCK.need.has(n);
 export function draw(from, on = []){
@@ -92,7 +92,7 @@ export function reset(lv, folk, total = 0, diff = 0){
   const D = DIFF[diff], L0 = lv === 'night' ? NIGHT : STOPS[lv], L = { ...L0, len:L0.len*D.sp**.8, iv:L0.iv.map(x => x/D.sp) };
   S = { lv, L, diff, sp:D.sp, gap:D.gap, perfRow:0, quick:[], theme:L.theme || LEGS[0], leg:0, tour:0, kol:2, paused:false, z:[], drop:[], elapsed:0, combo:0, bestCombo:0, kills:0, perfects:0, movedAt:-9999, moveSerial:0, usedMove:-1,
         hitStop:0, killTimes:[], goreUntil:0, score:0, total, tick:0, meter:0, nesteZ:4, nesteDrop:44, hugg:0, rifleAmmo:0, rifleCd:0, shells:0, shotCd:0, flares:0, flareCd:0, volts:0, voltCd:0, signT:0, flung:null, wave:null, numb:0, host:null, prize:null, shot:null, guns:[], berserk:0, intro:4, pressure:0,
-        interval:L.iv[0], over:false, done:false, acc:0, road:0, walk:1, phase:'walk', holdT:0, folk:folk || Object.fromEntries(FOLK.map(f => [f,'ok'])), copT:7000, copShot:null, molT:5000, mol:null, fire:null, fetch:null, flashT:9000, flash:null, mini:0, miniCd:0, miniZ:null, held:null, charge:0, bus:null, slow:0, pass:false,
+        interval:L.iv[0], over:false, done:false, acc:0, road:0, walk:1, phase:'walk', holdT:0, folk:folk || Object.fromEntries(FOLK.map(f => [f,'ok'])), copT:7000, copShot:null, starT:3000, star:null, molT:5000, mol:null, fire:null, fetch:null, flashT:9000, flash:null, mini:0, miniCd:0, miniZ:null, held:null, charge:0, bus:null, slow:0, pass:false,
         tossT:24000, boss:null, nextLightning:20000+R()*20000 };
   S.lanes = L.lanes; if (aboard('butcher')) S.pass = true; if (L.night){ if (ready && first) S.theme = first; ahead(); host(); }
   return S;
@@ -147,14 +147,15 @@ function kill(z, how){
 }
 const push = (z, n = RUTE, t = 7) => { z.d = Math.max(-.06, z.d-n); z.slått = t; emit('push', z); };
 const seat = f => FOLK.indexOf(f)+1, victim = z => FOLK.filter(f => S.folk[f] === 'ok').sort((a,b) => Math.abs(seat(a)-z.kol)-Math.abs(seat(b)-z.kol))[0];
-const KNIFE_MS = 2600, fending = z => S.knifeT > 0 && victim(z) === S.knifeF;   // still swinging: the next one is held off, not fed
+export const SAVE = .8; const KNIFE_MS = 2600, fending = z => S.knifeT > 0 && (S.knifeF === 'ninja' || victim(z) === S.knifeF);   // still swinging: the next one is held off, not fed
 function slip(z){
   if (S.over || S.done) return;
   const v = victim(z);
   if (v && fending(z)) return emit('slip', z);   // a tyre or the Dispatcher, right behind the first
-  const club = R() < (v === 'bouncer' ? .2 : v === 'ronin' ? .6 : 0);         // these two do not need the knife: him one time in five, her six in ten
+  const guard = v && aboard('ninja') && R() < SAVE, who = guard ? 'ninja' : v;   // he gets there first, eight times in ten, whoever it is
+  const club = guard || R() < (v === 'bouncer' ? .2 : v === 'ronin' ? .6 : 0);         // these two do not need the knife: him one time in five, her six in ten
   if ((S.pass || club) && v){   // the knife: whoever was about to be eaten uses it, and it counts as a kill like any other
-    if (!club) S.pass = false; S.knifeT = KNIFE_MS; S.knifeF = v; S.hitStop = 110; emit('stab', z, v, club); if (z.type === 'boss') hurtBoss(4, 'knife'); else kill(z, 'knife'); return; }
+    if (!club) S.pass = false; S.knifeT = guard ? 1050 : KNIFE_MS; S.knifeF = who; S.hitStop = guard ? 70 : 110; emit('stab', z, who, club, v); if (z.type === 'boss') hurtBoss(4, 'knife'); else kill(z, 'knife'); return; }
   S.combo = 0; S.killTimes = []; S.goreUntil = 0;
   if (!v) return emit('slip', z);
   S.folk[v] = 'lost'; S.hitStop = 90; if (!liv()) S.over = true; emit('lost', z, v);
@@ -361,10 +362,10 @@ export function flytt(d){
   if (n !== S.kol){ S.kol = n; S.movedAt = S.elapsed; S.moveSerial++; emit('move', d); gather(); combat(); }
 }
 // The collector: a crate that has gone past the driver is picked up and thrown to him.
-export const FETCH = 760;
+export const FETCH = 760, picker = () => aboard('ninja') ? 'ninja' : aboard('collector') ? 'collector' : null;
 function collect(f){
-  if (S.fetch){ if (!aboard('collector') || !S.drop.includes(S.fetch.d)){ S.drop = S.drop.filter(d => d !== S.fetch.d); emit('dropgone', S.fetch.d); S.fetch = null; return; } if ((S.fetch.ms += f) >= FETCH){ const d = S.fetch.d; S.drop = S.drop.filter(q => q !== d); S.fetch = null; emit('fetched', d); take(d); } return; }
-  if (!aboard('collector') || S.phase === 'dawn' || (S.knifeT > 0 && S.knifeF === 'collector')) return; const d = S.drop.find(d => d.d > DROP_B && d.life === undefined); if (d){ S.fetch = { d, ms:0 }; emit('fetch', d); }
+  if (S.fetch){ if (!aboard(S.fetch.who) || !S.drop.includes(S.fetch.d)){ S.drop = S.drop.filter(d => d !== S.fetch.d); emit('dropgone', S.fetch.d); S.fetch = null; return; } if ((S.fetch.ms += f) >= FETCH*(S.fetch.who === 'ninja' ? .62 : 1)){ const { d, who } = S.fetch; S.drop = S.drop.filter(q => q !== d); S.fetch = null; emit('fetched', d, who); take(d); } return; }
+  const who = picker(); if (!who || S.phase === 'dawn' || (S.knifeT > 0 && S.knifeF === who)) return; const d = S.drop.find(d => d.d > DROP_B && d.life === undefined); if (d){ S.fetch = { d, who, ms:0 }; emit('fetch', d, who); }
 }
 // The tourist: when one gets close and the driver is somewhere else, the flash goes off and they all stand still for a moment.
 export const SNAP = { every:15000, wait:470, daze:1900 };
@@ -372,6 +373,16 @@ function photo(f){
   if (S.flash){ if (!S.hitStop && (S.flash.ms += f) >= SNAP.wait){ S.flash = null; const hit = S.z.filter(z => !z.død && z.type !== 'tyre' && z.d > .30); for (const z of hit) z.daze = SNAP.daze; emit('flashed', hit); if (S.boss && S.boss.state === 'charge') stunBoss(); } return; }
   if (!aboard('tourist') || S.intro > 0 || S.phase === 'dawn' || (S.flashT -= f) > 0) return;
   if (S.z.some(z => !z.død && z.type !== 'tyre' && z.d > .66 && z.d < 1.02 && z.kol !== S.kol) || (S.boss && S.boss.state === 'charge')){ S.flashT = SNAP.every; S.flash = { ms:0 }; emit('snap'); } else S.flashT = 200;
+}
+// The ninja: three stars at a time, one for each of the three who have come closest, in three different lanes.
+export const STAR = { every:5200, wind:330, fly:230 };
+function stars(f){
+  if (S.star){ const q = S.star; if (S.hitStop || (q.ms += f) < STAR.wind+STAR.fly) return; S.star = null;
+    for (const z of q.at){ if (!z){ if (S.boss) hurtBoss(1, 'rifle'); } else if (!z.død && S.z.includes(z)){ emit('starhit', z); if (z.shield){ z.shield = false; emit('unshield', z); } else if (--z.hp <= 0) kill(z, 'cop'); else { push(z, .08, 4); emit('hurt', z); } } if (S.over) return; }
+    S.z = S.z.filter(z => !z.død); return; }
+  if (!aboard('ninja') || S.intro > 0 || S.phase === 'dawn' || S.hitStop || (S.starT -= f) > 0) return; if (S.fetch?.who === 'ninja' || (S.knifeT > 0 && S.knifeF === 'ninja')){ S.starT = 300; return; }
+  const at = []; for (const z of S.z.filter(z => !z.død && z.type !== 'tyre' && z.d > .20 && z.d < .96).sort((a,b) => b.d-a.d)) if (at.length < 3 && !at.some(q => q.kol === z.kol)) at.push(z);
+  if (!at.length && S.boss && S.boss.state !== 'enter') at.push(null); if (!at.length){ S.starT = 500; return; } S.starT = STAR.every; S.star = { ms:0, at }; emit('stars', S.star);
 }
 // The prepper: a bottle at the worst of them every eight seconds, all three lanes around it on impact. It burns there for a while, and whoever walks in does not walk out.
 export const MOL = { every:8000, wind:740, fly:520, burn:5600, reach:1.7 };
@@ -397,7 +408,7 @@ export function tick(dt, scroll){
   // The officer: one careful round now and then, at anyone in any lane.
   if (S.copShot){ if (!S.hitStop && (S.copShot.ms -= f) <= 0){ const z = S.copShot.z; S.copShot = null; if (z.type === undefined){ if (S.boss) hurtBoss(1, 'rifle'); } else if (!z.død && S.z.includes(z)){ emit('copshot', z); if (z.shield){ z.shield = false; emit('unshield', z); } else if (--z.hp <= 0){ kill(z, 'cop'); S.z = S.z.filter(z => !z.død); } else { push(z, .06, 3); emit('hurt', z); } } if (S.over) return; } }
   else if (aboard('cop') && S.intro === 0 && S.phase !== 'dawn' && !S.hitStop && (S.copT -= f) <= 0){ const t = S.z.filter(z => !z.død && z.type !== 'tyre' && z.d > .18 && z.d < 1), b = !t.length && S.boss && S.boss.state !== 'enter' ? S.boss : null; if (t.length || b){ S.copT = 6500; S.copShot = { z:b || pick(t), ms:480 }; emit('cop', S.copShot.z); } else S.copT = 700; }
-  molotov(f); if (S.over) return; collect(f); photo(f);
+  molotov(f); if (S.over) return; collect(f); photo(f); stars(f); if (S.over) return;
   if (S.elapsed > S.nextLightning){ S.nextLightning = S.elapsed+26000+R()*24000; emit('lightning'); }
   combat();
 }

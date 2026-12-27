@@ -110,6 +110,7 @@ def gear(name, rig, J, how):
     if name == 'guard': game(prop('shield'), UP, (.20,.70,.42), (0,-.12,.05))
     if name == 'courier': game(prop('bike'), UP)
     if name == 'butcher': game(prop('cleaver'), bone('handR'), (0,.06,0), k=1.3)
+    if name == 'ninja': game(prop('star6'), bone('handR'), (-.01,.155,.02), (.35,.2,0), 1.55); game(prop('ninjato_in'), UP, (-.17,1.60,-.17), (0,0,0), 1.05, Matrix.Rotation(-.0,4,'X') @ Matrix.Rotation(-2.62,4,'Z'))
     if name == 'ronin': game(prop('katana'), bone('handR'), (0,.06,0), k=1.12)
 
 def build(name, clip, ph, seed=None, extra=None, look=None, low=.92, vox=.0044):
@@ -158,6 +159,7 @@ SHOT = dict(
   bouncer=P1('bouncer',20,1.62,1.53,1.95,'#c6e03a',hold(R=((-.22,-.27,1.31),(-1,.4,-.8),(-.02,.25,1)),head=(4,0,-14))), cop=P1('cop',-14,1.58,1.490,1.92,'#5b9bea',hold(R=((-.09,-.32,1.44),(-1,.4,-.8),(.10,-.25,1)),L=((-.02,-.27,1.38),(1,.4,-.8),(-.8,-.4,.6)),head=(-3,0,18))),
   punk=P1('punk',22,1.63,1.585,1.80,'#ff4fa0',hold(head=(-8,0,-20))), hunter=P1('hunter',-18,1.58,1.490,1.72,'#ff7d2e',hold(head=(2,0,14))),
   ronin=P1('ronin',-16,1.55,1.50,1.85,'#b98cff',hold(R=((-.13,-.31,1.40),(-1,.3,-.7),(.62,-.25,.85)),L=((-.05,-.32,1.32),(1,.3,-.8),(-.7,-.4,.5)),head=(6,0,12))),
+  ninja=P1('ninja',-14,1.57,1.50,1.86,'#ff4a3a',hold(R=((-.10,-.35,1.42),(-1,.3,-.8),(.05,-.15,1)),L=((.12,-.30,1.24),(1,.4,-.8),(-.7,-.6,.3)),head=(6,0,12))),
   prepper=P1('prepper',-6,1.62,1.555,2.05,'#c9a56a',hold(R=((-.19,-.30,1.46),(-1,.3,-.7),(.05,-.2,1)),head=(0,0,16))), collector=P1('collector',16,1.53,1.455,1.66,'#ff6a5c',hold(head=(0,4,-12))),
   tourist=P1('tourist',-16,1.51,1.435,1.62,'#7fe06a',hold(R=((-.06,-.30,1.33),(-1,.3,-1),(.1,-1,.1)),L=((.07,-.29,1.32),(1,.3,-1),(-.5,-.8,.2)),head=(-4,0,10))),
   walker=([('walker','walk',.2,14,-.17,.05,None,None,''),('walker2','walk',.05,-10,.36,.80,None,dict(blouse=('#7d3c38','#5e2b28',.85,0,'weave'),skirt=('#38455c','#28344a',.88,0,'weave'),hair=('#6a2c1c','#451b10',.85,0,'hair')),'')],1.54,1.40,2.45,'#58c08a',.70),

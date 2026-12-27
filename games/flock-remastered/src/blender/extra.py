@@ -34,6 +34,19 @@ def katana(k, blade=True):
         k.face([(-.0042,y(a)+.002,a),(-.0042,y(b)+.002,b),(.0042,y(b)+.002,b),(.0042,y(a)+.002,a)], 'steel2')
 k = Kit('katana'); katana(k); k.done(); k = Kit('katana_in'); katana(k, False); k.done()
 k = Kit('saya'); Z = np.linspace(.146,.95,10); [k.tube((0,.050*((a-.142)/.78)**2-.012,a),(0,.050*((b-.142)/.78)**2-.012,b+.004),.0225,'lacquer',n=10) for a, b in zip(Z, Z[1:])]; k.ring((0,-.012,.152),.0235,.004,'gold',n=12,k=5); k.ring((0,-.006,.30),.0245,.007,'rag',n=12,k=5); k.done()
+# The ninja's: a straight blade, the scabbard for his back, and a star with six points.
+def ninjato(k, blade=True):
+    k.tube((0,0,-.13),(0,0,.13),.0160,'wrapg',n=8); [k.ring((0,0,z),.0170,.0028,'steel2',n=8,k=4) for z in np.linspace(-.10,.10,5)]; k.box((0,0,.137), (.072,.072,.010), 'gun', b=.002)
+    if not blade: return
+    for x in (-1,1):
+        f = [(x*.0045,.017,.142),(x*.0045,.017,.80),(x*.0045,-.006,.77),(x*.0045,-.010,.142)]; k.face(f if x < 0 else f[::-1], 'steel2'); e = [(x*.0045,-.010,.142),(x*.0045,-.006,.77),(0,-.016,.755),(0,-.021,.142)]; k.face(e if x < 0 else e[::-1], 'hamon'); t = [(x*.0045,.017,.80),(0,.017,.865),(0,-.016,.755),(x*.0045,-.006,.77)]; k.face(t if x < 0 else t[::-1], 'steel2')
+    k.face([(-.0045,.017,.142),(-.0045,.017,.80),(.0045,.017,.80),(.0045,.017,.142)], 'steel2')
+k = Kit('ninjato'); ninjato(k); k.done(); k = Kit('ninjato_in'); ninjato(k, False); k.box((0,0,.50), (.034,.058,.70), 'black', b=.010); [k.box((0,0,z), (.040,.064,.030), m, b=.006) for z, m in ((.165,'gun'),(.34,'rag'),(.84,'gun'))]; k.done()
+k = Kit('star6')
+for i in range(6):
+    a = i*pi/3; P = lambda r, o, y=0: (r*cos(a+o), y, r*sin(a+o)); tip, l, r_ = P(.105,0), P(.040,-pi/6), P(.040,pi/6)
+    for y in (-.007,.007): m = P(.034,0,y); m0 = (0,y,0); L_, R_ = P(.040,-pi/6), P(.040,pi/6); [k.face(f if y > 0 else f[::-1], g) for f, g in (([m,tip,R_],'steel2'),([m,L_,tip],'hamon'),([m0,m,R_],'gun'),([m0,L_,m],'gun'))]
+k.ring((0,0,0),.014,.004,'black',n=10,k=5); k.done()
 k = Kit('molotov'); k.lathe([(0,-.10),(.038,-.10),(.041,-.095),(.041,.03),(.034,.055),(.015,.085),(.014,.13),(.017,.135),(.017,.145),(0,.145)],'glass',n=16); k.tube((0,0,.135),(.012,.006,.19),.010,'rag',.016,n=7); k.tube((.012,.006,.185),(.016,.010,.25),.020,'flame',.003,n=7); k.done()
 # The minigun: body, and the barrels on their own so they can spin. Barrel along z, sights at -y. The camera. The case it comes in.
 world.PLAIN.update(brassy=('#d8a63a',.3,.85,.05), olive=('#4a5a34',.6,.1,0), hot=('#ff8a3a',.5,0,.8), lensy=('#2a3f66',.08,.2,.10), silver=('#cfd4d8',.3,.6,0), belt=('#c89a3a',.35,.7,0))

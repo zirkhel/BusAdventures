@@ -1,6 +1,6 @@
 // Music per stop in two synchronised layers (base + heat) and one sprite of effects.
 // Follows the shared Bus Adventures setting: music + effects → effects only → off.
-const SFXV = '?v=17';                       // raise when the sprite is rendered again: sound and index must be from the same run
+const SFXV = '?v=18';                       // raise when the sprite is rendered again: sound and index must be from the same run
 const PAD = .15, LEN = { s1:99.3103448275862, s2:68.57142857142857, s3:55.65217391304348, s4:55.38461538461539, s5:63.1578947368421, s6:65.08474576271186, s7:55.81395348837209, s8:62.608695652173914, music_menu:58.18181818181818, rain:7.5, wind:7.5 };
 let ac, master, mus, fx, idx = null, want = null, now = null, heat = -1, stopSting = null;
 const raw = {}, buf = {}, nodes = {};

@@ -51,14 +51,15 @@ def animate(name, rig, J):
             hx,hy,hz = keys(ph,[(0,(-.16,-.40,1.0)),(.3,(-.16,-.42,1.03)),(.75,(-.36,-.27,1.29)),(1,(-.36,-.27,1.27))]); d = keys(ph,[(0,(.95,-.25,-.1)),(.3,(.95,-.25,-.05)),(.75,(-.42,-.38,.83)),(1,(-.42,-.38,.83))]); P.ik('R','arm',(hx,hy,hz),(-1,.5,-1),d); P.ik('L','arm',(.12+.2*k,-.42+.35*k,1.0-.05*k),(1,.4,-1),(-.6+.7*k,-.5,-.2-.8*k))
         A('idle', idle, 2.6, 16); A('ready', ready, 1.5, 18, False)
         A('walk', walk, 1.05, 20); A('swing', swing, .42, 14, False); A('gunwalk', gun, 1.05, 20); A('fire', fire, .34, 9, False); A('kneel', fall, 1.6, 16, False)
-    elif name in ('raincoat', 'oldman', 'nurse', 'butcher', 'bouncer', 'cop', 'punk', 'hunter', 'ronin', 'prepper', 'collector', 'tourist'):
-        st = dict(raincoat=(.24,.95), oldman=(.17,1.1), nurse=(.23,1.0), butcher=(.22,1.1), bouncer=(.24,1.12), cop=(.24,1.0), punk=(.25,1.05), hunter=(.24,1.08), ronin=(.25,1.05), prepper=(.21,1.12), collector=(.23,1.05), tourist=(.23,1.0))[name]; hunch = {'oldman':9,'punk':5,'hunter':4,'prepper':8,'ronin':0,'collector':7,'tourist':1}.get(name,2)
+    elif name in ('raincoat', 'oldman', 'nurse', 'butcher', 'bouncer', 'cop', 'punk', 'hunter', 'ronin', 'prepper', 'collector', 'tourist', 'ninja'):
+        st = dict(raincoat=(.24,.95), oldman=(.17,1.1), nurse=(.23,1.0), butcher=(.22,1.1), bouncer=(.24,1.12), cop=(.24,1.0), punk=(.25,1.05), hunter=(.24,1.08), ronin=(.25,1.05), prepper=(.21,1.12), collector=(.23,1.05), tourist=(.23,1.0), ninja=(.29,.86))[name]; hunch = {'ninja':11,'oldman':9,'punk':5,'hunter':4,'prepper':8,'ronin':0,'collector':7,'tourist':1}.get(name,2)
         def pistol(P, up, k=0): P.ik('R','arm',(-.05,-.30-.22*up,(1.02+.42*up+.05*k)*h),(-1,.3,-1),(.05,-1,-.75*(1-up)+.35*k)); P.ik('L','arm',(.03,-.27-.22*up,(1.0+.42*up+.04*k)*h),(1,.3,-1),(-.45,-1,-.5*(1-up)+.2*k))
         def walk(P, ph):
             look = 16*sin(2*pi*ph) if name != 'oldman' else 7*sin(2*pi*ph)
             P.torso((.015*S1(ph),0,-.035+.014*C1(ph*2,.1)), (3+hunch*.4,0,5*S1(ph,.25)), (hunch,1.5*S1(ph),-5*S1(ph,.25)), (hunch*.8,-1.5*S1(ph),-4*S1(ph,.25)), (0,0,0), (-hunch*1.1,0,look)); gait(P, J, ph, st[0], .09)
             s = S1(ph,.25)
             if name in ('raincoat','prepper'): w_ = .115 if name == 'prepper' else 0; P.ik('L','arm',(.11+w_*.35,-.20-w_*.4,1.17),(1,.3,-1),(-.2,-.6,.7)); P.ik('R','arm',(-.11-w_*.35,-.20-w_*.4,1.17),(-1,.3,-1),(.2,-.6,.7))    # holding the pack straps
+            elif name == 'ninja': P.ik('L','arm',(.10,-.34+.02*s,1.13*h),(1,.4,-.8),(-.45,-.8,.35)); P.chain('R','arm',(-.50,.42+.16*s,-1),(-.22,.62+.18*s,-.8))      # one hand in front, the other already behind him
             elif name == 'ronin': P.ik('L','arm',(.20,-.13+.01*s,.97*h),(1,.5,-.5),(-.35,-.9,.25)); P.chain('R','arm',(-.36,.26*s,-1),(-.06,.36*s-.28,-1))      # a hand on the scabbard
             elif name == 'collector': P.ik('R','arm',(-.12,-.23,1.30*h),(-1,.2,-1),(.1,-.2,1)); P.chain('L','arm',(.42,-.32*s,-1),(.10,-.42*s-.25,-1))     # one hand on the sack
             elif name == 'tourist': P.ik('R','arm',(-.05,-.30,1.16*h+.01*s),(-1,.3,-1),(.1,-1,.1)); P.ik('L','arm',(.07,-.29,1.15*h+.01*s),(1,.3,-1),(-.5,-.8,.2))      # the camera, ready
@@ -78,6 +79,7 @@ def animate(name, rig, J):
             for S,x in (('L',1),('R',-1)): r = P.root(S,'leg')[1]; P.chain(S,'leg',(x*.25,-.8*k-.05,-1+.9*k-.15*w*x),(x*.15,-.9*k,-1+.75*k)); P.chain(S,'arm',(x*.9,-.6+.3*w*x,.5*(1-k)+.1),(x*.4,-.5,.8*(1-k)+.2+.3*w))
         def idle(P, ph):
             P.torso((.01*S1(ph),0,-.03+.006*C1(ph)),(1,0,0),(hunch,0,0),(hunch*.8,0,0),(0,0,0),(-hunch*1.1,0,24*S1(ph))); [P.feet(S,(J['an'+S][0]*1.1,J['an'+S][1]+x*.03,J['an'+S][2])) for S,x in (('L',1),('R',-1))]
+            if name == 'ninja': P.ik('L','arm',(.08,-.34,1.12*h),(1,.4,-.8),(-.45,-.8,.35)); P.chain('R','arm',(-.48,.30,-1),(-.20,.45,-.9)); return
             if name == 'ronin': P.ik('L','arm',(.20,-.13,.97*h),(1,.5,-.5),(-.35,-.9,.25)); P.chain('R','arm',(-.34,-.04,-1),(-.05,-.22,-1)); return
             if name == 'collector': P.ik('R','arm',(-.12,-.23,1.30*h),(-1,.2,-1),(.1,-.2,1)); P.chain('L','arm',(.36,-.06,-1),(.05,-.25,-1)); return
             if name == 'tourist': P.ik('R','arm',(-.05,-.30,1.16*h),(-1,.3,-1),(.1,-1,.1)); P.ik('L','arm',(.07,-.29,1.15*h),(1,.3,-1),(-.5,-.8,.2)); return
@@ -94,7 +96,12 @@ def animate(name, rig, J):
         def snap(P, ph):       # up to the eye, and the flash goes at .45
             k = keys(ph,[(0,0.),(.28,1.),(.62,1.),(1,0.)]); j = keys(ph,[(0,0.),(.44,0.),(.48,1.),(.60,0.),(1,0.)]); P.torso((0,-.02*k,-.05-.04*k),(3,0,0),(2-6*j,0,0),(2-5*j,0,0),(0,0,0),(-4+4*k,0,0)); P.feet('L',(J['anL'][0]*1.3,J['anL'][1]-.18,J['anL'][2])); P.feet('R',(J['anR'][0]*1.4,J['anR'][1]+.16,J['anR'][2]+.01),8)
             P.ik('R','arm',(-.05,-.30+.03*k,(1.16+.37*k)*h),(-1,.2,-.8),(.1,-1,.1)); P.ik('L','arm',(.07,-.29+.02*k,(1.15+.37*k)*h),(1,.2,-.8),(-.5,-.8,.2))
-        if name == 'collector': A('pick', pick, 1.0, 26, False)
+        def stars(P, ph):      # three out of the pouch, across the chest, and they leave his hand at .36
+            k = keys(ph,[(0,0.),(.20,1.),(.27,1.),(.38,-1.),(.62,-.85),(1,0.)]); P.torso((0,.02*k,-.13+.02*k),(8,0,-20*k),(hunch*.7+3*k,0,-20*k),(6-3*k,0,-16*k),(0,0,0),(-12,0,38*k)); P.feet('L',(J['anL'][0]*1.5,J['anL'][1]-.30,J['anL'][2])); P.feet('R',(J['anR'][0]*1.7,J['anR'][1]+.26,J['anR'][2]+.02),12)
+            P.ik('R','arm',keys(ph,[(0,(-.30,.10,.98*h)),(.20,(.22,-.24,1.34*h)),(.27,(.24,-.22,1.36*h)),(.33,(-.08,-.58,1.38*h)),(.40,(-.48,-.40,1.34*h)),(.62,(-.50,-.30,1.24*h)),(1,(-.30,.10,.98*h))]),(-1,.3,-.7),keys(ph,[(0,(-.1,-.3,-1)),(.20,(.8,.2,.4)),(.33,(-.1,-1,.1)),(.40,(-1,-.5,.1)),(.62,(-1,-.3,0)),(1,(-.1,-.3,-1))]))
+            P.ik('L','arm',keys(ph,[(0,(.08,-.34,1.12*h)),(.20,(.16,-.42,1.20*h)),(.40,(.30,.12,1.02*h)),(.66,(.28,.10,1.0*h)),(1,(.08,-.34,1.12*h))]),(1,.4,-.7),(-.3,-.8,.2))
+        if name == 'ninja': A('stars', stars, .90, 24, False)
+        if name in ('collector','ninja'): A('pick', pick, 1.0, 26, False)
         if name == 'tourist': A('snap', snap, 1.05, 22, False)
         if name == 'prepper': A('throw', throw, 1.2, 28, False)
         if name == 'cop': A('shoot', shoot, 1.1, 24, False)
@@ -191,7 +198,7 @@ def animate(name, rig, J):
         A('walk', walk, .56 if run else 1.35 if br else 1.15, 20); A('hit', hit, .4, 9, False); A('die', die, .85, 18, False); A('grab', grab, .7, 12)
 
 # ── the knife: one way of using it for each passenger. `low` is the same thing against something that crawls. ──
-STAB = dict(oldman=1.75, raincoat=1.5, nurse=1.35, butcher=1.5, bouncer=1.5, cop=1.4, punk=1.5, hunter=1.7, ronin=1.55, prepper=1.5, collector=1.5, tourist=1.45)
+STAB = dict(oldman=1.75, raincoat=1.5, nurse=1.35, butcher=1.5, bouncer=1.5, cop=1.4, punk=1.5, hunter=1.7, ronin=1.55, prepper=1.5, collector=1.5, tourist=1.45, ninja=.95)
 def stab(name, rig, J):
     h = J['top'][2]/1.8
     def stand(P, lean, turn, low, sink=0, step=.30): P.torso((0,-.14*lean-.10*low,-.05-.06*lean-.34*low-sink), (10*lean+22*low,0,turn), (10*lean+16*low,0,turn*.6), (8*lean+10*low,0,turn*.5), (0,0,0), (-14*lean-14*low,0,-turn*1.1)); P.feet('L',(J['anL'][0]*1.2,J['anL'][1]-step,J['anL'][2])); P.feet('R',(J['anR'][0]*1.3,J['anR'][1]+.24,J['anR'][2]+.03),16)
@@ -234,5 +241,9 @@ def stab(name, rig, J):
     def tourist(P, ph, low):     # arm straight out, head turned away, four small jabs
         a = .5+.5*sin(2*pi*(ph*4.6-.25))*(1 if ph < .84 else 0); e = keys(ph,[(0,0.),(.12,1.),(.84,1.),(1,0.)]); stand(P, .15+.45*a*e, 8*a, low, .04, .22); P.Q['head'] = P.Q['head'] @ E3(-10*e,0,34*e)
         T(P,'R',(lerp(-.18,-.05,e),lerp(-.14,-.40-.17*a,e),lerp(.95,1.26,e)),(.05,-1,.05),low); T(P,'L',(lerp(.18,.16,e),lerp(-.12,-.20,e),lerp(.95,1.52,e)),(-.6,-.5,.7),low)
-    f = dict(collector=collector, tourist=tourist, ronin=ronin, prepper=prepper, oldman=oldman, raincoat=raincoat, nurse=nurse, butcher=butcher, bouncer=bouncer, cop=cop, punk=punk, hunter=hunter)[name]
+    def ninja(P, ph, low):       # over the shoulder and across, back the other way, and he is standing as if nothing happened
+        tw = keys(ph,[(0,0.),(.12,30.),(.27,-38.),(.36,-44.),(.54,42.),(.70,34.),(1,0.)]); k = keys(ph,[(0,.1),(.12,.2),(.27,1.0),(.36,.8),(.54,1.2),(.70,.9),(1,0.)]); stand(P, k, tw, low, .08, .38)
+        p = keys(ph,[(0,(-.16,.06,1.60)),(.12,(.16,-.10,1.62)),(.20,(.0,-.54,1.40)),(.27,(-.46,-.32,1.14)),(.36,(-.48,-.12,1.16)),(.46,(-.10,-.56,1.30)),(.54,(.40,-.36,1.46)),(.70,(.36,-.22,1.40)),(.86,(-.05,-.10,1.62)),(1,(-.16,.06,1.60))]); d = keys(ph,[(0,(.3,.5,.8)),(.12,(.5,.6,.8)),(.20,(.3,-1,.2)),(.27,(-.9,-.5,-.35)),(.36,(-.9,.3,-.2)),(.46,(-.2,-1,.1)),(.54,(.9,-.4,.4)),(.70,(.9,.2,.4)),(.86,(.3,.4,1)),(1,(.3,.5,.8))])
+        T(P,'R',p,d,low,(-1,.4,-.3)); T(P,'L',keys(ph,[(0,(.12,-.34,1.12)),(.27,(.34,.08,1.10)),(.54,(.10,-.30,1.22)),(1,(.10,-.32,1.12))]),(-.3,-.8,.4),low,(1,.4,-.5))
+    f = dict(ninja=ninja, collector=collector, tourist=tourist, ronin=ronin, prepper=prepper, oldman=oldman, raincoat=raincoat, nurse=nurse, butcher=butcher, bouncer=bouncer, cop=cop, punk=punk, hunter=hunter)[name]
     for n, low in (('stab',0),('stablow',1)): action(rig, J, n, lambda P, ph: f(P, ph, low), STAB[name], 42, False)

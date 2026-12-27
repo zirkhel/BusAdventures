@@ -50,7 +50,9 @@ Night bus: `nightSong()` gives each place its own tune. The dead speak through `
 
 ## Stars, luck and the copy
 
-Four stars on the front page (`STARS` in main.js): home, the three bosses, all the cards, and Terminus, which is not built yet. `hue` (`nis-hue`) holds the hardest grade each card, boss and finished trip has been done on: 0 easy, 1 normal, 2 hard. A star takes the lowest of what is in it, so changing the grade never spoils anything. `KEEP` (`nis-star`) is the best each star has been and never goes down. Saves from before the stars count for the hardest grade that was played.
+Five stars on the front page (`STARS` in main.js): home, the three bosses, all the cards, Terminus and Rampage. The last two are not built yet. Everything counts per grade, and a harder grade covers the easier ones: beating both night bosses unlocks The Ninja (`ninjaOn()`) and opens Terminus, Terminus can be retried until cleared and gives the crossbow, and Rampage is the easy victory lap afterwards with all of it.
+
+The Ninja (`?crew=ninja` for testing): `STAR`, `SAVE` and `picker()` in logic.js. He is only downloaded when he can be on board, and his card is not part of the cards star. `hue` (`nis-hue`) holds the hardest grade each card, boss and finished trip has been done on: 0 easy, 1 normal, 2 hard. A star takes the lowest of what is in it, so changing the grade never spoils anything. `KEEP` (`nis-star`) is the best each star has been and never goes down. Saves from before the stars count for the hardest grade that was played.
 
 `LUCK` in logic.js raises the chance of what the player still lacks: hidden places, their bosses, passengers and pick-ups. With everything found the odds are the plain ones.
 

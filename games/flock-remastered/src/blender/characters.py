@@ -669,8 +669,33 @@ def prepper():
     pal = dict(SKINH, skin=('#cb9576','#ab7657',.62,0,'skin'), parka=('#8a7350','#66543a',.9,0,'weave'), cargo=('#4a4f41','#33372d',.92,0,'weave'), tape=('#b9bcbf','#8d9094',.4,.4,'x'), glove=('#2a2722','#191714',.7,0,'leather'), boot=('#2b2119','#19130e',.5,0,'leather'), strap=('#2a2b25','#1b1c18',.75,0,'weave'), pack=('#4d5a35','#364026',.9,0,'camo'), flap=('#5b693f','#404b2c',.88,0,'weave'), roll=('#d8652a','#ad4a1b',.85,0,'weave'), steel=('#b6bcc2','#868c93',.3,1,'metal'), wood=('#9a6b3c','#714b28',.8,0,'x'), red=('#b52a26','#8a1d1b',.45,.3,'x'), beard=('#8f8a80','#6a655c',.88,0,'hair'), foil=('#dfe4e8','#a9b0b7',.24,.9,'metal'), rubber=('#1c1e1c','#111311',.55,0,'x'), lens=('#d9b45a','#a8853a',.12,.3,'x'))
     return J, sc, painter(pal, dirt=.22, feet=.3), 9000, 1024
 
-CAST = dict(walker2=walker2, walker3=walker3, runner2=runner2, collector=collector, tourist=tourist, ronin=ronin, prepper=prepper, butcher=butcher, bouncer=bouncer, cop=cop, punk=punk, hunter=hunter, soldier=soldier, inspector=inspector, guard=guard, bride=bride, boss=boss, ringmaster=ringmaster, bellringer=bellringer, hero=hero, walker=walker, runner=runner, brute=brute, crawler=crawler, raincoat=raincoat, oldman=oldman, nurse=nurse)
-BOSSES = ('boss','bellringer'); LIVING = ('hero','oldman','raincoat','nurse','butcher','bouncer','cop','punk','hunter','ronin','prepper','collector','tourist'); WOMEN = ('nurse','raincoat','ronin','walker2','runner2','bride'); plain_head = head
+# ── the last one, and nobody gets him for nothing ──
+def ninja():
+    J = joints(1.0, .98); sc = Sculpt(); c = J['chest']; hd = J['head']; h = J['hips']; torso(sc, J, 'suit', 1.0, belly=.1); hem(sc, .86); head(sc, J, s=1.04, jaw=.95, nose=.95, brow=1.05, hairy='hood')
+    for S, x in (('L',1),('R',-1)):
+        arm(sc, J, S, 'suit', 'wrap', 1.0); e, w = J['el'+S], J['wr'+S]; hand(sc, J, S, 'glove', s=1.0, fist=True); leg(sc, J, S, 'suit', 'boot', 1.0, flare=.012); k, n = J['kn'+S], J['an'+S]
+        for i in range(5): u = .16+.17*i; sc.torus('wrap', 'farm'+S, e*(1-u)+w*u, (.050-.010*u,.050-.010*u,1), .010, .004, R=(0,62*x,8*(-1)**i))
+        for i in range(5): u = .28+.15*i; sc.torus('wrap', 'shin'+S, k*(1-u)+n*u+V(0,.004,0), (.060-.012*u,.062-.012*u,1), .011, .005, R=(7*(-1)**i,5*(-1)**i,0))
+        sc.box('plate', 'farm'+S, e*.45+w*.55+V(x*.012,.044,.008), (.030,.010,.074), .004, R=(-4,0,0), r=.008); sc.box('plate', 'shin'+S, k*.62+n*.38+V(0,-.058,0), (.034,.010,.085), .004, r=.009)
+        for i in range(3): sc.box('plate', 'uarm'+S, J['sh'+S]+V(x*(.030+.016*i),.004,.040-.044*i), (.052,.064,.012), .005, R=(0,x*(26+13*i),0), r=.010)
+        sc.cone('strap', 'chest', c+V(x*.10,-.12,.20), c+V(-x*.12,-.150,-.12), .015, k=.004, sq=(1,.6,1)); sc.cone('strap', 'chest', c+V(x*.10,.10,.20), c+V(-x*.12,.140,-.12), .015, k=.004, sq=(1,.6,1))
+    q = lambda x,y,z: hd+V(x,y,z)*1.04
+    sc.ell('hood', 'head', q(0,.012,.158), (.103,.117,.099), .012); sc.ell('hood', 'head', q(0,.036,.110), (.100,.098,.110), .012); sc.ell('hood', 'head', q(0,.034,.035), (.092,.092,.10), .02); [sc.cone('hood', 'head', q(0,-.103,.146), q(x*.050,-.086,.139), .0125, .0135, .010) for x in (-1,1)]; [sc.cone('hood', 'head', q(x*.050,-.086,.139), q(x*.092,-.020,.110), .0135, .020, .012) for x in (-1,1)]          # over the brow
+    sc.ell('mask', 'head', q(0,-.030,.012), (.082,.092,.066), .014); sc.cone('mask', 'head', q(0,-.108,.060), q(0,-.100,-.01), .024, .032, .02); [sc.cone('mask', 'head', q(x*.018,-.106,.054), q(x*.084,-.028,.060), .021, .024, .014) for x in (-1,1)]     # and over the nose: only the eyes are left
+    sc.torus('scarf', [('neck',.6),('chest',.4)], c+V(0,-.012,.232), (.088,.092,1), .038, .014, R=(-9,0,0)); sc.torus('scarf', [('neck',.5),('chest',.5)], c+V(0,-.004,.205), (.104,.104,1), .030, .014, R=(-14,6,0)); sc.ell('scarf', 'chest', c+V(.045,.128,.215), (.040,.034,.036), .012)
+    for a, pts in enumerate(([(.06,.14,.21),(.13,.22,.11),(.20,.27,-.03),(.235,.34,-.17),(.30,.42,-.27)],[(.04,.15,.20),(.02,.22,.05),(.035,.24,-.12),(-.005,.29,-.29),(.02,.35,-.46)])):    # the tails
+        for i in range(12):
+            t = i/11*(len(pts)-1); j = min(int(t), len(pts)-2); g = lambda t_: V(*pts[min(int(t_),len(pts)-2)])*(1-t_+min(int(t_),len(pts)-2))+V(*pts[min(int(t_),len(pts)-2)+1])*(t_-min(int(t_),len(pts)-2))
+            if i < 11: sc.cone('scarf', 'chest', c+g(t), c+g(min(t+4/11, len(pts)-1.0001)), .036+.0016*i, .038+.0016*i, .010, sq=(1,.24,1))
+    sc.torus('sash', [('hips',.4),('spine',.6)], h+V(0,0,.09), (.154,.124,1), .034, .008); sc.torus('strap', [('hips',.6),('spine',.4)], h+V(0,0,.055), (.160,.130,1), .010, .003); sc.ell('sash', [('hips',.4),('spine',.6)], h+V(-.03,.150,.09), (.04,.026,.034), .008)
+    for x, l in ((-.05,.27),(-.015,.21)): sc.cone('sash', [('hips',.7),('thighR',.3)], h+V(x,.160,.08), h+V(x*1.9,.186,.08-l), .022, .028, .006, sq=(1,.35,1))
+    sc.box('pouch', 'hips', h+V(.145,.075,.03), (.036,.050,.056), .006, R=(0,0,-28), r=.014); sc.box('pouch', 'hips', h+V(.155,.082,.066), (.040,.054,.018), .004, R=(0,0,-28), r=.010); sc.torus('rope', 'hips', h+V(-.170,.045,-.02), (.050,.050,1), .013, .003, R=(0,82,14)); sc.torus('rope', 'hips', h+V(-.182,.047,-.02), (.046,.046,1), .012, .003, R=(4,84,14))
+    sc.folds = {'suit': cloth(.007, 9), 'hood': cloth(.0035, 14), 'mask': cloth(.0035, 13), 'scarf': cloth(.0035, 11), 'sash': cloth(.004, 14), 'wrap': cloth(.0022, 22), 'pouch': cloth(.003, 12), 'skin': fleshy(.001), 'plate': lambda p,d: .0016*np.abs(noise(p, 40, 3)), 'rope': lambda p,d: .003*np.sin(p[:,2]*260+p[:,1]*260)}
+    pal = dict(SKINH, skin=('#c9976f','#a8774f',.56,0,'skin'), suit=('#2b3353','#1d233c',.88,0,'weave'), hood=('#262d4a','#191e34',.9,0,'weave'), mask=('#1f2540','#151a2d',.9,0,'weave'), scarf=('#d32a22','#9c1a18',.8,0,'weave'), sash=('#b3231f','#841716',.8,0,'weave'), wrap=('#b9ae97','#8f856f',.92,0,'weave'), glove=('#1b1c24','#121319',.6,0,'leather'), boot=('#17181f','#0f1015',.6,0,'leather'), plate=('#3a3d48','#23252d',.32,.8,'metal'), strap=('#6b4a2c','#48311c',.6,0,'leather'), pouch=('#5a3f27','#3e2a19',.62,0,'leather'), rope=('#c7b184','#9a8559',.92,0,'weave'))
+    return J, sc, painter(pal, dirt=.12, feet=.2), 9000, 1024
+
+CAST = dict(ninja=ninja, walker2=walker2, walker3=walker3, runner2=runner2, collector=collector, tourist=tourist, ronin=ronin, prepper=prepper, butcher=butcher, bouncer=bouncer, cop=cop, punk=punk, hunter=hunter, soldier=soldier, inspector=inspector, guard=guard, bride=bride, boss=boss, ringmaster=ringmaster, bellringer=bellringer, hero=hero, walker=walker, runner=runner, brute=brute, crawler=crawler, raincoat=raincoat, oldman=oldman, nurse=nurse)
+BOSSES = ('boss','bellringer'); LIVING = ('hero','oldman','raincoat','nurse','butcher','bouncer','cop','punk','hunter','ronin','prepper','collector','tourist','ninja'); WOMEN = ('nurse','raincoat','ronin','walker2','runner2','bride'); plain_head = head
 def more_nurse(sc, J): hd = J['head']; sc.ell('hair','head',hd+V(0,.012,.166),(.0875,.100,.0835),.006); [sc.cone('hair','head',hd+V(x*.074,-.030,.150),hd+V(x*.080,-.010,.085),.013,.006,.008) for x in (-1,1)]
 MORE_HAIR = dict(nurse=more_nurse)
 def cast(name, card=False):
@@ -687,7 +712,7 @@ if __name__ == '__main__':
         for i, over in enumerate(VARIANTS.get(name, [])):
             keep = dict(paint.pal); paint.pal.update(over); paint.rot = .75 if name == 'soldier' else None; bake(sc, ob, N, paint, f'{OUT}/{name}_v{i}'); paint.pal.clear(); paint.pal.update(keep); paint.rot = None; Image.open(f'{OUT}/{name}_v{i}_col.jpg').resize((768,768)).save(f'{ASSETS}/{name}_{i+1}.webp', quality=82)
         rig = build_rig(name + '_rig', J); skin(ob, rig, sc); animate(name.rstrip('23'), rig, J)
-        if name in ('butcher','bouncer','cop','punk','hunter','ronin','prepper','collector','tourist'): stab(name, rig, J)
+        if name in ('butcher','bouncer','cop','punk','hunter','ronin','prepper','collector','tourist','ninja'): stab(name, rig, J)
         bpy.ops.export_scene.gltf(filepath=f'{ASSETS}/{name}.glb', export_format='GLB', export_animation_mode='NLA_TRACKS', export_image_format='WEBP', export_image_quality=82, export_optimize_animation_size=True, export_def_bones=False, export_yup=True, export_force_sampling=True)
         if os.environ.get('BLEND'): bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/{name}.blend')
         print('DONE', name, len(ob.data.polygons), 'tris', os.path.getsize(f'{ASSETS}/{name}.glb')//1024, 'KB', flush=True)
