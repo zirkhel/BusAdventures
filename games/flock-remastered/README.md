@@ -57,3 +57,5 @@ The library has a fourth shelf, `PLACES`: the five stops, the safe zone and the 
 ### The two who run the places
 
 With a chance of `BOSS_P` (30 per cent a visit) somebody stands at the end of the street: THE RINGMASTER (`ringmaster`) at the funfair, THE BELL RINGER (`bellringer`) by the church. Their moves are in `KINDS` in logic.js; charging and being hit are shared with the Dispatcher. The bell's wave is `S.wave`; standing in it leaves the driver numb for `TOLL.numb` ms. Beating one gives `PRIZE` points, a full BACKUP and a minigun in the first crate of the next place (`S.prize`). `?boss=1` together with `?place=` makes them turn up every time. Figures: `characters.py ringmaster bellringer`, then `slim.py`. Their gear (`n_*`) is in `nightshift.py`.
+
+The funfair's big pieces (carousel horse, teddy, bumper cars, coaster car, skull, clown gate) are sculpted and baked in `src/blender/fair.py`; run it first (`python3 fair.py [names]`), then `nightshift.py` (which also draws the `fairart` atlas: screens, posters, mirrors, scrollwork), then `slim.py night_raw.glb` and `pack.cjs`.
