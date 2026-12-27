@@ -98,6 +98,8 @@ function arrive(type, kol, d, extra){
   if (type === 'guard') z.shield = true; if (type === 'inspector') z.swap = .40+R()*.18;
   S.z.push(z); emit('spawn', z); return z;
 }
+// Those who are already in the street when the trip starts: [type, lane, z]. The next pair comes a little later, so there are no more of them in all.
+export function seed(list){ const o = list.map(([t,k,z]) => arrive(t, k, zDepth(z))); S.nesteZ = 46; return o; }
 function spawnPair(){
   const busy = new Set(S.z.filter(z => z.d < .4).map(z => z.kol)), free = S.lanes.filter(k => !busy.has(k)); if (free.length < 2) return;
   let k1 = pick(free); if (R() < .38+S.pressure*.25 && free.includes(S.kol)) k1 = S.kol;

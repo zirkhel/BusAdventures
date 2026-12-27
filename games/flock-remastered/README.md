@@ -41,3 +41,4 @@ Lanes: a zombie that goes round a car remembers its lane (`home`) and goes back 
 Passengers have a rank (`RANK`, `ODDS` in logic.js): 55 / 37 / 8 per cent per seat, at most one legendary on a bus. The ronin cuts back six times in ten, the prepper throws a molotov (`MOL`). `?crew=ronin,prepper,cop` puts chosen passengers on the bus for testing.
 Guns queue up (`guns()`): the one in hand is emptied before the next is used.
 Twelve passengers now. The collector throws crates you missed to the driver (`collect()`), the tourist's flash stops everyone near (`photo()`). The minigun (`MINI`) aims by itself in every lane; it is in the loot table from stop 2 at 2 to 4 per cent. `?boost=mini` makes it the first crate of every stop. Each passenger is worth `SAVED` points at a stop and `HOME` at the end.
+The crowd at the end of the prologue (`CROWD`) is the crowd at the start of stop 1, same places, same clothes.
