@@ -439,7 +439,50 @@ def hunter():
     pal = dict(SKINH, skin=('#c58d6e','#a56f52',.62,0,'skin'), coat=('#55603a','#3a4427',.9,0,'camo'), pants=('#5a4a34','#443726',.92,0,'weave'), wellies=('#2f4a33','#223826',.4,0,'x'), beard=('#8d5a2e','#6a4020',.88,0,'hair'), blaze=('#ff6a12','#e2560a',.75,0,'weave'), fur=('#a58a66','#7d6547',.95,0,'hair'), belt=('#4a2f1c','#352113',.55,0,'leather'), shell=('#c8322a','#a02620',.45,0,'x'))
     return J, sc, painter(pal, dirt=.16, feet=.25), 7500, 768
 
-CAST = dict(butcher=butcher, bouncer=bouncer, cop=cop, punk=punk, hunter=hunter, soldier=soldier, inspector=inspector, guard=guard, bride=bride, boss=boss, hero=hero, walker=walker, runner=runner, brute=brute, crawler=crawler, raincoat=raincoat, oldman=oldman, nurse=nurse)
+# ── the two legendary ones ──
+def ronin():
+    J = joints(.985, .95); sc = Sculpt(); c = J['chest']; hd = J['head']; h = J['hips']; torso(sc, J, 'haori', 1.0, bust=.8)
+    for S, x in (('L',1),('R',-1)): sc.cone('haori', [('hips',.6),('thigh'+S,.4)], (x*.07,.03,1.02), (x*.105,.045,.74), .112, .135, .03)
+    hem(sc, .75); sc.cut(c+V(0,-.19,-.20), (.042,.13,.50), .01); torso(sc, J, 'kimono', .93, bust=.8); head(sc, J, s=1.05, jaw=.88, nose=.9, brow=.75, hairy='hair')
+    for S, x in (('L',1),('R',-1)):
+        arm(sc, J, S, 'haori', 'wrap', 1.0); sc.cone('haori', 'farm'+S, J['el'+S], J['el'+S]*.45+J['wr'+S]*.55, .062, .098, .015); hand(sc, J, S, s=.96, fist=True)
+        leg(sc, J, S, 'hakama', 'boot', .98, flare=.018); sc.cone('boot', 'shin'+S, J['an'+S]+V(0,0,.04), J['an'+S]+V(0,0,.16), .052, .056, .008)
+        sc.cone('trim', 'chest', c+V(x*.035,-.125,.19), c+V(x*.055,-.135,-.12), .016, k=.004, sq=(1,.6,1))
+    seat(sc, J, 'hakama', 1.02); sc.cone('hakama', 'hips', h+V(0,-.02,.05), h+V(0,-.015,-.12), .118, .115, .02)
+    sc.torus('sash', [('hips',.4),('spine',.6)], h+V(0,0,.10), (.150,.122,1), .040, .008); sc.ell('sash', [('hips',.4),('spine',.6)], h+V(0,.165,.10), (.05,.03,.04), .008)
+    for x, l in ((-.05,.36),(.045,.29)): sc.cone('sash', [('hips',.7),('thighR' if x < 0 else 'thighL',.3)], h+V(x*.5,.175,.09), h+V(x*1.5,.205,.09-l), .026, .034, .006, sq=(1,.35,1))
+    sc.cyl('mon', 'chest', c+V(0,.152,.075), (.058,.058,.008), .003, R=(86,0,0)); sc.box('haori', 'chest', c+V(0,.161,.075), (.008,.008,.048), .001, R=(-4,45,0), r=.002); sc.box('haori', 'chest', c+V(0,.161,.075), (.008,.008,.048), .001, R=(-4,-45,0), r=.002)
+    q = lambda x,y,z: hd+V(x,y,z)*1.05; sc.ell('hair', 'head', q(0,.03,.13), (.094,.096,.10), .01); [sc.cone('hair', 'head', q(x*.076,-.045,.14), q(x*.085,-.035,-.01), .020, .012, .012) for x in (-1,1)]
+    P = [(0,.115,.06),(0,.165,-.06),(.012,.185,-.18),(-.012,.19,-.30),(0,.192,-.42)]                         # the braid, down over the crest and the sash
+    for i in range(9): t = i/8*(len(P)-1); a = min(int(t), len(P)-2); p = V(*P[a])*(1-t+a)+V(*P[a+1])*(t-a); sc.ell('hair', [('head',max(0,1-i*.3)),('chest',min(1,i*.3))] if i < 4 else 'chest', hd+p, (.034-.0018*i,.028-.0014*i,.036), .012, R=(0,28*(-1)**i,0))
+    sc.torus('sash', 'chest', hd+V(0,.192,-.45), (.018,.018,1), .010, .002)
+    for i in range(12): u = i/11; sc.cyl('straw', 'head', q(0,.010+.004*u,.176+.118*u), (.262*(1-u)+.014,.262*(1-u)+.014,.0065), .013, r=.004)          # the hat: a cone of straw
+    sc.folds = {'haori': cloth(.006, 9), 'kimono': cloth(.0045, 10), 'hakama': cloth(.009, 9, (1,1,.18)), 'sash': cloth(.004, 14), 'skin': fleshy(.001), 'hair': lambda p,d: .004*noise(p*V(1,1,.3), 95, 2), 'straw': lambda p,d: .0022*np.sin(np.hypot(p[:,0],p[:,1])*330)+.0016*noise(p, 90, 3)}
+    pal = dict(SKINH, skin=('#d8ad8c','#bb8c6c',.56,0,'skin'), lip=('#a8625a','#8f5048',.45,0,'skin'), hair=('#15121a','#0b090e',.55,0,'hair'), haori=('#4b2f78','#352056',.7,0,'weave'), kimono=('#e6dfd2','#c6bdae',.85,0,'weave'), trim=('#1c1626','#120e19',.7,0,'weave'), hakama=('#23222c','#16151c',.85,0,'weave'), sash=('#c22a30','#981d24',.6,0,'weave'), wrap=('#d9cfbc','#b5aa96',.9,0,'weave'), mon=('#f1ebdf','#d8d0c0',.75,0,'x'), boot=('#1a181c','#100f12',.5,0,'leather'), straw=('#d9b56a','#a98442',.85,0,'weave'))
+    return J, sc, painter(pal, dirt=.10, feet=.22), 8200, 1024
+
+def prepper():
+    J = joints(1.0, 1.10); sc = Sculpt(); c = J['chest']; hd = J['head']; h = J['hips']; torso(sc, J, 'parka', 1.14, belly=.6)
+    for S, x in (('L',1),('R',-1)): sc.cone('parka', [('hips',.6),('thigh'+S,.4)], (x*.08,.01,.98), (x*.118,.01,.78), .122, .138, .03)
+    hem(sc, .79); head(sc, J, s=1.07, nose=1.15, brow=1.15, hairy='beard')
+    for S, x in (('L',1),('R',-1)):
+        arm(sc, J, S, 'parka', 'parka', 1.14, cuff='tape'); hand(sc, J, S, 'glove', s=1.06, fist=True); leg(sc, J, S, 'cargo', 'boot', 1.06); sc.box('cargo', 'thigh'+S, J['hips']+V(x*.185,-.0,-.24), (.028,.055,.07), .008, r=.014); sc.torus('tape', 'shin'+S, J['an'+S]+V(0,0,.17), (.064,.064,1), .012, .003)
+        sc.cone('strap', 'chest', c+V(x*.092,.09,.215), c+V(x*.095,-.150,.10), .022, k=.005, sq=(1,.6,1)); sc.cone('strap', 'chest', c+V(x*.095,-.150,.10), c+V(x*.14,-.05,-.13), .022, k=.005, sq=(1,.6,1))
+    # everything he owns, on his back: the pack, the bed roll on top, a pot, a water can, an axe handle
+    sc.box('pack', 'chest', c+V(0,.225,-.02), (.165,.095,.215), .02, r=.05); sc.box('pack', 'chest', c+V(0,.325,-.085), (.115,.035,.10), .012, r=.03); sc.box('flap', 'chest', c+V(0,.232,.175), (.170,.104,.035), .008, r=.03)
+    for x in (-1,1): sc.box('strap', 'chest', c+V(x*.075,.338,.07), (.012,.008,.125), .003, r=.004); sc.box('pack', 'chest', c+V(x*.195,.225,-.09), (.04,.065,.09), .012, r=.025)
+    sc.cone('roll', 'chest', c+V(-.225,.215,.285), c+V(.225,.215,.285), .074, k=.004); [sc.torus('strap', 'chest', c+V(x*.11,.215,.285), (.077,.077,1), .008, .002, R=(0,90,0)) for x in (-1,1)]
+    sc.cyl('steel', 'chest', c+V(.02,.385,-.11), (.066,.066,.032), .004, R=(90,0,0), r=.01); sc.cone('steel', 'chest', c+V(.02,.38,-.05), c+V(.02,.40,.075), .009, k=.003)
+    sc.cone('wood', 'chest', c+V(-.215,.26,-.26), c+V(-.215,.24,.24), .013, k=.002); sc.box('red', 'chest', c+V(-.215,.265,.225), (.016,.062,.035), .004, r=.006)
+    q = lambda x,y,z: hd+V(x,y,z)*1.07; sc.ell('beard', 'head', q(0,-.055,.0), (.068,.056,.062), .02); sc.ell('beard', 'head', q(0,-.066,-.055), (.052,.036,.055), .025); [sc.ell('beard', 'head', q(x*.064,-.02,.045), (.02,.036,.052), .015) for x in (-1,1)]; sc.ell('beard', 'head', q(0,.036,.085), (.094,.09,.085), .01)
+    sc.ell('foil', 'head', q(0,.012,.165), (.104,.115,.088), .006); sc.cone('foil', 'head', q(0,.015,.235), q(.012,.03,.325), .045, .006, .02); sc.torus('foil', 'head', q(0,.010,.135), (.106,.117,1), .014, .004, R=(-5,0,0))                 # keeps the signals out
+    sc.torus('rubber', [('neck',.4),('chest',.6)], c+V(0,-.01,.225), (.092,.100,1), .012, .004, R=(-14,0,0)); sc.ell('rubber', 'chest', c+V(0,-.185,.10), (.062,.040,.066), .012); [sc.cyl('lens', 'chest', c+V(x*.028,-.222,.122), (.021,.021,.007), .002, R=(78,0,x*14)) for x in (-1,1)]; sc.cyl('steel', 'chest', c+V(0,-.230,.066), (.027,.027,.024), .003, R=(75,0,0), r=.005)      # gas mask, ready
+    sc.torus('strap', [('hips',.5),('spine',.5)], h+V(0,-.005,.07), (.178,.150,1), .020, .004)
+    sc.folds = {'parka': cloth(.0075, 8), 'cargo': cloth(.007, 10), 'pack': cloth(.006, 8), 'flap': cloth(.004, 10), 'roll': lambda p,d: .004*noise(p*V(.3,1,1), 60, 2), 'skin': fleshy(.0014), 'beard': lambda p,d: .004*noise(p*V(1,1,.25), 95, 2), 'foil': lambda p,d: .0065*np.abs(noise(p, 55, 5))-.002+.003*noise(p, 120, 6)}
+    pal = dict(SKINH, skin=('#cb9576','#ab7657',.62,0,'skin'), parka=('#8a7350','#66543a',.9,0,'weave'), cargo=('#4a4f41','#33372d',.92,0,'weave'), tape=('#b9bcbf','#8d9094',.4,.4,'x'), glove=('#2a2722','#191714',.7,0,'leather'), boot=('#2b2119','#19130e',.5,0,'leather'), strap=('#2a2b25','#1b1c18',.75,0,'weave'), pack=('#4d5a35','#364026',.9,0,'camo'), flap=('#5b693f','#404b2c',.88,0,'weave'), roll=('#d8652a','#ad4a1b',.85,0,'weave'), steel=('#b6bcc2','#868c93',.3,1,'metal'), wood=('#9a6b3c','#714b28',.8,0,'x'), red=('#b52a26','#8a1d1b',.45,.3,'x'), beard=('#8f8a80','#6a655c',.88,0,'hair'), foil=('#dfe4e8','#a9b0b7',.24,.9,'metal'), rubber=('#1c1e1c','#111311',.55,0,'x'), lens=('#d9b45a','#a8853a',.12,.3,'x'))
+    return J, sc, painter(pal, dirt=.22, feet=.3), 9000, 1024
+
+CAST = dict(ronin=ronin, prepper=prepper, butcher=butcher, bouncer=bouncer, cop=cop, punk=punk, hunter=hunter, soldier=soldier, inspector=inspector, guard=guard, bride=bride, boss=boss, hero=hero, walker=walker, runner=runner, brute=brute, crawler=crawler, raincoat=raincoat, oldman=oldman, nurse=nurse)
 if __name__ == '__main__':
     from animate import animate, stab
     for name in sys.argv[1:] or CAST:
@@ -451,7 +494,7 @@ if __name__ == '__main__':
         for i, over in enumerate(VARIANTS.get(name, [])):
             keep = dict(paint.pal); paint.pal.update(over); paint.rot = .75 if name == 'soldier' else None; bake(sc, ob, N, paint, f'{OUT}/{name}_v{i}'); paint.pal.clear(); paint.pal.update(keep); paint.rot = None; Image.open(f'{OUT}/{name}_v{i}_col.jpg').resize((768,768)).save(f'{ASSETS}/{name}_{i+1}.webp', quality=82)
         rig = build_rig(name + '_rig', J); skin(ob, rig, sc); animate(name, rig, J)
-        if name in ('butcher','bouncer','cop','punk','hunter'): stab(name, rig, J)
+        if name in ('butcher','bouncer','cop','punk','hunter','ronin','prepper'): stab(name, rig, J)
         bpy.ops.export_scene.gltf(filepath=f'{ASSETS}/{name}.glb', export_format='GLB', export_animation_mode='NLA_TRACKS', export_image_format='WEBP', export_image_quality=82, export_optimize_animation_size=True, export_def_bones=False, export_yup=True, export_force_sampling=True)
         if os.environ.get('BLEND'): bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/{name}.blend')
         print('DONE', name, len(ob.data.polygons), 'tris', os.path.getsize(f'{ASSETS}/{name}.glb')//1024, 'KB', flush=True)

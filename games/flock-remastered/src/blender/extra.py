@@ -21,4 +21,18 @@ k = Kit('p_kniv'); k.box((0,0,.12), (.56,.40,.22), 'block', b=.03); k.box((0,0,.
 k.M = Matrix.Translation((.02,0,.92)) @ Matrix.Rotation(-.20,4,'Y') @ Matrix.Rotation(pi,4,'X') @ Matrix.Rotation(pi/2,4,'Z') @ Matrix.Scale(1.65,4); knife(k); k.M = Matrix(); k.done()
 k = Kit('cleaver'); k.box((0,0,.045), (.030,.038,.18), 'grip', b=.010); [k.tube((-.0165,0,z),(.0165,0,z),.005,'rivet',n=8) for z in (0,.09)]; k.box((0,-.045,.27), (.010,.155,.27), 'blade', b=.003); k.box((0,-.125,.27), (.006,.012,.268), 'edge', b=.002); k.tube((-.007,.005,.375),(.007,.005,.375),.012,'grip',n=12); k.done()
 k = Kit('pistol'); k.box((0,-.03,.07), (.030,.040,.215), 'black', b=.007); k.box((0,-.005,.05), (.026,.022,.16), 'gun', b=.004); k.M = Matrix.Rotation(.22,4,'X'); k.box((0,.055,-.005), (.028,.12,.052), 'black', b=.008); k.M = Matrix(); k.ring((0,.022,.045),.020,.004,'gun',n=10,k=5); k.box((0,-.053,.165), (.006,.010,.012), 'gun', b=.001); k.done()
+# The ronin's sword along z, edge at -y, and the scabbard it lives in (same origin, so one drops into the other). The molotov.
+world.PLAIN.update(steel2=('#dfe7ec',.14,.7,.18), hamon=('#ffffff',.22,.3,.30), wrapg=('#1b1626',.7,0,0), gold=('#d9a63c',.3,.9,.05), lacquer=('#8e1820',.22,.1,0), glass=('#5a7f3c',.12,0,.10), rag=('#e6dcc6',.9,0,0), flame=('#ffb040',.6,0,2.2))
+def katana(k, blade=True):
+    k.tube((0,.0,-.13),(0,.004,.13),.0155,'wrapg',n=10); [k.ring((0,.002,z),.0165,.0028,'gold',n=8,k=4) for z in np.linspace(-.10,.10,6)]; k.tube((0,0,-.142),(0,0,-.128),.0175,'gold',n=10); k.lathe([(0,.132),(.040,.132),(.043,.137),(.040,.142),(0,.142)],'gold',n=18)
+    if not blade: return
+    Z = np.linspace(.142,.92,12); y = lambda z: .052*((z-.142)/.78)**2
+    for a, b in zip(Z, Z[1:]):
+        last = b == Z[-1]; wa, wb = .030, (.004 if last else .030)
+        for x in (-1,1):
+            f = [(x*.0042,y(a)+.002,a),(x*.0042,y(b)+.002,b),(x*.0042,y(b)-wb*.60,b),(x*.0042,y(a)-wa*.60,a)]; k.face(f if x < 0 else f[::-1], 'steel2'); e = [(x*.0042,y(a)-wa*.60,a),(x*.0042,y(b)-wb*.60,b),(0,y(b)-wb,b),(0,y(a)-wa,a)]; k.face(e if x < 0 else e[::-1], 'hamon')
+        k.face([(-.0042,y(a)+.002,a),(-.0042,y(b)+.002,b),(.0042,y(b)+.002,b),(.0042,y(a)+.002,a)], 'steel2')
+k = Kit('katana'); katana(k); k.done(); k = Kit('katana_in'); katana(k, False); k.done()
+k = Kit('saya'); Z = np.linspace(.146,.95,10); [k.tube((0,.050*((a-.142)/.78)**2-.012,a),(0,.050*((b-.142)/.78)**2-.012,b+.004),.0225,'lacquer',n=10) for a, b in zip(Z, Z[1:])]; k.ring((0,-.012,.152),.0235,.004,'gold',n=12,k=5); k.ring((0,-.006,.30),.0245,.007,'rag',n=12,k=5); k.done()
+k = Kit('molotov'); k.lathe([(0,-.10),(.038,-.10),(.041,-.095),(.041,.03),(.034,.055),(.015,.085),(.014,.13),(.017,.135),(.017,.145),(0,.145)],'glass',n=16); k.tube((0,0,.135),(.012,.006,.19),.010,'rag',.016,n=7); k.tube((.012,.006,.185),(.016,.010,.25),.020,'flame',.003,n=7); k.done()
 bpy.ops.export_scene.gltf(filepath=f'{ASSETS}/extra.glb', export_format='GLB', export_yup=True); print('KB', os.path.getsize(f'{ASSETS}/extra.glb')//1024)

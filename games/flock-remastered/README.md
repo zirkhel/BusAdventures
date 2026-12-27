@@ -38,3 +38,5 @@ After `characters.py`, run `slim.py` on the finished files: it shrinks the norma
 The extinguisher (`spray`) pushes everyone back, then flies off and bursts where they stand closest (`launch()`, `CAN`, `CAN_R` in logic.js; `moveCan()` in main.js).
 Everything that explodes goes through `boomAt()`: a noise fireball, flash, sparks, rocks, a smoke plume and soot. Sounds: `blast()` in compose.py.
 Lanes: a zombie that goes round a car remembers its lane (`home`) and goes back to it. At every stop on foot four of five lanes must be free (the bus takes the left one): no props inside |x| < 3.3.
+Passengers have a rank (`RANK`, `ODDS` in logic.js): 55 / 37 / 8 per cent per seat, at most one legendary on a bus. The ronin cuts back six times in ten, the prepper throws a molotov (`MOL`). `?crew=ronin,prepper,cop` puts chosen passengers on the bus for testing.
+Guns queue up (`guns()`): the one in hand is emptied before the next is used.

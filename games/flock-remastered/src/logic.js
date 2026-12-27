@@ -37,7 +37,14 @@ export const LOOT = {
 export const NIGHT = { name:'NIGHT BUS', night:true, song:'s6', len:56, lanes:[0,1,2,3,4], iv:[150,52], next:[15,20], side:0, mix:{ runner:.15, crawler:.09, brute:.09, inspector:.08, guard:.08, couple:.08, courier:.08, gasser:.09 } };
 const LEGS = ['city','tunnel','bridge','suburb','depot'];
 // Eight people may be waiting for the bus and three get on. FOLK holds who sits where: left, middle, right.
-export const ALL = ['oldman','raincoat','nurse','butcher','bouncer','cop','punk','hunter'], FOLK = ['oldman','raincoat','nurse'];
+export const ALL = ['oldman','raincoat','nurse','butcher','bouncer','cop','punk','hunter','ronin','prepper'], FOLK = ['oldman','raincoat','nurse'];
+// How often a seat goes to each kind, in per cent. Never two legendary ones on the same bus.
+export const RANK = { oldman:'COMMON', raincoat:'COMMON', nurse:'COMMON', butcher:'RARE', bouncer:'RARE', cop:'RARE', punk:'RARE', hunter:'RARE', ronin:'LEGENDARY', prepper:'LEGENDARY' }, ODDS = { COMMON:55, RARE:37, LEGENDARY:8 };
+export function draw(from, on = []){
+  const p = from.filter(n => !on.includes(n) && !(RANK[n] === 'LEGENDARY' && on.some(q => RANK[q] === 'LEGENDARY'))), kinds = Object.keys(ODDS).filter(k => p.some(n => RANK[n] === k)); let r = Math.random()*kinds.reduce((a,k) => a+ODDS[k], 0), kind = kinds[0];
+  for (const k of kinds){ kind = k; if ((r -= ODDS[k]) < 0) break; } const q = p.filter(n => RANK[n] === kind); return q[Math.random()*q.length|0] || null;
+}
+export const crew3 = from => { const o = []; for (let i=0;i<3;i++){ const n = draw(from, o); if (n) o.push(n); } return o.sort(() => Math.random()-.5); };
 export const setCrew = a => FOLK.splice(0, 3, ...a);
 let spare = () => null; export const setSpare = fn => { spare = fn; };       // someone who is not on board, or null
 const aboard = f => S.folk[f] === 'ok';
@@ -59,9 +66,10 @@ const around = (k, a, b, taken) => S.lanes.filter(n => n !== k && !wall(n, a, b)
 function clearOfCars(){
   if (S.over || S.done) return;
   if (wall(S.kol, -1.1, .55)){ const n = around(S.kol, -1.1, .55); if (n !== undefined){ S.kol = n; emit('bump'); gather(); } }
-  for (const z of S.z){ const at = depthZ(z.d); if (z.død || at > 1.2 || !wall(z.kol, at-.3, at+2.2)) continue; const n = around(z.kol, at-.3, at+2.2); if (n !== undefined && Math.abs(n-z.kol) <= 2){ z.home ??= z.kol; z.kol = n; } }
+  for (const z of S.z){ const at = depthZ(z.d); if (z.død || at > 1.2 || !wall(z.kol, at-.3, at+2.2)) continue; const n = around(z.kol, at-.3, at+2.2, k => S.z.some(q => q !== z && !q.død && q.kol === k && Math.abs(q.d-z.d) < .10)) ?? around(z.kol, at-.3, at+2.2); if (n !== undefined && Math.abs(n-z.kol) <= 2){ z.home ??= z.kol; z.kol = n; } }
   // round the car and back out again, so they do not all end up in the middle
   for (const z of S.z){ if (z.død || z.home === undefined) continue; if (z.home === z.kol){ z.home = undefined; continue; } const at = depthZ(z.d), n = z.kol+Math.sign(z.home-z.kol); if (at > -5 || !S.lanes.includes(n) || wall(n, at-1.6, at+4.6) || S.z.some(q => q !== z && !q.død && q.kol === n && Math.abs(q.d-z.d) < .10)) continue; z.kol = n; }
+  for (const z of S.z) if (z.type === 'bride' && !z.død){ const m = S.z.find(q => q.id === z.mate && !q.død); if (m && m.kol === z.kol && Math.abs(m.d-z.d) < .13) z.d = Math.max(-.2, m.d-.13); }   // one lane only: she walks behind him
   for (const d of S.drop){ const at = depthZ(d.d); if (at < -4 && wall(d.kol, at-.7, at+.7)){ const n = around(d.kol, at-.7, at+.7); if (n !== undefined) d.kol = n; } }
 }
 const R = Math.random, pick = a => a[Math.floor(R()*a.length)];
@@ -69,8 +77,8 @@ const R = Math.random, pick = a => a[Math.floor(R()*a.length)];
 export function reset(lv, folk, total = 0, diff = 0){
   const D = DIFF[diff], L0 = lv === 'night' ? NIGHT : STOPS[lv], L = { ...L0, len:L0.len*D.sp**.8, iv:L0.iv.map(x => x/D.sp) };
   S = { lv, L, diff, sp:D.sp, gap:D.gap, perfRow:0, quick:[], theme:L.theme || LEGS[0], leg:0, kol:2, paused:false, z:[], drop:[], elapsed:0, combo:0, bestCombo:0, kills:0, perfects:0, movedAt:-9999, moveSerial:0, usedMove:-1,
-        hitStop:0, killTimes:[], goreUntil:0, score:0, total, tick:0, meter:0, nesteZ:4, nesteDrop:44, hugg:0, rifleAmmo:0, rifleCd:0, shells:0, shotCd:0, flares:0, flareCd:0, shot:null, berserk:0, intro:4, pressure:0,
-        interval:L.iv[0], over:false, done:false, acc:0, road:0, walk:1, phase:'walk', holdT:0, folk:folk || Object.fromEntries(FOLK.map(f => [f,'ok'])), copT:7000, copShot:null, charge:0, bus:null, slow:0, pass:false,
+        hitStop:0, killTimes:[], goreUntil:0, score:0, total, tick:0, meter:0, nesteZ:4, nesteDrop:44, hugg:0, rifleAmmo:0, rifleCd:0, shells:0, shotCd:0, flares:0, flareCd:0, shot:null, guns:[], berserk:0, intro:4, pressure:0,
+        interval:L.iv[0], over:false, done:false, acc:0, road:0, walk:1, phase:'walk', holdT:0, folk:folk || Object.fromEntries(FOLK.map(f => [f,'ok'])), copT:7000, copShot:null, molT:5000, mol:null, fire:null, charge:0, bus:null, slow:0, pass:false,
         tossT:24000, boss:null, nextLightning:20000+R()*20000 };
   S.lanes = L.lanes; if (aboard('butcher')) S.pass = true;
   return S;
@@ -96,7 +104,8 @@ function spawnPair(){
   let rest = free.filter(c => c !== k1); const wide = rest.filter(c => Math.abs(c-k1) > 1), next = rest.filter(c => Math.abs(c-k1) === 1);
   let t1 = pickType();
   if (t1 === 'couple'){
-    if (next.length){ const d = -.08-R()*.06, a = arrive('groom', k1, d), b = arrive('bride', pick(next), d); b.fart = a.fart; a.mate = b.id; b.mate = a.id; return; }
+    const d = -.08-R()*.06, at = depthZ(d), open_ = k => free.includes(k) && !wall(k, at-.5, at+2.6), pairs = [0,1,2,3].filter(k => open_(k) && open_(k+1)), k = pairs.includes(k1) ? k1 : pairs.includes(k1-1) ? k1-1 : pick(pairs);   // two lanes side by side, or no wedding
+    if (pairs.length){ const s = R() < .5 ? 1 : 0, a = arrive('groom', k+s, d), b = arrive('bride', k+1-s, d); b.fart = a.fart; a.mate = b.id; b.mate = a.id; return; }
     t1 = 'walker';
   }
   if (wide.length && R() < .65) rest = wide;
@@ -118,7 +127,7 @@ function kill(z, how){
     S.quick = S.quick.filter(t => S.elapsed-t < 420); S.quick.push(S.elapsed); if (how !== 'bus' && S.quick.length === 4) emit('multi', 4); if (how !== 'bus' && S.quick.length === 5) emit('multi', 5); if (how === 'bus' && S.bus && ++S.bus.n === 6) emit('multi', 6);
     if (how === 'perfect'){ S.perfRow++; if ([3,5,8,12].includes(S.perfRow)) emit('perfects', S.perfRow); } else if (how === 'bat') S.perfRow = 0; }
   if (z.mate){ const m = S.z.find(q => q.id === z.mate && !q.død); if (m && !m.mad){ m.mad = true; m.fart = 1.45; emit('mad', m); } }
-  if (z.type === 'gasser' && how !== 'knife'){ emit('boom', z); for (const q of S.z) if (!q.død && Math.abs(q.kol-z.kol) <= 1 && Math.abs(q.d-z.d) < .30) kill(q, 'blast'); if (S.boss && Math.abs(S.boss.kol-z.kol) <= 1 && Math.abs(S.boss.d-z.d) < .3) hurtBoss(4, 'blast'); }
+  if (z.type === 'gasser' && how !== 'knife' && how !== 'bus'){ emit('boom', z); for (const q of S.z) if (!q.død && Math.abs(q.kol-z.kol) <= 1 && Math.abs(q.d-z.d) < .30) kill(q, 'blast'); if (S.boss && Math.abs(S.boss.kol-z.kol) <= 1 && Math.abs(S.boss.d-z.d) < .3) hurtBoss(4, 'blast'); }
 }
 const push = (z, n = RUTE, t = 7) => { z.d = Math.max(-.06, z.d-n); z.slått = t; emit('push', z); };
 const seat = f => FOLK.indexOf(f)+1, victim = z => FOLK.filter(f => S.folk[f] === 'ok').sort((a,b) => Math.abs(seat(a)-z.kol)-Math.abs(seat(b)-z.kol))[0];
@@ -127,7 +136,7 @@ function slip(z){
   if (S.over || S.done) return;
   const v = victim(z);
   if (v && fending(z)) return emit('slip', z);   // a tyre or the Dispatcher, right behind the first
-  const club = v === 'bouncer' && R() < .2;                                  // he does not need the knife, one time in five
+  const club = R() < (v === 'bouncer' ? .2 : v === 'ronin' ? .6 : 0);         // these two do not need the knife: him one time in five, her six in ten
   if ((S.pass || club) && v){   // the knife: whoever was about to be eaten uses it, and it counts as a kill like any other
     if (!club) S.pass = false; S.knifeT = KNIFE_MS; S.knifeF = v; S.hitStop = 110; emit('stab', z, v, club); if (z.type === 'boss') hurtBoss(4, 'knife'); else kill(z, 'knife'); return; }
   S.combo = 0; S.killTimes = []; S.goreUntil = 0;
@@ -141,11 +150,15 @@ function loot(){
   const t = Object.entries(LOOT[S.L.name]).filter(([k]) => k !== S.lastLoot && !(k === 'rifle' && S.rifled === S.leg+1) && !(k === 'kniv' && S.pass) && !(k === 'stopp' && S.charge >= FULL)); let r = R()*t.reduce((a,[,p]) => a+p, 0), k = t[0][0];
   for (const [n,p] of t){ k = n; if ((r -= p) < 0) break; } S.lastLoot = k; if (k === 'rifle') S.rifled = S.leg+1; return k;
 }
+// One gun at a time: the one in his hands is emptied before the next comes out, in the order they were picked up.
+const left = g => g === 'rifle' ? S.rifleAmmo : g === 'shotgun' ? S.shells : S.flares;
+export const guns = () => S.guns.filter(g => left(g) > 0), gun = () => guns()[0] || null;
+const GUN = { rifle:'rifle', hagle:'shotgun', flare:'flare' };
 function take(d){
-  const t = d.type;
-  if (t === 'rifle'){ S.rifleAmmo = ammo().rifle; S.rifleCd = 0; }
+  const t = d.type; if (GUN[t]){ S.guns = guns(); if (!S.guns.includes(GUN[t])) S.guns.push(GUN[t]); }
+  if (t === 'rifle'){ S.rifleAmmo = Math.min(2*ammo().rifle, S.rifleAmmo+ammo().rifle); S.rifleCd = 0; }
   else if (t === 'hagle') S.shells = Math.min(ammo().max, S.shells+ammo().hagle);
-  else if (t === 'flare') S.flares = ammo().flare;
+  else if (t === 'flare') S.flares = Math.min(2*ammo().flare, S.flares+ammo().flare);
   else if (t === 'liv'){ const f = FOLK.find(f => S.folk[f] === 'lost'); if (f){ S.folk[f] = 'ok'; emit('back', f); } }
   else if (t === 'kaffe') S.slow = 6500;
   else if (t === 'spray'){ for (const z of S.z) if (z.type === 'tyre') kill(z, 'spray'); else push(z, .34, 11); if (S.boss && S.boss.state === 'charge') stunBoss(); launch(); }
@@ -233,15 +246,16 @@ function explode(s){
 function combat(){
   if (S.paused || S.over || S.intro > 0 || S.hitStop > 0 || S.done) return;
   // Flare gun: waits for a crowd or for one that is too close, then takes the target and everyone around it.
-  if (S.flares > 0 && !S.shot && S.flareCd <= 0){
+  const g = gun();
+  if (g === 'flare' && !S.shot && S.flareCd <= 0){
     const t = near(.30, B), crowd = t ? S.z.filter(q => !q.død && Math.abs(q.kol-t.kol) <= 1 && Math.abs(q.d-t.d) < BLAST).length : 0, b = bossNear(.3);
     if (t && (crowd >= 2 || t.d > .80 || t.hp > 1) || b){ const q = t || b; S.flares--; S.flareCd = 900; S.shot = { ms:FLIGHT, z:t || null, kol:q.kol, d:q.d }; emit('flare', q); return; }
   }
-  if (S.rifleAmmo > 0){
+  if (g === 'rifle'){
     if (S.rifleCd === 0){ const t = near(0, B), b = !t && bossNear(0);
       if (t || b){ S.rifleAmmo--; S.rifleCd = 160; emit('rifle', t || b); if (b) hurtBoss(1, 'rifle'); else if (t.shield && t.d >= .72){ t.shield = false; emit('unshield', t); push(t); } else if (t.shield) emit('clang', t); else if (--t.hp <= 0) kill(t, 'rifle'); else { t.slått = 1; emit('hurt', t); } S.z = S.z.filter(z => !z.død); return; } }
       if (near(A, B)) return;                                                 // armed: the gun answers, never the bat
-  } else if (S.shells > 0){
+  } else if (g === 'shotgun'){
     const close = near(A, B); if (S.shotCd > (close ? SHOT_CD-220 : 0)){ if (close) return; } else { const t = near(SHOT_A, B), b = !t && bossNear(.3);
     if (t || b){ S.shells--; S.shotCd = SHOT_CD; S.hitStop = 45; emit('shotgun', t || b); if (b) hurtBoss(3, 'shotgun'); else { if (t.shield){ t.shield = false; emit('unshield', t); } if (--t.hp <= 0) kill(t, 'shotgun'); else push(t); } S.z = S.z.filter(z => !z.død); return; } } }
   if (S.hugg > 0) return;
@@ -269,6 +283,17 @@ export function flytt(d){
   if (n !== S.kol && wall(n, -.5, .5)) return emit('bump');
   if (n !== S.kol){ S.kol = n; S.movedAt = S.elapsed; S.moveSerial++; emit('move', d); gather(); combat(); }
 }
+// The prepper: a bottle at the worst of them every eight seconds, all three lanes around it on impact. It burns there for a while, and whoever walks in does not walk out.
+export const MOL = { every:8000, wind:740, fly:520, burn:5600, reach:1.7 };
+function molotov(f){
+  if (S.fire){ const q = S.fire; q.ms -= f; q.z += Math.max(0, S.road-q.road); q.road = S.road; if (q.ms <= 0 || q.z > -.6 || q.theme !== S.theme){ S.fire = null; emit('fireout'); }
+    else for (const z of [...S.z]) if (!z.død && z.type !== 'tyre' && z.kol === q.kol && Math.abs(depthZ(z.d)-q.z) < MOL.reach && !(z.burnt > S.elapsed)){ z.burnt = S.elapsed+420; if (z.shield){ z.shield = false; emit('unshield', z); } if (--z.hp <= 0) kill(z, 'fire'); else emit('hurt', z); if (S.over) return; } S.z = S.z.filter(z => !z.død); }
+  if (S.mol){ const m = S.mol; if (S.hitStop || (m.ms += f) < MOL.wind+MOL.fly) return; S.mol = null; const t = m.t, on_ = t && !t.død && S.z.includes(t), kol = on_ ? t.kol : S.boss && m.boss ? S.boss.kol : m.kol, z = on_ ? depthZ(t.d) : S.boss && m.boss ? depthZ(S.boss.d) : m.z; S.fire = { kol, z:Math.min(z, -1.8), ms:MOL.burn, road:S.road, theme:S.theme }; emit('molhit', S.fire); for (const q of [...S.z]) if (!q.død && q.type !== 'tyre' && Math.abs(q.kol-kol) <= 1 && Math.abs(depthZ(q.d)-z) < 3){ q.shield = false; q.burnt = S.elapsed+420; if (--q.hp <= 0) kill(q, 'fire'); else emit('hurt', q); if (S.over) return; } S.z = S.z.filter(z => !z.død); if (S.boss && S.boss.kol === kol && Math.abs(depthZ(S.boss.d)-z) < 2.2) hurtBoss(3, 'blast'); return; }
+  if (!aboard('prepper') || S.intro > 0 || S.phase === 'dawn' || S.fire || S.hitStop || (S.molT -= f) > 0) return;
+  const c = S.z.filter(z => !z.død && z.type !== 'tyre' && z.d > .30 && z.d < .84), worth = z => c.filter(q => Math.abs(q.kol-z.kol) <= 1 && Math.abs(depthZ(q.d)-depthZ(z.d)) < 3).length*2+z.hp+3*z.d-(z.kol === S.kol ? 2 : 0),   // many together, close, and not where the driver already stands
+     t = c.sort((a,b) => worth(b)-worth(a) || b.d-a.d)[0], b = !t && S.boss && S.boss.state !== 'enter';
+  if (!t && !b){ S.molT = 700; return; } S.molT = MOL.every; S.mol = { ms:0, t, boss:!!b, kol:t ? t.kol : S.boss.kol, z:depthZ(t ? t.d : S.boss.d) }; emit('molotov', S.mol);
+}
 /** One frame, dt in ms. scroll(metres) moves the scenery. */
 export function tick(dt, scroll){
   if (S.over || S.paused || S.done) return; S.elapsed += dt; const frozen = Math.min(dt, S.hitStop); S.hitStop = Math.max(0, S.hitStop-dt); const run = dt-frozen;
@@ -282,6 +307,7 @@ export function tick(dt, scroll){
   // The officer: one careful round now and then, at anyone in any lane.
   if (S.copShot){ if (!S.hitStop && (S.copShot.ms -= f) <= 0){ const z = S.copShot.z; S.copShot = null; if (z.type === undefined){ if (S.boss) hurtBoss(1, 'rifle'); } else if (!z.død && S.z.includes(z)){ emit('copshot', z); if (z.shield){ z.shield = false; emit('unshield', z); } else if (--z.hp <= 0){ kill(z, 'cop'); S.z = S.z.filter(z => !z.død); } else { push(z, .06, 3); emit('hurt', z); } } if (S.over) return; } }
   else if (aboard('cop') && S.intro === 0 && S.phase !== 'dawn' && !S.hitStop && (S.copT -= f) <= 0){ const t = S.z.filter(z => !z.død && z.type !== 'tyre' && z.d > .18 && z.d < 1), b = !t.length && S.boss && S.boss.state !== 'enter' ? S.boss : null; if (t.length || b){ S.copT = 6500; S.copShot = { z:b || pick(t), ms:480 }; emit('cop', S.copShot.z); } else S.copT = 700; }
+  molotov(f); if (S.over) return;
   if (S.elapsed > S.nextLightning){ S.nextLightning = S.elapsed+26000+R()*24000; emit('lightning'); }
   combat();
 }
