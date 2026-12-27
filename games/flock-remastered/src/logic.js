@@ -146,7 +146,7 @@ function slip(z){
   S.folk[v] = 'lost'; S.hitStop = 90; if (!liv()) S.over = true; emit('lost', z, v);
 }
 // Pick-ups are rare, so each one matters.
-export const ammo = () => aboard('hunter') ? { rifle:20, hagle:3, flare:3, max:6 } : { rifle:14, hagle:2, flare:2, max:4 };
+export const ammo = () => aboard('hunter') ? { rifle:20, hagle:7, flare:3, max:10 } : { rifle:14, hagle:5, flare:2, max:8 };
 const DROP_GAP = [104, 128, 146];
 function loot(){
   if (wish && !S.wished){ S.wished = true; return wish; }

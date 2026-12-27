@@ -315,7 +315,7 @@ const NEWS = { inspector:'INSPECTOR: CHANGES LANE', guard:'GUARD: BREAK THE SHIE
 const busBox = () => busBox.b ||= new T.Box3().setFromObject(P.bus), hitAny = (x, z, r) => world.hit(x, z, r) || (stopBus.o.visible && inBox(busBox(), stopBus.o.position.x, stopBus.o.position.z, stopBus.o.rotation.y, x, z, r));
 L.setSolid((k, z) => hitAny(laneX(k), z+HZ, .40));
 // What each pick-up is and does. The plate stands over it on the street, the same words show when you take it.
-const PICK = { flare:['FLARE GUN','2 shots. Takes everyone around it','#ff6a3a'], hagle:['SHOTGUN','+2 shells','#ffb45a'], rifle:['AUTO RIFLE','14 rounds','#7af0dc'], liv:['REVIVE','One passenger comes back','#ff8a8a'], kaffe:['SLOW MOTION','Coffee','#e2ab70'], spray:['PUSH BACK','Shoves them back, then blows up among them','#bfe6ff'], mini:['MINIGUN','180 rounds. Finds them in every lane','#ffd23a'], kniv:['KNIFE','The next one who gets grabbed stabs back','#e4edf2'], stopp:['FULL BACKUP','The bus is ready','#ff7a5a'] }, plates = {};
+const PICK = { flare:['FLARE GUN','2 shots. Takes everyone around it','#ff6a3a'], hagle:['SHOTGUN','+5 shells','#ffb45a'], rifle:['AUTO RIFLE','14 rounds','#7af0dc'], liv:['REVIVE','One passenger comes back','#ff8a8a'], kaffe:['SLOW MOTION','Coffee','#e2ab70'], spray:['PUSH BACK','Shoves them back, then blows up among them','#bfe6ff'], mini:['MINIGUN','180 rounds. Finds them in every lane','#ffd23a'], kniv:['KNIFE','The next one who gets grabbed stabs back','#e4edf2'], stopp:['FULL BACKUP','The bus is ready','#ff7a5a'] }, plates = {};
 const plate = t => plates[t] ||= canvasTex(384, 84, (g, w, h) => { const [n,,c] = PICK[t]; g.font = '900 50px "Roboto Condensed","Arial Narrow",Arial,sans-serif'; const tw = Math.min(w-40, g.measureText(n).width), x0 = (w-tw)/2-18; g.fillStyle = '#0c0907'; g.beginPath(); g.roundRect ? g.roundRect(x0,4,tw+36,h-8,12) : g.rect(x0,4,tw+36,h-8); g.fill(); g.lineWidth = 5; g.strokeStyle = c; g.stroke(); g.fillStyle = c; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, w/2, h/2+3, w-40); });
 // Whoever sits over a passenger is thrown off when that passenger gets up again.
 // ── falling ── how someone goes down depends on what hit him, where, and from which side. rag.js does the falling.
@@ -581,7 +581,7 @@ function drawBoard(){ const cv = $('board'), b = board; if (!b || !cv.clientWidt
 function tickBoard(dt){ if (!board || board.shown >= board.rows.length) return; board.at += dt; if (board.at > .3+board.shown*.13){ board.shown++; A.play('click', { vol:.35 }); drawBoard(); if (board.shown === board.rows.length && board.rec) A.play('pling', { vol:.7 }); } }
 let won_ = false, lv_ = 0;
 // ── the cards: who is on the bus and what they can do. They stay until you press. ──
-const CARD = { oldman:'Puts a ! over the fast ones while they are still far away.', raincoat:'Throws you a shotgun when you are out of ammo.', nurse:'While she lives, a crate can bring back someone you lost.', butcher:'The knife is ready at every stop. Whoever gets grabbed uses it.', bouncer:'20% chance to hit back instead of getting eaten.', cop:'Shoots a zombie every few seconds, in any lane.', punk:'BACKUP fills one and a half times as fast.', hunter:'20 rounds in the rifle, 3 shells, 3 flares.', ronin:'60% chance to cut down whoever tries to eat her.', prepper:'Every 8 seconds he throws a molotov where it is worst.', collector:'Picks up the crates you walk past and throws them to you.', tourist:'When they get close, his flash makes them all stand still.' };
+const CARD = { oldman:'Puts a ! over the fast ones while they are still far away.', raincoat:'Throws you a shotgun when you are out of ammo.', nurse:'While she lives, a crate can bring back someone you lost.', butcher:'The knife is ready at every stop. Whoever gets grabbed uses it.', bouncer:'20% chance to hit back instead of getting eaten.', cop:'Shoots a zombie every few seconds, in any lane.', punk:'BACKUP fills one and a half times as fast.', hunter:'20 rounds in the rifle, 7 shells, 3 flares.', ronin:'60% chance to cut down whoever tries to eat her.', prepper:'Every 8 seconds he throws a molotov where it is worst.', collector:'Picks up the crates you walk past and throws them to you.', tourist:'When they get close, his flash makes them all stand still.' };
 let dealtAt = 0, hidden_ = null;
 function deal(who, head){
   if (mode !== 'play') return; who.forEach(n => note('f:'+n)); tickAll(16); mode = 'cards'; L.S.paused = true; dealtAt = performance.now(); A.scene('pause'); hidden_ = ['title2','scream'].filter(i => $(i).classList.contains('on')); hidden_.forEach(i => $(i).classList.remove('on'));
@@ -644,12 +644,12 @@ const FOLKS = [   // id, where he stands on the card, what he does
   ['bouncer','walker','20% chance to hit back instead of getting eaten.'],
   ['cop','courier','Shoots a zombie every few seconds, in any lane.'],
   ['punk','crawler','BACKUP fills one and a half times as fast.'],
-  ['hunter','couple','More rounds in every gun: 20 for the rifle, 3 shells, 3 flares.'],
+  ['hunter','couple','More rounds in every gun: 20 for the rifle, 7 shells, 3 flares.'],
   ['ronin','guard','60% chance to cut down whoever tries to eat her.'],
   ['prepper','boss','Every 8 seconds he throws a molotov where it is worst.'],
 ], OFTEN = { COMMON:'On board one trip in three', RARE:'On board one trip in five', LEGENDARY:'On board one trip in nine' };
 const BOOST = [   // id, rarity, where, background, what you get, what it does
-  ['hagle','COMMON','Every stop','walker','2 shells','Blasts the closest one in your lane. Big ones need two.'],
+  ['hagle','COMMON','Every stop','walker','5 shells','Blasts the closest one in your lane. Big ones need two.'],
   ['flare','UNCOMMON','Every stop','crawler','2 shots','Waits for a crowd. Takes everyone around the one it hits.'],
   ['kaffe','UNCOMMON','Stops 1 to 4','courier','6.5 sec','Coffee. They walk at half speed, you do not.'],
   ['spray','UNCOMMON','Every stop','gasser','One go','Shoves all of them back, then takes off and blows up among them.'],
