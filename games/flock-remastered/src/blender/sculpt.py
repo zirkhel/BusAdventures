@@ -146,7 +146,7 @@ def mesh_from(sc, lo, hi, vox):
     g = np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3); c = chunked(lambda q: sc.field(q), g).reshape([len(a) for a in ax])
     f = map_coordinates(c, np.meshgrid(*[np.arange(k*4+1)/4 for k in n], indexing='ij'), order=1); near = np.argwhere(np.abs(f) < vox*9)
     f[tuple(near.T)] = chunked(lambda q: sc.field(q), near*vox + np.array(lo))                                                  # detail near the surface
-    v, t, _, _ = marching_cubes(f, 0, spacing=(vox,) * 3); return v + np.array(lo), t[:, ::-1]
+    v, t, _, _ = marching_cubes(f, 0, spacing=(vox,) * 3); return v + np.array(lo), t      # marching_cubes already winds outwards here; flipped, the bake threw every normal away
 
 def bl_mesh(name, v, t):
     me = bpy.data.meshes.new(name); me.from_pydata(v.tolist(), [], t.tolist()); me.update()
