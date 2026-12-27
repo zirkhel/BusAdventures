@@ -49,9 +49,11 @@ const LEGS = ['city','tunnel','bridge','suburb','depot'];
 export const ALL = ['oldman','raincoat','nurse','butcher','bouncer','cop','punk','hunter','ronin','prepper','collector','tourist'], FOLK = ['oldman','raincoat','nurse'];
 // How often a seat goes to each kind, in per cent. Never two legendary ones on the same bus.
 export const RANK = { oldman:'COMMON', raincoat:'COMMON', nurse:'COMMON', collector:'COMMON', tourist:'COMMON', butcher:'RARE', bouncer:'RARE', cop:'RARE', punk:'RARE', hunter:'RARE', ronin:'LEGENDARY', prepper:'LEGENDARY' }, ODDS = { COMMON:55, RARE:37, LEGENDARY:8 };
+// What the player still lacks makes itself a little easier to find the longer he looks. need: names, dry: places since the last hidden one, miss: visits without the boss, legend: trips without a legendary passenger.
+export const LUCK = { need:new Set(), dry:0, miss:{}, legend:0 }; const wants = n => LUCK.need.has(n);
 export function draw(from, on = []){
-  const p = from.filter(n => !on.includes(n) && !(RANK[n] === 'LEGENDARY' && on.some(q => RANK[q] === 'LEGENDARY'))), kinds = Object.keys(ODDS).filter(k => p.some(n => RANK[n] === k)); let r = Math.random()*kinds.reduce((a,k) => a+ODDS[k], 0), kind = kinds[0];
-  for (const k of kinds){ kind = k; if ((r -= ODDS[k]) < 0) break; } const q = p.filter(n => RANK[n] === kind); return q[Math.random()*q.length|0] || null;
+  const p = from.filter(n => !on.includes(n) && !(RANK[n] === 'LEGENDARY' && on.some(q => RANK[q] === 'LEGENDARY'))), kinds = Object.keys(ODDS).filter(k => p.some(n => RANK[n] === k)), odds = k => ODDS[k]+(k === 'LEGENDARY' && p.some(n => RANK[n] === k && wants('f:'+n)) ? Math.min(14, LUCK.legend*2) : 0); let r = Math.random()*kinds.reduce((a,k) => a+odds(k), 0), kind = kinds[0];
+  for (const k of kinds){ kind = k; if ((r -= odds(k)) < 0) break; } let q = p.filter(n => RANK[n] === kind); const w = q.filter(n => wants('f:'+n)); if (w.length && Math.random() < .5) q = w; return q[Math.random()*q.length|0] || null;
 }
 export const crew3 = from => { const o = []; for (let i=0;i<3;i++){ const n = draw(from, o); if (n) o.push(n); } return o.sort(() => Math.random()-.5); };
 export const setCrew = a => FOLK.splice(0, 3, ...a);
@@ -82,8 +84,8 @@ function clearOfCars(){
   for (const d of S.drop){ const at = depthZ(d.d); if (at < -4 && wall(d.kol, at-.7, at+.7)){ const n = around(d.kol, at-.7, at+.7); if (n !== undefined) d.kol = n; } }
 }
 // Where the night goes after this: decided one place ahead, so that the music can be fetched in time.
-function ahead(){ const h = Object.keys(HIDDEN), here = HIDDEN[S.theme]; S.next = ready && !here && Math.random() < HIDE_P ? h.find(n => n !== lastHid && Math.random() < .5) || h.find(n => n !== lastHid) : null; }
-const host = () => { const h = HIDDEN[S.theme]; S.host = h && (sure || Math.random() < BOSS_P) ? h.boss : null; };
+function ahead(){ const h = Object.keys(HIDDEN), here = HIDDEN[S.theme]; const want = h.filter(n => n !== lastHid && (wants('l:'+n) || wants('w:'+HIDDEN[n].boss))); S.next = ready && !here && Math.random() < HIDE_P+(want.length ? Math.min(.28, LUCK.dry*.04) : 0) ? (want.length && Math.random() < .75 ? want[Math.random()*want.length|0] : h.find(n => n !== lastHid && Math.random() < .5) || h.find(n => n !== lastHid)) : null; }
+const host = () => { const h = HIDDEN[S.theme]; S.host = h && (sure || Math.random() < BOSS_P+(wants('w:'+h.boss) ? Math.min(.55, (LUCK.miss[h.boss] || 0)*.15) : 0)) ? h.boss : null; };
 const R = Math.random, pick = a => a[Math.floor(R()*a.length)];
 
 export function reset(lv, folk, total = 0, diff = 0){
@@ -163,8 +165,8 @@ const DROP_GAP = [104, 128, 146];
 function loot(){
   if (S.prize){ const p = S.prize; S.prize = null; return p; }
   if (wish && !S.wished){ S.wished = true; return wish; }
-  const t = Object.entries(LOOT[S.L.name]).filter(([k]) => k !== S.lastLoot && !(k === 'rifle' && S.rifled === S.leg+1) && !(k === 'kniv' && S.pass) && !(k === 'stopp' && S.charge >= FULL)); let r = R()*t.reduce((a,[,p]) => a+p, 0), k = t[0][0];
-  for (const [n,p] of t){ k = n; if ((r -= p) < 0) break; } S.lastLoot = k; if (k === 'rifle') S.rifled = S.leg+1; return k;
+  const t = Object.entries(LOOT[S.L.name]).filter(([k]) => k !== S.lastLoot && !(k === 'rifle' && S.rifled === S.leg+1) && !(k === 'kniv' && S.pass) && !(k === 'stopp' && S.charge >= FULL)); const w_ = (n, p) => wants('p:'+n) ? p*(p < 6 ? 3 : 1.7) : p; let r = R()*t.reduce((a,[n,p]) => a+w_(n,p), 0), k = t[0][0];
+  for (const [n,p] of t){ k = n; if ((r -= w_(n,p)) < 0) break; } S.lastLoot = k; if (k === 'rifle') S.rifled = S.leg+1; return k;
 }
 // One gun at a time: the one in his hands is emptied before the next comes out, in the order they were picked up.
 const left = g => g === 'mini' ? S.mini : g === 'rifle' ? S.rifleAmmo : g === 'shotgun' ? S.shells : g === 'tazer' ? S.volts : g === 'sign' ? S.signT : S.flares;

@@ -48,6 +48,14 @@ Light: `src/light.js` draws the picture in high range, adds glow, film curve and
 Falling: `src/rag.js` takes over the skeleton when someone dies (fourteen points, distances, gravity, ground); `fall()` in main.js gives the blow. Club moves: `src/blender/moves.py` makes `hero_moves.glb` (smash, back).
 Night bus: `nightSong()` gives each place its own tune. The dead speak through `choir()`, `growl` when close, `death` when they fall.
 
+## Stars, luck and the copy
+
+Four stars on the front page (`STARS` in main.js): home, the three bosses, all the cards, and Terminus, which is not built yet. `hue` (`nis-hue`) holds the hardest grade each card, boss and finished trip has been done on: 0 easy, 1 normal, 2 hard. A star takes the lowest of what is in it, so changing the grade never spoils anything. `KEEP` (`nis-star`) is the best each star has been and never goes down. Saves from before the stars count for the hardest grade that was played.
+
+`LUCK` in logic.js raises the chance of what the player still lacks: hidden places, their bosses, passengers and pick-ups. With everything found the odds are the plain ones.
+
+"Keep a copy" makes a link with the progress after `#save=`. Opening it asks first, then `merge()` keeps the better of the two. Nothing is sent to a server.
+
 ## Places only the night bus finds
 
 `HIDDEN` in logic.js: the funfair TUSENGRØSS and the graveyard VÅR FRESSERS. After every place on the night shift there is a chance (`HIDE_P`) that the bus turns into one of them; never two running, never the same one twice in a row, and the ordinary round carries on where it was. Decided one place ahead (`S.next`), so the song can be fetched in time. Models: `src/blender/nightshift.py` → `night_raw.glb` → `pack.cjs` → `assets/night.glb`, fetched by `loadNight()` once the night shift is open; materials shared with world.glb go by name and are swapped there. Music: `compose.py funfair graveyard` (s7, s8). `arrived()` plays the opening view. In the graveyard those who come from the side climb out of the ground. `?place=funfair` or `?place=graveyard` opens the night shift and starts it there.
