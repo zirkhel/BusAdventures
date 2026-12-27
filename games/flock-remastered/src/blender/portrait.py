@@ -89,7 +89,7 @@ def pose(rig, J, fn, ph, extra=None):
 PROPS = {}
 def prop(n):
     if not PROPS:
-        for f in (RAW, f'{ASSETS}/extra.glb'):
+        for f in (RAW, f'{ASSETS}/extra.glb', f'{OUT}/night_raw.glb'):
             was = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f)
             for o in set(bpy.data.objects)-was: o.hide_render = True; PROPS[o.name.split('.')[0]] = o
     o = PROPS[n].copy(); o.data = o.data.copy(); bpy.context.collection.objects.link(o); o.hide_render = False; return o
@@ -104,6 +104,8 @@ def gear(name, rig, J, how):
     if name == 'hunter': game(prop('rifle'), bone('chest'), (-.13,-.10,-.20), (0,0,-.62), 1.45, Matrix.Rotation(pi/2,4,'Y'))
     if name == 'tourist': game(prop('camera'), bone('handR'), (0,.07,0), k=1.25)
     if name == 'prepper' and how != 'plain': game(prop('molotov'), bone('handR'), (0,.06,0), k=1.55)
+    if name == 'ringmaster': game(prop('n_whip'), bone('handR'), (0,.07,0), (0,0,0), 1.35)
+    if name == 'bellringer': game(prop('n_bell'), UP, (.62,2.02,.52), (0,.3,.10), 1.35); [game(prop('n_link'), UP, (.60-.012*i,2.10+.105*i,.50-.01*i), (0,pi/2*(i%2),.1), 1.25) for i in range(9)]
     if name == 'gasser': game(prop('jerry'), bone('chest'), (0,.16,-.20))
     if name == 'guard': game(prop('shield'), UP, (.20,.70,.42), (0,-.12,.05))
     if name == 'courier': game(prop('bike'), UP)
@@ -111,10 +113,10 @@ def gear(name, rig, J, how):
     if name == 'ronin': game(prop('katana'), bone('handR'), (0,.06,0), k=1.12)
 
 def build(name, clip, ph, seed=None, extra=None, look=None, low=.92, vox=.0044):
-    J, sc, paint, tris, N = C.cast(name, True); c0 = J['head'].copy(); enlarge(sc, J); eyes = [(c0+(c-c0)*1.12, r*1.12) for c, r in C.EYES] or [(q.c.copy(), float(q.s[0])*1.02) for q in sc.P if sc.mats[q.mat] == 'eye']; paint.eyes = []; paint.mouth = J['head']+V(0,-.09,.015); dead = name in ('walker','walker2','walker3','runner','runner2','brute','crawler','inspector','guard','bride','boss')
+    J, sc, paint, tris, N = C.cast(name, True); c0 = J['head'].copy(); enlarge(sc, J); eyes = [(c0+(c-c0)*1.12, r*1.12) for c, r in C.EYES] or [(q.c.copy(), float(q.s[0])*1.02) for q in sc.P if sc.mats[q.mat] == 'eye']; paint.eyes = []; paint.mouth = J['head']+V(0,-.09,.015); dead = name in ('walker','walker2','walker3','runner','runner2','brute','crawler','inspector','guard','bride','boss','ringmaster','bellringer')
     if look: paint.pal.update(look)
-    pts = np.array(list(J.values())); big = 1.4 if name in ('brute','guard') else 2.1 if name == 'boss' else 1.35 if name == 'bride' else 1.15; lo = pts.min(0)-V(.2,.38*big,.06); hi = pts.max(0)+V(.2,.36*big,.17); lo[2] = max(lo[2], low*J['top'][2]/1.8)
-    v, t = mesh_from(sc, lo, hi, .0085 if name == 'boss' else .0062 if name in ('brute','bride') else vox); f = J['head']+(J['top']-J['head'])*.4; p, t = finer(sc, v, t, f, .19 if vox < .0045 else .15)
+    pts = np.array(list(J.values())); big = 1.4 if name in ('brute','guard') else 2.1 if name in C.BOSSES else 1.7 if name == 'ringmaster' else 1.35 if name == 'bride' else 1.15; lo = pts.min(0)-V(.2,.38*big,.06); hi = pts.max(0)+V(.2,.36*big,.42 if name == 'ringmaster' else .24 if name == 'bellringer' else .17); lo[2] = max(lo[2], low*J['top'][2]/1.8)
+    v, t = mesh_from(sc, lo, hi, .0085 if name in C.BOSSES else .0062 if name in ('brute','bride','ringmaster') else vox); f = J['head']+(J['top']-J['head'])*.4; p, t = finer(sc, v, t, f, .19 if vox < .0045 else .15)
     D = np.concatenate([sc.label(sc.raw(p[i:i+100000])) for i in range(0,len(p),100000)]); col = np.zeros((len(p),3)); par = np.zeros((len(p),3)); kin = np.zeros((len(p),3)); ao = np.ones(len(p))
     for k, mat in enumerate(sc.mats):
         w = D == k
@@ -148,7 +150,7 @@ def hold(**t):
 B = lambda x, y, z: (x, y, z)
 VR = C.VARIANTS
 # who: [(figure, clip, phase, turn, x, y, hands, look, what he carries)], camera height, look height, distance, light behind, how far down to sculpt
-DEAD_ = C.FACES+('boss',)
+DEAD_ = C.FACES+('boss','ringmaster','bellringer')
 P1 = lambda n, turn, cz, lz, d, rim, ex=None, clip='rest', ph=.2, low=.80: ([(n, clip, ph, turn, 0, 0, ex, None, n)], cz, lz, d, rim, low)
 SHOT = dict(
   nurse=P1('nurse',-20,1.50,1.435,1.46,'#2fd0c0',hold(head=(-2,-5,14))), oldman=P1('oldman',16,1.53,1.460,1.60,'#8fa2c8',hold(head=(-6,4,-10))), raincoat=P1('raincoat',18,1.44,1.385,1.60,'#f0bd2c',hold(head=(-4,-6,-12))),
@@ -162,7 +164,8 @@ SHOT = dict(
   runner=([('runner','walk',.12,20,-.20,.05,None,None,''),('runner2','walk',.42,-14,.36,.60,None,None,'')],1.46,1.30,2.60,'#7aa0c8',.40),
   crawler=([('crawler','walk',.3,8,-.05,.35,None,None,'')],.90,.44,2.5,'#6fc97c',0), brute=([('brute','walk',.3,14,0,0,None,None,'')],1.72,1.58,3.1,'#6fc97c',.62), inspector=([('inspector','walk',.3,18,0,0,None,None,'')],1.62,1.52,2.2,'#6fc97c',.75),
   gasser=([('walker','walk',.25,34,-.02,0,None,VR['walker'][2],'gasser')],1.56,1.45,2.35,'#ff8a3a',.75), guard=([('guard','walk',.3,14,0,0,None,None,'guard')],1.62,1.50,2.3,'#5b9bea',.75),
-  courier=([('runner','ride',.1,46,0,0,None,VR['runner'][0],'courier')],1.30,1.00,4.3,'#5b9bea',0), couple=([('walker','walk',.2,4,-.27,.25,None,VR['walker'][1],''),('bride','walk',.5,-22,.26,-.05,None,None,'')],1.50,1.32,2.95,'#ff8ab0',.70), boss=([('boss','walk',.3,14,0,0,None,None,'')],2.02,1.83,3.9,'#ff9a3a',.62))
+  courier=([('runner','ride',.1,46,0,0,None,VR['runner'][0],'courier')],1.30,1.00,4.3,'#5b9bea',0), couple=([('walker','walk',.2,4,-.27,.25,None,VR['walker'][1],''),('bride','walk',.5,-22,.26,-.05,None,None,'')],1.50,1.32,2.95,'#ff8ab0',.70), boss=([('boss','walk',.3,14,0,0,None,None,'')],2.02,1.83,3.9,'#ff9a3a',.62),
+  ringmaster=([('ringmaster','idle',.05,16,.12,0,hold(R=((-.52,-.42,1.78),(-1,.3,-.7),(-.25,-.1,1)),head=(4,0,-14)),None,'ringmaster')],2.10,1.98,4.0,'#ff6ab4',.60), bellringer=([('bellringer','walk',.3,14,-.10,0,None,None,'bellringer')],2.12,1.86,4.6,'#7dff9a',.55))
 def shoot(name):
     who, cz, lz, dist, rim, low = SHOT[name]; bpy.ops.wm.read_factory_settings(use_empty=True); PROPS.clear(); n = 0
     for fig, clip, ph, turn, x, y, ex, look, kit in who:

@@ -438,6 +438,52 @@ def boss():
         plateb=('#e0c04a','#bd9c30',.5,0,'x'), chain=('#7d8085','#54575c',.4,1,'metal'), goggle=('#4a3d30','#2f261e',.5,.6,'metal'), strapb=('#1d1713','#120e0b',.8,0,'x'), cap=('#a3242c','#7d1a20',.85,0,'weave'), pipe=('#6d5a4c','#4a3a30',.6,.8,'metal'))
     return J, sc, painter(pal, [(0,-.45,1.55,.30,.8),(0,-.25,2.15,.10,.95),(-.7,0,1.2,.25,.9),(.7,0,1.2,.2,.8),(.1,-.45,1.2,.2,.7)], .06, eyeglow=1.5, veins=.8, rotten=.55, feet=.2), 14000, 1024
 
+def ringmaster():
+    """He kept the show going. Nobody has dared to tell him that the audience is dead."""
+    J = joints(1.32, 1.04, 1.10); J['head'] += V(0,-.03,0); J['top'] += V(0,-.03,0); sc = Sculpt(); hd = J['head']; c = J['chest']; h = J['hips']; q = lambda x,y,z: hd+V(x,y,z)*1.36
+    torso(sc, J, 'coat', 1.0, chest=1.10, k=.06); head(sc, J, s=1.36, gaunt=1, open_=1.7, jaw=.92, brow=1.3, nose=1.25)
+    for S, x in (('L',1),('R',-1)):
+        arm(sc, J, S, 'coat', 'coat', 1.22, cuff='glove'); hand(sc, J, S, 'glove', 1.45, claw=.45); leg(sc, J, S, 'pants', 'boot', 1.18); sc.cone('boot', 'shin'+S, J['kn'+S]+V(0,.0,-.06), J['an'+S]+V(0,0,.02), .088, .070, .01); sc.torus('gold', 'shin'+S, J['kn'+S]+V(0,0,-.05), (.090,.090,1), .010, .003)
+        sc.cone('coat', [('hips',.6),('thigh'+S,.4)], h+V(x*.09,.10,.04), h+V(x*.17,.24,-.70), .125, .085, .03, sq=(1,.45,1)); sc.cone('coat', [('hips',.65),('thigh'+S,.35)], h+V(x*.165,.01,.06), h+V(x*.215,.08,-.52), .095, .070, .035, sq=(.62,1.25,1)); sc.cone('gold', [('hips',.65),('thigh'+S,.35)], h+V(x*.185,-.105,.03), h+V(x*.235,-.005,-.50), .010, .009, .003)      # the skirts and the tails of the coat, edged with braid
+        sc.ell('pants', [('hips',.7),('thigh'+S,.3)], h+V(x*.070,-.014,-.030), (.135,.152,.135), .05); f = J['an'+S]; t_ = J['to'+S]; sc.cone('boot', 'foot'+S, f+V(0,.02,-.035), t_+V(0,-.05,.028), .070, .062, .02, sq=(1,1,.85)); sc.ell('boot', 'foot'+S, f+V(0,.03,-.02), (.070,.080,.075), .03)
+        sc.torus('gold', [('chest',.35),('uarm'+S,.65)], J['sh'+S]+V(x*.02,0,.055), (.105,.10,1), .024, .006, R=(0,x*20,0)); [sc.cone('gold', 'uarm'+S, J['sh'+S]+V(x*.02+.105*cos(a),.10*sin(a),.05-.03*x*cos(a)), J['sh'+S]+V(x*.03+.118*cos(a),.112*sin(a),-.035-.03*x*cos(a)), .011, .007, .003) for a in np.linspace(0,2*pi,13)[:-1]]
+        sc.torus('gold', 'farm'+S, on(J,'el'+S,'wr'+S,.72,(0,0,0)), (.075,.075,1), .012, .003, R=(0,x*45,0))
+        sc.box('lapel', 'chest', c+V(x*.085,-.146,.10), (.036,.010,.15), .006, R=(-5,x*14,x*-16), r=.008)
+    sc.torus('coat', [('neck',.5),('chest',.5)], J['neck']+V(0,.01,-.01), (.105,.105,1), .040, .015, R=(-14,0,0)); sc.torus('gold', [('neck',.5),('chest',.5)], J['neck']+V(0,.005,.035), (.108,.108,1), .009, .003, R=(-14,0,0)); sc.ell('vest', [('chest',.55),('spine',.45)], c+V(0,-.066,-.10), (.128,.112,.30), .01); [sc.ell('gold', 'chest' if i < 2 else 'spine', c+V(x*.038,-.168+.004*i,.10-i*.10), (.014,.009,.014), .002) for i in range(4) for x in (-1,1)]
+    [sc.cone('gold', 'chest', c+V(-.10,-.165,.12-i*.10), c+V(.10,-.165,.12-i*.10), .0085, k=.003) for i in range(3)]; sc.ell('bow', [('neck',.5),('chest',.5)], J['neck']+V(.055,-.115,-.02), (.050,.022,.036), .006, R=(0,18,0)); sc.ell('bow', [('neck',.5),('chest',.5)], J['neck']+V(-.055,-.115,-.02), (.050,.022,.036), .006, R=(0,-18,0)); sc.ell('gold', [('neck',.5),('chest',.5)], J['neck']+V(0,-.130,-.02), (.017,.014,.018), .003)
+    sc.torus('belt', 'hips', h+V(0,-.005,.10), (.205,.160,1), .024, .005); sc.box('gold', 'hips', h+V(0,-.172,.10), (.040,.012,.034), .003, r=.006)
+    # top hat, moustache with wax in it, hair
+    sc.cyl('hat', 'head', q(0,.012,.185), (.150,.160,.010), .008, R=(-7,4,0), r=.010); sc.cyl('hat', 'head', q(.006,.022,.262), (.136,.142,.105), .004, R=(-7,4,0), r=.012); sc.cyl('band', 'head', q(.001,.015,.212), (.141,.147,.026), .002, R=(-7,4,0), r=.006); sc.cyl('hat', 'head', q(.012,.031,.338), (.147,.153,.012), .010, R=(-7,4,0), r=.010)
+    for x in (-1,1):
+        P_ = [q(x*.006,-.104,.050),q(x*.040,-.106,.040),q(x*.076,-.088,.046),q(x*.096,-.082,.074),q(x*.084,-.086,.094)]; [sc.cone('hair','head',a,b,.0135-.0024*i,.0112-.0024*i,.004) for i, (a, b) in enumerate(zip(P_, P_[1:]))]; sc.cone('hair','head',q(x*.084,-.004,.15),q(x*.074,-.030,.045),.022,.012,.01)
+    sc.cone('hair','head',q(0,-.088,.004),q(0,-.100,-.045),.016,.004,.006); sc.ell('hair','head',q(0,.04,.12),(.112,.115,.10),.01)
+    bite(sc, 'uarmL', on(J,'shL','elL',.55,(.03,-.07,0)), .050, (.5,-1,0)); bite(sc, 'thighR', on(J,'hpR','knR',.45,(-.02,-.10,0)), .055)
+    sc.folds = {'coat': cloth(.0070, 8), 'pants': cloth(.0075, 9, seed=5), 'skin': fleshy(.0030, .0014), 'hair': lambda p,d: .004*noise(p*V(1,1,.3), 80, 2), 'gold': lambda p,d: .002*noise(p, 120, 3)}
+    pal = dict(skin=('#d9d8c4','#aeb49a',.5,0,'skin'), eye=('#ffdf5a','#ffb52a',.3,0,'eye'), mouth=('#5a0c12','#2c0709',.3,0,'x'), teeth=('#d8cc98','#a4935f',.4,0,'teeth'), nail=('#3d3a2c','#2a271c',.5,0,'x'), coat=('#b01622','#7c0d18',.72,0,'weave'), lapel=('#15131a','#0d0c11',.45,0,'x'), vest=('#e2d3a0','#b9a566',.7,0,'weave'), gold=('#e2b23c','#a87a22',.32,1,'metal'), bow=('#121117','#0b0a0e',.5,0,'x'), belt=('#141216','#0c0b0e',.45,0,'leather'),
+        pants=('#e4dcc6','#b8ad90',.85,0,'weave'), boot=('#121115','#08080a',.28,0,'leather'), sole=('#0e0d0c','#080807',.9,0,'x'), glove=('#ece8dc','#c2bca8',.75,0,'weave'), hat=('#17151d','#0d0c12',.42,0,'weave'), band=('#b01622','#7c0d18',.6,0,'x'), hair=('#1a1412','#0e0a09',.6,0,'hair'))
+    return J, sc, painter(pal, [(0,-.16,1.88,.09,.95),(.03,-.19,1.66,.13,.75),(.42,0,1.55,.10,.8),(-.6,-.03,1.2,.12,.9)], .045, eyeglow=1.5, veins=.7, rotten=.45, dirt=.30, feet=.2), 12000, 1024
+
+def bellringer():
+    """Rang for every funeral for forty years. Now they come when he rings."""
+    J = joints(1.40, 1.42, 1.22); J['chest'] += V(0,-.05,0); J['neck'] += V(0,-.17,-.10); J['head'] += V(0,-.29,-.07); J['top'] += V(0,-.31,-.09); sc = Sculpt(); hd = J['head']; c = J['chest']; h = J['hips']; q = lambda x,y,z: hd+V(x,y,z)*1.42
+    head(sc, J, s=1.42, gaunt=1, open_=1.7, jaw=1.25, brow=1.8, nose=1.2); torso(sc, J, 'robe', 1.36, belly=.9, chest=1.12, k=.08); sc.ell('robe', [('chest',.85),('neck',.15)], c+V(.05,.13,.20), (.30,.23,.25), .09)                         # the hump
+    for S, x in (('L',1),('R',-1)):
+        sc.ell('robe', [('chest',.5),('uarm'+S,.5)], J['sh'+S]+V(-x*.03,.02,.04), (.18,.16,.15), .06); arm(sc, J, S, 'robe', 'skin', 2.05, k=.05, rl=1.95); sc.cone('robe', 'farm'+S, J['el'+S], on(J,'el'+S,'wr'+S,.42,(0,0,-.02)), .130, .150, .02); hand(sc, J, S, s=2.0, claw=.4); leg(sc, J, S, "robe", "boot", 1.5)
+        sc.cone('robe', [('hips',.4),('thigh'+S,.6)], h+V(x*.08,0,.0), J['kn'+S]+V(x*.0,0,.0), .190, .205, .07); sc.cone('robe', [('thigh'+S,.35),('shin'+S,.65)], J['kn'+S], J['an'+S]+V(x*.02,.02,.20), .205, .225, .07); hz = J['an'+S][2]+.16
+        for i in range(11): a = i*2*pi/11; l = .05+.11*((i*7+(3 if x > 0 else 0))%6)/5; p_ = J['an'+S]; sc.cone('robe', 'shin'+S, V(p_[0]+x*.02+.185*cos(a),p_[1]+.02+.185*sin(a),hz+.05), V(p_[0]+x*.02+.205*cos(a),p_[1]+.02+.205*sin(a),hz-l), .055, .012, .025)
+        f = J['an'+S]; t_ = J['to'+S]; sc.cone('boot', 'foot'+S, f+V(0,.03,-.05), t_+V(0,-.09,.035), .095, .085, .03, sq=(1,1,.85)); sc.ell('boot', 'foot'+S, f+V(0,.03,-.02), (.090,.10,.085), .03)
+    # hood, thrown over the head and hanging down the back
+    sc.ell('hood', 'head', q(0,.030,.115), (.142,.150,.152), .015); sc.ell('hood', [('neck',.6),('chest',.4)], J['neck']+V(0,.07,.0), (.235,.20,.14), .05); sc.cone('hood', 'head', q(0,.10,.19), q(0,.22,.12), .085, .025, .04); sc.cut(q(0,-.135,.045), (.108,.150,.122), .015); head(sc, J, s=1.42, gaunt=1, open_=1.7, jaw=1.25, brow=1.8, nose=1.2); sc.torus('hood', 'head', q(0,-.080,.060), (.112,.128,1), .024, .014, R=(80,0,0))
+    # rope for a belt, keys, a chain across the chest, a rosary of teeth
+    sc.torus('rope', [('hips',.6),('spine',.4)], h+V(0,-.02,.13), (.315,.262,1), .027, .006); sc.cone('rope', 'hips', h+V(.10,-.30,.12), h+V(.13,-.33,-.30), .022, .018, .006); sc.ell('rope', 'hips', h+V(.13,-.33,-.32), (.032,.030,.045), .004); [sc.cone('iron', 'hips', h+V(-.16+.05*i,-.29,.06), h+V(-.18+.06*i,-.31,-.13), .009, .008, .002) for i in range(3)]; sc.torus('iron', 'hips', h+V(-.12,-.30,.08), (.045,.045,1), .009, .002, R=(90,0,0))
+    for i in range(17): t = i/16; p = c+V(lerp_(-.30,.30,t),-.245-.045*sin(pi*t),lerp_(.26,-.22,t)); sc.torus('iron', [('chest',.7),('spine',.3)], p, (.034,.022,1), .0095, .002, R=(90 if i%2 else 20,0,40))
+    [sc.cone('bone', 'chest', c+V(.17*sin(a),-.235-.03*cos(a),.19-.15*cos(a)), c+V(.175*sin(a),-.25-.03*cos(a),.155-.165*cos(a)), .015, .004, .003) for a in np.linspace(-1.2,1.2,9)]
+    bite(sc, 'farmR', on(J,'elR','wrR',.60,(0,-.075,.01)), .052, ribs=2); bite(sc, 'farmL', on(J,'elL','wrL',.62,(0,-.075,.0)), .046)
+    sc.folds = {'robe': cloth(.0120, 6), 'hood': cloth(.0080, 8), 'skin': fleshy(.0060, .002), 'rope': lambda p,d: .005*np.sin(p[:,2]*150+p[:,0]*90)}
+    pal = dict(skin=('#98a08c','#6c7462',.55,0,'skin'), eye=('#8dffb0','#58f08a',.3,0,'eye'), mouth=('#3c0a10','#1e0507',.3,0,'x'), teeth=('#c6b98a','#8a7a4e',.4,0,'teeth'), nail=('#2e2a1c','#1d1a10',.5,0,'x'), robe=('#4a3a2a','#30251a',.95,0,'weave'), hood=('#3a2d20','#241b12',.95,0,'weave'), boot=('#201913','#130f0b',.6,0,'leather'), sole=('#12100e','#0c0a09',.9,0,'x'), rope=('#b59a66','#8a7242',.95,0,'x'), iron=('#4c4f52','#2f3134',.5,.9,'metal'))
+    return J, sc, painter(pal, [(0,-.42,1.90,.14,.9),(0,-.30,1.55,.16,.7),(.75,0,1.25,.16,.8),(-.75,0,1.25,.16,.8)], .05, eyeglow=1.6, veins=.8, rotten=.65, dirt=.5, feet=.45), 14000, 1024
+lerp_ = lambda a, b, t: a+(b-a)*t
+
 # Same sculpt, other clothes: texture-only variants so no two walkers look alike.
 ROT = dict(skin=('#97ab88','#71876c',.5,0,'skin'), lip=('#5a2a2a','#3a1518',.4,0,'skin'), eye=('#ffe27a','#ffcf4a',.3,0,'dead'))
 VARIANTS = dict(soldier=[dict(ROT)], walker=[dict(jacket=('#7a5a34','#5c4226',.88,0,'plaid'), tie=('#3a4a3a','#28342a',.7,0,'x'), pants=('#454138','#343129',.9,0,'weave'), skin=('#a8ad92','#838a70',.55,0,'skin'), hair=('#8a7a5c','#675a42',.9,0,'hair')),
@@ -623,8 +669,8 @@ def prepper():
     pal = dict(SKINH, skin=('#cb9576','#ab7657',.62,0,'skin'), parka=('#8a7350','#66543a',.9,0,'weave'), cargo=('#4a4f41','#33372d',.92,0,'weave'), tape=('#b9bcbf','#8d9094',.4,.4,'x'), glove=('#2a2722','#191714',.7,0,'leather'), boot=('#2b2119','#19130e',.5,0,'leather'), strap=('#2a2b25','#1b1c18',.75,0,'weave'), pack=('#4d5a35','#364026',.9,0,'camo'), flap=('#5b693f','#404b2c',.88,0,'weave'), roll=('#d8652a','#ad4a1b',.85,0,'weave'), steel=('#b6bcc2','#868c93',.3,1,'metal'), wood=('#9a6b3c','#714b28',.8,0,'x'), red=('#b52a26','#8a1d1b',.45,.3,'x'), beard=('#8f8a80','#6a655c',.88,0,'hair'), foil=('#dfe4e8','#a9b0b7',.24,.9,'metal'), rubber=('#1c1e1c','#111311',.55,0,'x'), lens=('#d9b45a','#a8853a',.12,.3,'x'))
     return J, sc, painter(pal, dirt=.22, feet=.3), 9000, 1024
 
-CAST = dict(walker2=walker2, walker3=walker3, runner2=runner2, collector=collector, tourist=tourist, ronin=ronin, prepper=prepper, butcher=butcher, bouncer=bouncer, cop=cop, punk=punk, hunter=hunter, soldier=soldier, inspector=inspector, guard=guard, bride=bride, boss=boss, hero=hero, walker=walker, runner=runner, brute=brute, crawler=crawler, raincoat=raincoat, oldman=oldman, nurse=nurse)
-LIVING = ('hero','oldman','raincoat','nurse','butcher','bouncer','cop','punk','hunter','ronin','prepper','collector','tourist'); WOMEN = ('nurse','raincoat','ronin','walker2','runner2','bride'); plain_head = head
+CAST = dict(walker2=walker2, walker3=walker3, runner2=runner2, collector=collector, tourist=tourist, ronin=ronin, prepper=prepper, butcher=butcher, bouncer=bouncer, cop=cop, punk=punk, hunter=hunter, soldier=soldier, inspector=inspector, guard=guard, bride=bride, boss=boss, ringmaster=ringmaster, bellringer=bellringer, hero=hero, walker=walker, runner=runner, brute=brute, crawler=crawler, raincoat=raincoat, oldman=oldman, nurse=nurse)
+BOSSES = ('boss','bellringer'); LIVING = ('hero','oldman','raincoat','nurse','butcher','bouncer','cop','punk','hunter','ronin','prepper','collector','tourist'); WOMEN = ('nurse','raincoat','ronin','walker2','runner2','bride'); plain_head = head
 def more_nurse(sc, J): hd = J['head']; sc.ell('hair','head',hd+V(0,.012,.166),(.0875,.100,.0835),.006); [sc.cone('hair','head',hd+V(x*.074,-.030,.150),hd+V(x*.080,-.010,.085),.013,.006,.008) for x in (-1,1)]
 MORE_HAIR = dict(nurse=more_nurse)
 def cast(name, card=False):
@@ -634,9 +680,9 @@ if __name__ == '__main__':
     from animate import animate, stab
     for name in sys.argv[1:] or CAST:
         bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = 30
-        J, sc, paint, tris, N = cast(name); live = name in LIVING; tris = round(tris*1.2) if live else tris; enlarge(sc, J); paint.eyes = [q.c for q in sc.P if sc.mats[q.mat] == 'eye']; paint.mouth = J['head']+V(0,-.09,.015); pts = np.array(list(J.values())); big = 1.4 if name in ('brute','guard') else 2.1 if name == 'boss' else 1.35 if name == 'bride' else 1
-        lo = pts.min(0) - V(.2, .38*big, .06); hi = pts.max(0) + V(.2, .36*big, .17)
-        v, t = mesh_from(sc, lo, hi, .0105 if name == 'boss' else .0068 if name in ('brute','bride') else .0046 if live else .0056); ob = bl_mesh(name, v, t); reduce_unwrap(ob, tris, face=(J['head']+(J['top']-J['head'])*.36, np.linalg.norm(J['top']-J['head'])*.72, 1.75) if name in FACES or live else None, spare=.35 if live else 1); paint.tags = TAGS if name in DYED else None; paint.fresh = live
+        J, sc, paint, tris, N = cast(name); live = name in LIVING; tris = round(tris*1.2) if live else tris; enlarge(sc, J); paint.eyes = [q.c for q in sc.P if sc.mats[q.mat] == 'eye']; paint.mouth = J['head']+V(0,-.09,.015); pts = np.array(list(J.values())); big = 1.4 if name in ('brute','guard') else 2.1 if name in BOSSES else 1.7 if name == 'ringmaster' else 1.35 if name == 'bride' else 1
+        lo = pts.min(0) - V(.2, .38*big, .06); hi = pts.max(0) + V(.2, .36*big, .42 if name == 'ringmaster' else .24 if name == 'bellringer' else .17)
+        v, t = mesh_from(sc, lo, hi, .0105 if name in BOSSES else .0068 if name in ('brute','bride','ringmaster') else .0046 if live else .0056); ob = bl_mesh(name, v, t); reduce_unwrap(ob, tris, face=(J['head']+(J['top']-J['head'])*.36, np.linalg.norm(J['top']-J['head'])*.72, 1.75) if name in FACES or live else None, spare=.35 if live else 1); paint.tags = TAGS if name in DYED else None; paint.fresh = live
         emi = bake(sc, ob, N, paint, f'{OUT}/{name}'); ob.data.materials.append(material(name, f'{OUT}/{name}', emi, 1.6))
         for i, over in enumerate(VARIANTS.get(name, [])):
             keep = dict(paint.pal); paint.pal.update(over); paint.rot = .75 if name == 'soldier' else None; bake(sc, ob, N, paint, f'{OUT}/{name}_v{i}'); paint.pal.clear(); paint.pal.update(keep); paint.rot = None; Image.open(f'{OUT}/{name}_v{i}_col.jpg').resize((768,768)).save(f'{ASSETS}/{name}_{i+1}.webp', quality=82)

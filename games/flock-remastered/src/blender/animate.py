@@ -126,11 +126,14 @@ def animate(name, rig, J):
             for S,x in (('L',1),('R',-1)): P.chain(S,'arm',(-x*.9 if k>.5 else x*.9,-.7+.3*k,.2*(1-k)-.05),(-x*.6 if k>.5 else x*.4,-.8,-.1))
         A('walk', crawl, 1.0, 20); A('hit', hit, .4, 8, False); A('die', die, .8, 14, False)
     else:
-        run = name == 'runner'; bs = name == 'boss'; br = name in ('brute', 'boss'); gd = name == 'guard'; bd = name == 'bride'; ins = name == 'inspector'
+        run = name == 'runner'; bs = name in ('boss','ringmaster','bellringer'); rm = name == 'ringmaster'; br = name in ('brute', 'boss', 'bellringer'); gd = name == 'guard'; bd = name == 'bride'; ins = name == 'inspector'
         def walk(P, ph):
             if run:
                 P.torso((.02*S1(ph),0,-.09+.035*C1(ph*2,.18)),(17,0,9*S1(ph,.25)),(12,2*S1(ph),-9*S1(ph,.25)),(10,0,-9*S1(ph,.25)),(-6,0,0),(-30,7*S1(ph*2),6*S1(ph,.25))); gait(P,J,ph,.40,.30,.42,.8,heel=36)
                 for S,x,o in (('L',1,.25),('R',-1,.75)): s=S1(ph,o); P.chain(S,'arm',(x*(.62-.1*s),-.42-.45*s,-.45+.35*max(-s,0)),(x*.18,-.95,.25+.45*s),(-x*.2,-.8,-.45))
+            elif rm:                                                          # struts, chest out, whip hand high
+                P.torso((.03*S1(ph),0,-.05+.025*C1(ph*2,.1)),(-3,3*S1(ph),9*S1(ph,.25)),(-4,-2*S1(ph),-8*S1(ph,.25)),(-5,0,-8*S1(ph,.25)),(0,0,0),(-2,5*S1(ph),7*S1(ph,.25))); gait(P,J,ph,.34,.17,.58,1.0,toeout=12,heel=24)
+                P.chain('R','arm',(-.75,-.35+.1*S1(ph),.05),(-.15,-.55,.85)); s_=S1(ph,.25); P.chain('L','arm',(.42,-.55*s_+.05,-1),(.10,-.55*s_-.45,-1))
             elif br:
                 P.torso((.075*S1(ph),0,-.10+.03*C1(ph*2,.12)),(8,5*S1(ph),8*S1(ph,.25)),(8,-4*S1(ph),-7*S1(ph,.25)),(8,-5*S1(ph),-10*S1(ph,.25)),(0,0,0),(-16,4*S1(ph),8*S1(ph,.25))); gait(P,J,ph,.27,.12,.64,1.1,heel=14)
                 for S,x,o in (('L',1,.25),('R',-1,.75)): s=S1(ph,o); P.chain(S,'arm',(x*.72,-.38*s-.1,-1),(x*.10,-.42*s-.55,-1),(-x*.25,-.4,-1))
@@ -159,6 +162,9 @@ def animate(name, rig, J):
             a = S1(ph*2); P.torso((0,-.15,-.12),(22,0,0),(16,0,6*a),(12,0,8*a),(0,0,0),(-10+16*a,0,8*a)); P.feet('L',(J['anL'][0]*1.1,J['anL'][1]-.28,J['anL'][2])); P.feet('R',(J['anR'][0]*1.1,J['anR'][1]+.22,J['anR'][2]+.03),18)
             for S,x in (('L',1),('R',-1)): P.chain(S,'arm',(x*.3,-1,-.25+.1*a*x),(-x*.25,-1,-.35+.2*a*x))
         def idle(P, ph):
+            if rm:                                                             # waits for the applause
+                P.torso((.025*S1(ph),0,-.04),(-3,3*S1(ph),0),(-4,-2*S1(ph),3*S1(ph)),(-4,3*S1(ph),0),(0,0,0),(-2,5*S1(ph,.2),14*S1(ph,.1))); [P.feet(S,(J['an'+S][0]*1.25,J['an'+S][1]+x*.05,J['an'+S][2])) for S,x in (('L',1),('R',-1))]
+                P.chain('R','arm',(-.75,-.35,.05+.05*S1(ph)),(-.15,-.55,.85)); P.chain('L','arm',(.75,-.15,-.75),(-.75,-.5,-.35)); return
             P.torso((.03*S1(ph),0,-.05),(3,4*S1(ph),0),(8,-3*S1(ph),4*S1(ph)),(12,5*S1(ph),0),(4,-6,0),(16,-14+6*S1(ph,.2),6*S1(ph))); [P.feet(S,(J['an'+S][0]*1.1,J['an'+S][1]+x*.06,J['an'+S][2])) for S,x in (('L',1),('R',-1))]
             for S,x in (('L',1),('R',-1)): P.chain(S,'arm',(x*.22,-.1+.05*S1(ph),-1),(x*.05,-.3,-1))
         if bs:
@@ -167,6 +173,14 @@ def animate(name, rig, J):
                 y = keys(ph,[(0,(-.95,-.45,1.2)),(.45,(-.95,.55,2.45)),(.62,(-.45,-1.35,1.25)),(1,(-.95,-.45,1.2))]); P.ik('R','arm',y,(-1,.4,-.4)); P.chain('L','arm',(.8,-.5*k-.4,-.7),(.3,-.7,-.5))
             def roar(P, ph):
                 k = keys(ph,[(0,0.),(.25,1.),(.75,1.),(1,0.)]); t = S1(ph*9)*k; P.torso((0,-.05*k,-.10),(10*k,0,0),(12-24*k,0,2*t),(8-18*k,0,2*t),(0,0,0),(-14-22*k,0,5*t)); [P.feet(S,(J['an'+S][0]*1.35,J['an'+S][1]+x*.1,J['an'+S][2])) for S,x in (('L',1),('R',-1))]; [P.chain(S,'arm',(x*(.6+.5*k),-.3+.4*k,-1+.8*k),(x*.5,-.6,-.6+1.2*k)) for S,x in (('L',1),('R',-1))]
+            def whip(P, ph):                                                # winds up behind the head, cracks it over them
+                k = keys(ph,[(0,0.),(.38,1.),(.52,-1.),(.72,-.6),(1,0.)]); P.torso((0,.07*k,-.10),(4-9*k,0,-22*k),(4-10*k,0,-20*k),(4-10*k,0,-20*k),(0,0,0),(-6+6*k,0,30*k)); P.feet('L',(J['anL'][0]*1.2,J['anL'][1]-.26,J['anL'][2])); P.feet('R',(J['anR'][0]*1.2,J['anR'][1]+.24,J['anR'][2]),14)
+                P.chain('R','arm',keys(ph,[(0,(-.7,-.4,.1)),(.38,(-.55,.55,.9)),(.52,(-.35,-1,.35)),(.72,(-.2,-1,-.1)),(1,(-.7,-.4,.1))]),keys(ph,[(0,(-.15,-.55,.85)),(.38,(-.1,.8,.6)),(.52,(-.1,-1,.05)),(.72,(.1,-1,-.35)),(1,(-.15,-.55,.85))])); P.chain('L','arm',(.75,-.3,-.1+.4*k),(.5,-.6,.2+.4*k))
+            def toll(P, ph):                                                # heaves the bell over his head with both arms and lets it come down
+                y = keys(ph,[(0,(-.40,-.55,1.05)),(.22,(-.55,-.10,1.20)),(.46,(-.18,-.05,2.62)),(.60,(-.10,-1.05,1.15)),(.80,(-.10,-1.02,1.05)),(1,(-.40,-.55,1.05))]); k = keys(ph,[(0,0.),(.22,.3),(.46,-1.),(.60,1.),(.80,.9),(1,0.)]); P.torso((0,-.12*max(k,0),-.12-.12*max(k,0)),(10+18*k,0,0),(10+16*k,0,0),(6+12*k,0,0),(0,0,0),(-12-20*k,0,0)); P.feet('L',(J['anL'][0]*1.3,J['anL'][1]-.24,J['anL'][2])); P.feet('R',(J['anR'][0]*1.3,J['anR'][1]+.22,J['anR'][2]),8)
+                P.ik('R','arm',y,(-1,.4,-.3)); P.ik('L','arm',(y[0]+.20,y[1]+.04,y[2]-.06),(1,.4,-.3))
+            if rm: A('whip', whip, 1.15, 22, False)
+            if name == 'bellringer': A('toll', toll, 1.45, 28, False)
             A('throw', throw, 1.0, 18, False); A('roar', roar, 1.7, 30, False)
         if run:                                                              # the courier, on his bike
             def ride(P, ph):
