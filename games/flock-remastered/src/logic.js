@@ -61,14 +61,14 @@ export const onEvent = fn => { emit = fn; };
 // Solid things in the street (cars, buses). The scenery answers solid(lane, z); nobody walks through one.
 let solid = () => false;
 export const setSolid = fn => { solid = fn; };
-const wall = (k, a, b) => { for (let z=a;;z+=.4){ if (solid(k, Math.min(z,b))) return true; if (z >= b) return false; } };
+const wall = (k, a, b) => { for (let z=a;;z+=.2){ if (solid(k, Math.min(z,b))) return true; if (z >= b) return false; } };
 const around = (k, a, b, taken) => S.lanes.filter(n => n !== k && !wall(n, a, b) && !(taken && taken(n))).sort((x,y) => Math.abs(x-k)-Math.abs(y-k) || Math.abs(x-2)-Math.abs(y-2))[0];
 function clearOfCars(){
   if (S.over || S.done) return;
   if (wall(S.kol, -1.1, .55)){ const n = around(S.kol, -1.1, .55); if (n !== undefined){ S.kol = n; emit('bump'); gather(); } }
-  for (const z of S.z){ const at = depthZ(z.d); if (z.død || at > 1.2 || !wall(z.kol, at-.3, at+2.2)) continue; const n = around(z.kol, at-.3, at+2.2, k => S.z.some(q => q !== z && !q.død && q.kol === k && Math.abs(q.d-z.d) < .10)) ?? around(z.kol, at-.3, at+2.2); if (n !== undefined && Math.abs(n-z.kol) <= 2){ z.home ??= z.kol; z.kol = n; } }
+  for (const z of S.z){ const at = depthZ(z.d); if (z.død || at > 1.2 || !wall(z.kol, at-.3, at+3.2)) continue; const n = around(z.kol, at-.3, at+3.2, k => S.z.some(q => q !== z && !q.død && q.kol === k && Math.abs(q.d-z.d) < .10)) ?? around(z.kol, at-.3, at+3.2) ?? around(z.kol, at-.3, at+2.2); if (n !== undefined && Math.abs(n-z.kol) <= 2){ z.home ??= z.kol; z.kol = n; z.moved = S.elapsed; } }
   // round the car and back out again, so they do not all end up in the middle
-  for (const z of S.z){ if (z.død || z.home === undefined) continue; if (z.home === z.kol){ z.home = undefined; continue; } const at = depthZ(z.d), n = z.kol+Math.sign(z.home-z.kol); if (at > -5 || !S.lanes.includes(n) || wall(n, at-1.6, at+4.6) || S.z.some(q => q !== z && !q.død && q.kol === n && Math.abs(q.d-z.d) < .10)) continue; z.kol = n; }
+  for (const z of S.z){ if (z.død || z.home === undefined) continue; if (z.home === z.kol){ z.home = undefined; continue; } const at = depthZ(z.d), n = z.kol+Math.sign(z.home-z.kol); if (at > -5 || S.elapsed-z.moved < 1300 || !S.lanes.includes(n) || wall(n, at-1.6, at+6.5) || S.z.some(q => q !== z && !q.død && q.kol === n && Math.abs(q.d-z.d) < .10)) continue; z.kol = n; z.moved = S.elapsed; }
   for (const z of S.z) if (z.type === 'bride' && !z.død){ const m = S.z.find(q => q.id === z.mate && !q.død); if (m && m.kol === z.kol && Math.abs(m.d-z.d) < .13) z.d = Math.max(-.2, m.d-.13); }   // one lane only: she walks behind him
   for (const d of S.drop){ const at = depthZ(d.d); if (at < -4 && wall(d.kol, at-.7, at+.7)){ const n = around(d.kol, at-.7, at+.7); if (n !== undefined) d.kol = n; } }
 }
