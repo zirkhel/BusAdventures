@@ -75,7 +75,7 @@ def main():
     k = K('e_heap'); r2 = np.random.default_rng(8); k.lathe([(1.9,0),(1.5,.35),(.9,.62),(0,.75)],'tileD',n=11)
     for i in range(26): a, d = r2.uniform(0,6.28), r2.uniform(.2,1.75); k.at(d*cos(a),d*sin(a),.62*(1-d/2)+r2.uniform(0,.2),r2.uniform(0,3),1,r2.uniform(-.7,.7),r2.uniform(-.7,.7)); q = i%6; k.box((0,0,.12), [(.62,.24,.42),(.9,.10,.30),(.40,.40,.40),(1.5,.09,.09),(.5,.34,.16),(.28,.28,.55)][q], ['brown','oslo','tile','rust','teal','stone'][q], b=.02)
     k.at(-.5,.1,.45,.4,1,.28,.12); k.box((0,0,.85), (.14,.10,1.9), 'stoneL', b=.015); k.box((0,0,1.35), (.85,.10,.14), 'stoneL', b=.015); k.at(.8,-.3,.5,-.5,1,-.5,.35); [k.tube((x,0,0),(x,0,2.3),.04,'steelg',n=6) for x in (-.5,.5)]; k.box((0,0,2.0), (1.1,.05,.5), 'bluep', b=.01); k.box((0,-.03,2.0), (.9,.01,.30), 'cream'); k.at(); k.done()
-    alone('lb_body', piece('lbody')); alone('lb_upper', piece('lupper')); alone('lb_fore', piece('lfore'))
+    alone('lb_body', piece('lbody')); alone('lb_upper', piece('lupper')); alone('lb_fore', piece('lfore')); alone('lb_curl', piece('lcurl'))
 if __name__ == '__main__':
     N_.paltex_(); bpy.ops.wm.read_factory_settings(use_empty=True); main(); print({o.name: sum(len(p.vertices)-2 for p in o.data.polygons) for o in bpy.data.objects})
     bpy.ops.export_scene.gltf(filepath=f'{OUT}/end_raw.glb', export_format='GLB', export_image_format='WEBP', export_image_quality=84, export_yup=True)

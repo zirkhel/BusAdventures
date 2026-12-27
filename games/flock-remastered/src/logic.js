@@ -53,9 +53,11 @@ export const ALL = ['oldman','raincoat','nurse','butcher','bouncer','cop','punk'
 // How often a seat goes to each kind, in per cent. Never two legendary ones on the same bus.
 export const RANK = { oldman:'COMMON', raincoat:'COMMON', nurse:'COMMON', collector:'COMMON', tourist:'COMMON', butcher:'RARE', bouncer:'RARE', cop:'RARE', punk:'RARE', hunter:'RARE', ronin:'LEGENDARY', prepper:'LEGENDARY', ninja:'LEGENDARY' }, ODDS = { COMMON:55, RARE:37, LEGENDARY:8 };
 // What the player still lacks makes itself a little easier to find the longer he looks. need: names, dry: places since the last hidden one, miss: visits without the boss, legend: trips without a legendary passenger.
+// The victory lap: legends in every seat, the crossbow in hand from the first step and in every other crate, BACKUP in half the time.
+let lap = false; export const setLap = on => { lap = on; };
 export const LUCK = { need:new Set(), dry:0, miss:{}, legend:0 }; const wants = n => LUCK.need.has(n);
 export function draw(from, on = []){
-  const p = from.filter(n => !on.includes(n) && !(RANK[n] === 'LEGENDARY' && on.some(q => RANK[q] === 'LEGENDARY'))), kinds = Object.keys(ODDS).filter(k => p.some(n => RANK[n] === k)), odds = k => ODDS[k]+(k === 'LEGENDARY' && p.some(n => RANK[n] === k && wants('f:'+n)) ? Math.min(14, LUCK.legend*2) : 0); let r = Math.random()*kinds.reduce((a,k) => a+odds(k), 0), kind = kinds[0];
+  const p = from.filter(n => !on.includes(n) && (lap || !(RANK[n] === 'LEGENDARY' && on.some(q => RANK[q] === 'LEGENDARY')))), kinds = Object.keys(ODDS).filter(k => p.some(n => RANK[n] === k)), odds = k => ODDS[k]*(lap && k === 'LEGENDARY' ? 24 : 1)+(k === 'LEGENDARY' && p.some(n => RANK[n] === k && wants('f:'+n)) ? Math.min(14, LUCK.legend*2) : 0); let r = Math.random()*kinds.reduce((a,k) => a+odds(k), 0), kind = kinds[0];
   for (const k of kinds){ kind = k; if ((r -= odds(k)) < 0) break; } let q = p.filter(n => RANK[n] === kind); const w = q.filter(n => wants('f:'+n)); if (w.length && Math.random() < .5) q = w; return q[Math.random()*q.length|0] || null;
 }
 export const crew3 = from => { const o = []; for (let i=0;i<3;i++){ const n = draw(from, o); if (n) o.push(n); } return o.sort(() => Math.random()-.5); };
@@ -97,7 +99,7 @@ export function reset(lv, folk, total = 0, diff = 0){
         hitStop:0, killTimes:[], goreUntil:0, score:0, total, tick:0, meter:0, nesteZ:4, nesteDrop:44, hugg:0, rifleAmmo:0, rifleCd:0, shells:0, shotCd:0, flares:0, flareCd:0, volts:0, voltCd:0, signT:0, flung:null, wave:null, numb:0, host:null, prize:null, shot:null, guns:[], berserk:0, intro:4, pressure:0,
         interval:L.iv[0], over:false, done:false, acc:0, road:0, walk:1, phase:'walk', holdT:0, folk:folk || Object.fromEntries(FOLK.map(f => [f,'ok'])), copT:7000, copShot:null, starT:3000, star:null, molT:5000, mol:null, fire:null, fetch:null, flashT:9000, flash:null, bolts:0, boltCd:0, bolt:null, mini:0, miniCd:0, miniZ:null, held:null, charge:0, bus:null, slow:0, pass:false,
         tossT:24000, boss:null, nextLightning:20000+R()*20000 };
-  S.lanes = L.lanes; if (aboard('butcher')) S.pass = true; if (L.night){ if (ready && first) S.theme = first; ahead(); host(); }
+  S.lanes = L.lanes; if (lap){ S.guns = ['xbow']; S.bolts = XBOW.bolts; } if (aboard('butcher')) S.pass = true; if (L.night){ if (ready && first) S.theme = first; ahead(); host(); }
   return S;
 }
 export const liv = () => FOLK.filter(f => S.folk[f] !== 'lost').length;
@@ -134,7 +136,7 @@ function spawnPair(){
 }
 
 // ── consequences ───────────────────────────────────────────────────────────
-function charge(n){ if (S.L.alone) return; const was = S.charge; if (aboard('punk')) n *= 1.5; S.charge = Math.min(FULL, S.charge+n); if (was < FULL && S.charge >= FULL) emit('charged'); }
+function charge(n){ if (S.L.alone) return; if (lap) n *= 2; const was = S.charge; if (aboard('punk')) n *= 1.5; S.charge = Math.min(FULL, S.charge+n); if (was < FULL && S.charge >= FULL) emit('charged'); }
 function kill(z, how){
   if (z.død) return; z.død = true;
   S.killTimes = S.killTimes.filter(t => S.elapsed-t <= 5000); const end = S.boss && S.boss.hp <= 0; if (!end) S.killTimes.push(S.elapsed);   // the bus counts like any other weapon, except that it does not fill its own BACKUP
@@ -169,7 +171,7 @@ const DROP_GAP = [104, 128, 146];
 function loot(){
   if (S.prize){ const p = S.prize; S.prize = null; return p; }
   if (wish && !S.wished){ S.wished = true; return wish; }
-  const t = [...Object.entries(LOOT[S.L.name]), ...(xbow ? [['xbow', XBOW.odds]] : [])].filter(([k]) => k !== S.lastLoot && !(k === 'rifle' && S.rifled === S.leg+1) && !(k === 'kniv' && S.pass) && !(k === 'stopp' && S.charge >= FULL)); const w_ = (n, p) => wants('p:'+n) ? p*(p < 6 ? 3 : 1.7) : p; let r = R()*t.reduce((a,[n,p]) => a+w_(n,p), 0), k = t[0][0];
+  const t = [...Object.entries(LOOT[S.L.name]), ...(xbow || lap ? [['xbow', XBOW.odds*(lap ? 2 : 1)]] : [])].filter(([k]) => k !== S.lastLoot && !(k === 'rifle' && S.rifled === S.leg+1) && !(k === 'kniv' && S.pass) && !(k === 'stopp' && S.charge >= FULL)); const w_ = (n, p) => wants('p:'+n) ? p*(p < 6 ? 3 : 1.7) : p; let r = R()*t.reduce((a,[n,p]) => a+w_(n,p), 0), k = t[0][0];
   for (const [n,p] of t){ k = n; if ((r -= w_(n,p)) < 0) break; } S.lastLoot = k; if (k === 'rifle') S.rifled = S.leg+1; return k;
 }
 // One gun at a time: the one in his hands is emptied before the next comes out, in the order they were picked up.
@@ -274,7 +276,7 @@ function step(){
   if (S.tick >= S.nesteDrop && S.phase === 'walk' && S.L.len-S.road > 16){
     let t = liv() < 3 && S.folk.nurse === 'ok' && !S.healed && R() < .5 ? (S.healed = S.lv !== 'night', 'liv') : loot();
     const busy = new Set([...S.z.filter(z => z.d < .1), ...S.drop.filter(d => d.d < .15)].map(z => z.kol)), free = S.lanes.filter(k => !busy.has(k)); if (free.length) lay(t, 123, pick(free));
-    S.nesteDrop = S.tick+DROP_GAP[S.diff]+Math.floor(R()*48);
+    S.nesteDrop = S.tick+DROP_GAP[S.diff]*(lap ? .62 : 1)+Math.floor(R()*48);
   }
   if (S.tick >= S.nesteZ){ spawnPair(); const [a,b] = S.L.next, cut = Math.floor(S.pressure*(S.L.night ? 7 : 5)), k = S.phase === 'boss' ? (S.boss?.kind === 'bellringer' ? 3.6 : S.boss?.kind === 'lastbus' ? S.L.press : 2.1) : S.phase === 'hold' ? .82 : 1; S.nesteZ = S.tick+Math.max(9, Math.round((a-cut+Math.floor(R()*(b-a)))*k*S.gap)); }
 }

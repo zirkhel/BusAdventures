@@ -50,7 +50,7 @@ Night bus: `nightSong()` gives each place its own tune. The dead speak through `
 
 ## Stars, luck and the copy
 
-Five stars on the front page (`STARS` in main.js): home, the three bosses, all the cards, Terminus and Rampage. The last one is not built yet. Everything counts per grade, and a harder grade covers the easier ones: beating both night bosses unlocks The Ninja (`ninjaOn()`) and opens Terminus, Terminus can be retried until cleared and gives the crossbow, and Rampage is the easy victory lap afterwards with all of it.
+Five stars on the front page (`STARS` in main.js): home, the three bosses, all the cards, Terminus and Rampage. Everything counts per grade, and a harder grade covers the easier ones: beating both night bosses unlocks The Ninja (`ninjaOn()`) and opens Terminus, Terminus can be retried until cleared and gives the crossbow, and Rampage is the easy victory lap afterwards with all of it.
 
 The Ninja (`?crew=ninja` for testing): `STAR`, `SAVE` and `picker()` in logic.js. He is only downloaded when he can be on board, and his card is not part of the cards star. `hue` (`nis-hue`) holds the hardest grade each card, boss and finished trip has been done on: 0 easy, 1 normal, 2 hard. A star takes the lowest of what is in it, so changing the grade never spoils anything. `KEEP` (`nis-star`) is the best each star has been and never goes down. Saves from before the stars count for the hardest grade that was played.
 
@@ -64,7 +64,11 @@ The crossbow (`XBOW`, `bolt()` in logic.js; `?boost=xbow` for testing) is only a
 
 `END` in logic.js, level `'end'`, theme `terminus`, song s9. Opens on a grade when the trip home and both night bosses are done on it (`endOn()`), or with `?place=terminus` for testing. The Ninja is always along, there is no BACKUP (`alone`), and a lost run starts Terminus again, not stop 1. `fast`, `press`, `next` and `iv` set how hard it is; a test player who reacts in an eighth of a second should win about half on Normal and Hard.
 
-The Last Bus (`KINDS.lastbus`): tyres, then from two thirds the horn that sets everyone running, and from one third the fists. It has no skeleton: `LastBus` in main.js moves a body and two arms of two parts by hand and answers to the same calls as an Actor. Sculpted in `lastbus.py`, the rest of the place in `terminus.py`; both end up in `end.glb`, which is only fetched when Terminus is open. Winning writes `hue['w:terminus']`, which puts the crossbow in the crates.
+The Last Bus (`KINDS.lastbus`): it spits out curled-up passengers (`lb_curl`, a tyre in the rules) to be batted back, then from two thirds the horn that sets everyone running, and from one third the fists. It has no skeleton: `LastBus` in main.js moves a body and two arms of two parts by hand and answers to the same calls as an Actor. Sculpted in `lastbus.py`, the rest of the place in `terminus.py`; both end up in `end.glb`, which is only fetched when Terminus is open. Winning writes `hue['w:terminus']`, which puts the crossbow in the crates.
+
+## Rampage
+
+The victory lap (`lap` in main.js and logic.js, `goLap()`, `?place=rampage` for testing). Opens on a grade when Terminus is cleared on it. All five stops from the start with The Ninja, mostly legendary company, the crossbow in hand at every stop and in many crates, and BACKUP at double speed. It is meant to be easy: the test player finishes every time. The scores are kept apart from the ordinary trips (`ram0` to `ram2`), cards and records are not reset, and finishing writes `hue['w:rampage']` for the last star.
 
 ## Places only the night bus finds
 

@@ -73,7 +73,16 @@ def fore():
     a = np.array((.40,-.20,-1.30)); b = a+np.array((.30,-.26,-.10)); c = b+np.array((-.02,-.26,-.22)); s.cone('limb',X,tuple(a),tuple(b),.125,.10,.08); s.cone('limb',X,tuple(b),tuple(c),.098,.068,.03); s.cone('bone',X,tuple(c),tuple(c+np.array((-.05,-.12,-.18))),.055,.006,.012)
     s.folds = folds_(); return s, (-1.0,-1.25,-2.75),(1.0,.55,.42), .0165, 3400, 768, wear(PALA,1.0,dirt=.5,art=flesh), []
 
-ALL = dict(lbody=body, lupper=upper, lfore=fore)
+def curl():
+    """What it spits: a passenger rolled up into a ball, still holding on to his knees. Centre in the middle, about a metre across."""
+    s = Sculpt(); s.ell('clothB',X,(0,.10,.02),(.30,.33,.36),.10); s.cone('clothB',X,(0,.30,-.18),(0,.22,.26),.24,.22,.10); s.cone('clothB',X,(0,.18,.30),(0,-.02,.42),.13,.09,.08); [s.cone('limb',X,(0,.34,-.22+.09*i),(0,.36,-.18+.09*i),.030,k=.04) for i in range(6)]
+    for x in (-1,1):
+        s.cone('clothA',X,(x*.13,.16,-.34),(x*.17,-.36,-.06),.125,.100,.06); s.cone('clothA',X,(x*.17,-.36,-.06),(x*.13,-.20,-.44),.095,.068,.03); s.ell('rubber',X,(x*.13,-.27,-.47),(.062,.14,.052),.02); s.ell('limb',X,(x*.17,-.41,-.04),(.075,.06,.075),.03)
+        s.cone('clothB',X,(x*.27,.12,.26),(x*.38,-.18,.10),.085,.070,.05); s.cone('limb',X,(x*.38,-.18,.10),(x*.10,-.46,-.10),.052,.038,.02); s.ell('limb',X,(x*.06,-.48,-.11),(.055,.040,.050),.02); [s.cone('limb',X,(x*.03,-.50,-.08-.028*i),(-x*.075,-.475,-.07-.032*i),.0135,.010,.006) for i in range(4)]
+    head(s,(0,-.16,.40),1.55,(0,-1,-.28)); s.cone('flesh',X,(-.28,.05,.30),(.05,-.38,.22),.030,.020,.03); s.cone('flesh',X,(.30,.10,-.1),(-.10,-.47,-.24),.034,.018,.03); s.ell('flesh',X,(.18,.24,.18),(.16,.14,.18),.08)
+    s.folds = folds_(); return s, (-.62,-.72,-.66),(.62,.60,.76), .0115, 1500, 512, wear(PALA,.8,dirt=.5,art=flesh), []
+
+ALL = dict(lcurl=curl, lbody=body, lupper=upper, lfore=fore)
 if __name__ == '__main__':
     for n in sys.argv[1:] or ALL:
         t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); s, lo, hi, vox, tris, N, paint, more = ALL[n](); v, t = mesh_from(s, np.array(lo,float), np.array(hi,float), vox); ob = bl_mesh(n, v, t); m_ = ob.modifiers.new('w','WELD'); m_.merge_threshold = vox*.12; activate(ob); bpy.ops.object.modifier_apply(modifier='w')
