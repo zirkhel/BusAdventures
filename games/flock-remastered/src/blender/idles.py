@@ -62,6 +62,12 @@ def habits(name, rig, J):
         else:                                                                # the tourist finds an angle: down in the knees, tries it upright too
             y = keys(ph,[(0,0.),(.2,-1.),(.45,-1.),(.62,1.),(.85,1.),(1,0.)]); body(P, yaw=30*y, head=(0,0,8*y), lift=0, pit=3*k, r=mixt(R,(T(-.05,-.27,1.53*h),T(-1,.2,-.8),T(.1,-1,.1)),k), l=mixt(L,(T(.07,-.27,1.52*h),T(1,.2,-.8),T(-.5,-.8,.2)),k))
     action(rig, J, name+'|rest', rest, 4.4, 16); action(rig, J, name+'|look', look, 3.4, 20, False); action(rig, J, name+'|habit', habit, {'raincoat':1.5,'ronin':3.4,'punk':3.0,'hero':3.4}.get(name,3.2), 40 if name in ('punk','raincoat','bouncer') else 24, False)
+    if name not in ('hero','cop','ronin'):                                      # frightened in three more ways than hands on the head. Only the upper half is used: the legs go on walking
+        # they are seen from behind, so each has an outline of its own: an arm thrown out, a back bent double, an arm pointing the other way
+        def ward(P, ph): t = sin(6*pi*ph); body(P, yaw=20, pit=-5, head=(3+1.5*t,12,-32), l=(T(.47,-.34,(1.42+.014*t)*h),T(.4,.8,-.8),T(.25,-.35,1)), r=R if name in ('bouncer','collector','tourist') else (T(-.06,-.25,1.18*h),T(-1,.6,-.8),T(.5,-.4,.5)))
+        def gasp(P, ph): t = sin(4*pi*ph); body(P, sp=15, pit=11+1.0*t, head=(4,0,6*sin(2*pi*ph)), l=(T(.05,-.36,1.27*h+.004*t),T(.8,.5,-1),T(-.55,.05,.8)), r=R if name in ('bouncer','tourist') else (T(-.05,-.37,1.25*h+.004*t),T(-.8,.5,-1),T(.55,.05,.8)))
+        def point(P, ph): t = sin(6*pi*ph); body(P, yaw=-16, sp=2, pit=-2+2*t, head=(-6,-6,-20), r=(T(-.50,-.36-.03*t,(1.46+.012*t)*h),T(-.3,.8,-.8),T(-.62,-.75,.12)), l=(T(.27,-.06,1.02*h),T(1,.7,0),T(-.6,-.1,-.5)))
+        action(rig, J, name+'|ward', ward, 1.3, 12); action(rig, J, name+'|gasp', gasp, 1.7, 14); action(rig, J, name+'|point', point, 1.1, 12)
     if name == 'hero':
         def gunrest(P, ph): body(P, sway=.55+.45*S1(ph,.1), sp=1.1*S1(ph*2), head=(1.5*S1(ph,.3),0,9*S1(ph,.55)), r=(T(-.13,-.26,1.02),T(-1,.5,-.9),T(.42,-.75,-.75)), l=(T(.10,-.47,.86),T(1,.2,-1),T(-.6,-.8,.1)))
         action(rig, J, 'hero|gunrest', gunrest, 4.4, 16)
