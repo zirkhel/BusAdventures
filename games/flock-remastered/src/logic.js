@@ -11,7 +11,7 @@ const fram = (d, f, v) => (d+C0)*Math.pow(1+G*(v||1)*.55, f)-C0;
 const A = .86, B = 1.10, SHOT_A = .40, SHOT_CD = 650, FORBI = 1.16, RUTE = .20, DROP_A = .93, DROP_B = 1.04;
 
 const TYPE = {                                         // base speed, spread, hit points, score
-  walker:[.58,.32,1,2], runner:[1.12,.38,1,3], brute:[.46,.18,2,5], crawler:[.52,.28,1,2],
+  walker:[.58,.32,1,2], runner:[1.12,.38,1,3], brute:[.46,.18,2,5], crawler:[.40,.12,1,2],
   inspector:[.66,.20,1,4], guard:[.55,.14,1,5], bride:[.62,.06,1,3], groom:[.62,.06,1,3],
   courier:[1.75,.30,1,5], gasser:[.54,.18,1,4], tyre:[1.55,.15,1,1],
 };

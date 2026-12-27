@@ -469,8 +469,8 @@ const RARE = { COMMON:'#c9c0ae', UNCOMMON:'#6fc97c', RARE:'#5b9bea', LEGENDARY:'
 const MON = [   // id, name, rarity, where, speed of five, hits with the club, points, what it does, what to do
   ['walker','WALKER','COMMON','Every stop',2,1,2,'Walks straight at you. There is always one more.'],
   ['runner','RUNNER','COMMON','Every stop',4,1,3,'Twice as fast as a walker.'],
-  ['crawler','CRAWLER','UNCOMMON','Stops 1, 2 and 4',2,1,2,'Lost his legs, kept his appetite. Easy to miss behind the others.'],
-  ['brute','BRUTE','UNCOMMON','Every stop',1,2,5,'Slow and huge. The first hit only pushes him back.'],
+  ['crawler','CRAWLER','UNCOMMON','Stops 1, 2 and 4',1,1,2,'The slowest of them all. Lost his legs, kept his appetite. Easy to miss behind the others.'],
+  ['brute','BRUTE','UNCOMMON','Every stop',2,2,5,'Slow and huge. The first hit only pushes him back.'],
   ['inspector','INSPECTOR','UNCOMMON','Stops 1, 2, 3 and 5',2,1,4,'Changes lane halfway. Wait until he has made up his mind.'],
   ['gasser','PETROL MAN','RARE','Stops 2, 4 and 5',2,1,4,'Blows up when he dies and takes everyone near him along.'],
   ['guard','GUARD','RARE','Stops 3 and 5',2,2,5,'Break the shield first. A perfect hit goes straight through it.'],
