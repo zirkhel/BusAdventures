@@ -18,8 +18,10 @@ export function unlock(){
     master = ac.createGain(); master.connect(c); mus = ac.createGain(); mus.connect(master); fx = ac.createGain(); fx.gain.value = .85; fx.connect(master); apply(); if (window.BASound) BASound.onChange(apply);
     ['sfx','music_intro','intro_amb','music_menu','rain','s1_base','s1_heat','music_over','music_stop','wind'].forEach(decode);
   }
-  if (ac.state !== 'running' && !document.hidden) ac.resume();
+  if (ac.state !== 'running' && !document.hidden) return ac.resume();
 }
+/** Is the browser letting us play yet? And does the player want music at all? */
+export const awake = () => !!ac && ac.state === 'running', wantsMusic = () => mode() === 'all';
 function apply(){ if (ac){ ramp(master, mode() === 'off' ? 0 : 1, .04); ramp(mus, mode() === 'all' ? .8 : 0, .06); } }
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 function start(n, vol, at, bus){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD+len(n); g.gain.value = 0; s.connect(g).connect(bus || mus); s.start(at || ac.currentTime, PAD); ramp(g, vol, .25); return nodes[n] = { s, g }; }
