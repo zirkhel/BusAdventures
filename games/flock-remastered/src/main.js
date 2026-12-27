@@ -18,6 +18,14 @@ const LANE = 1.25, laneX = k => (k-2)*LANE, depthZ = L.depthZ, low = matchMedia(
 
 // ── renderer and light ─────────────────────────────────────────────────────
 const canvas = $('view'), R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+// Pictures are heavy on a phone. The unpacked copy is let go as soon as the graphics card has its own, and on phones everything but the paint itself comes in half size.
+const loadRaw = GLTFLoader.prototype.loadAsync; GLTFLoader.prototype.loadAsync = async function(...a){ const g = await loadRaw.apply(this, a), seen = new Map();
+  g.scene.traverse(o => { for (const m of o.isMesh ? [o.material].flat() : []) for (const k of ['map','emissiveMap','normalMap','roughnessMap','metalnessMap','aoMap']) if (m[k]?.image?.close){ const q = seen.get(m[k].source) || { t:new Set(), paint:false }; q.t.add(m[k]); if (k === 'map') q.paint = true; seen.set(m[k].source, q); } });
+  for (const [src, q] of seen){ const b = src.data; if (low && !q.paint && b.width >= 512) try { src.data = await createImageBitmap(b, { resizeWidth:b.width/2, resizeHeight:b.height/2, resizeQuality:'high', imageOrientation:'none', premultiplyAlpha:'none', colorSpaceConversion:'none' }); b.close(); } catch (e) { src.data = b; }
+    for (const t of q.t) t.onUpdate = () => { q.t.delete(t); if (!q.t.size) setTimeout(() => src.data.close?.(), 0); }; }
+  return g; };
+// If the phone takes the graphics away all the same, start the page again rather than leave everyone without colours. Once a minute at most.
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); try { const t = +sessionStorage.getItem('nis-lost') || 0; if (Date.now()-t < 60000) return; sessionStorage.setItem('nis-lost', Date.now()); } catch (q) { return; } setTimeout(() => location.reload(), 300); });
 R.toneMapping = T.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
 const post = makePost(R);
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .3, 190); scene.fog = new T.Fog('#141d2a', 12, 58); scene.background = new T.Color('#141d2a');
