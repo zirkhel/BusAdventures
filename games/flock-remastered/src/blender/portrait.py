@@ -202,11 +202,11 @@ SHOT = dict(
   ronin=P1('ronin',-16,1.55,1.50,1.85,'#b98cff',hold(R=((-.13,-.31,1.40),(-1,.3,-.7),(.62,-.25,.85)),L=((-.05,-.32,1.32),(1,.3,-.8),(-.7,-.4,.5)),head=(6,0,12))),
   prepper=P1('prepper',-6,1.62,1.555,2.05,'#c9a56a',hold(R=((-.19,-.30,1.46),(-1,.3,-.7),(.05,-.2,1)),head=(0,0,16))), collector=P1('collector',16,1.53,1.455,1.66,'#ff6a5c',hold(head=(0,4,-12))),
   tourist=P1('tourist',-16,1.51,1.435,1.62,'#7fe06a',hold(R=((-.06,-.30,1.33),(-1,.3,-1),(.1,-1,.1)),L=((.07,-.29,1.32),(1,.3,-1),(-.5,-.8,.2)),head=(-4,0,10))),
-  walker=([('walker','walk',.2,14,-.17,.05,None,None,''),('walker2','walk',.55,-16,.33,.45,None,dict(blouse=('#7d3c38','#5e2b28',.85,0,'weave'),skirt=('#38455c','#28344a',.88,0,'weave'),hair=('#6a2c1c','#451b10',.85,0,'hair')),'')],1.54,1.40,2.45,'#58c08a',.70),
-  runner=([('runner','walk',.12,20,-.20,.05,None,None,''),('runner2','walk',.42,-14,.34,.50,None,None,'')],1.46,1.30,2.55,'#7aa0c8',.70),
+  walker=([('walker','walk',.2,14,-.17,.05,None,None,''),('walker2','walk',.05,-10,.36,.80,None,dict(blouse=('#7d3c38','#5e2b28',.85,0,'weave'),skirt=('#38455c','#28344a',.88,0,'weave'),hair=('#6a2c1c','#451b10',.85,0,'hair')),'')],1.54,1.40,2.45,'#58c08a',.70),
+  runner=([('runner','walk',.12,20,-.20,.05,None,None,''),('runner2','walk',.42,-14,.36,.60,None,None,'')],1.46,1.30,2.60,'#7aa0c8',.40),
   crawler=([('crawler','walk',.3,8,-.05,.35,None,None,'')],.90,.44,2.5,'#6fc97c',0), brute=([('brute','walk',.3,14,0,0,None,None,'')],1.72,1.58,3.1,'#6fc97c',.62), inspector=([('inspector','walk',.3,18,0,0,None,None,'')],1.62,1.52,2.2,'#6fc97c',.75),
   gasser=([('walker','walk',.25,34,-.02,0,None,VR['walker'][2],'gasser')],1.56,1.45,2.35,'#ff8a3a',.75), guard=([('guard','walk',.3,14,0,0,None,None,'guard')],1.62,1.50,2.3,'#5b9bea',.75),
-  courier=([('runner','ride',.1,46,0,0,None,VR['runner'][0],'courier')],1.30,1.00,4.3,'#5b9bea',0), couple=([('walker','walk',.2,12,-.30,0,None,VR['walker'][1],''),('bride','walk',.5,-12,.33,.05,None,None,'')],1.52,1.36,2.6,'#ff8ab0',.70), boss=([('boss','walk',.3,14,0,0,None,None,'')],2.02,1.83,3.9,'#ff9a3a',.62))
+  courier=([('runner','ride',.1,46,0,0,None,VR['runner'][0],'courier')],1.30,1.00,4.3,'#5b9bea',0), couple=([('walker','walk',.2,4,-.27,.25,None,VR['walker'][1],''),('bride','walk',.5,-22,.26,-.05,None,None,'')],1.50,1.32,2.95,'#ff8ab0',.70), boss=([('boss','walk',.3,14,0,0,None,None,'')],2.02,1.83,3.9,'#ff9a3a',.62))
 def shoot(name):
     who, cz, lz, dist, rim, low = SHOT[name]; bpy.ops.wm.read_factory_settings(use_empty=True); PROPS.clear(); n = 0
     for fig, clip, ph, turn, x, y, ex, look, kit in who:
