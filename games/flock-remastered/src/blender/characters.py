@@ -335,13 +335,13 @@ def inspector():
     return J, sc, painter(pal, [(0,-.09,1.55,.06,.95),(.03,-.12,1.35,.12,.7),(.36,0,1.05,.09,.8)], .04, eyeglow=.8, veins=.6, rotten=.6), 8000, 1024
 
 def guard():
-    J = joints(1.06, 1.12); sc = Sculpt(); head(sc, J, s=1.05, gaunt=1, open_=1.1); torso(sc, J, 'uniform', 1.12, chest=1.08); c = J['chest']; hd = J['head']
+    J = joints(1.06, 1.12); sc = Sculpt(); hd = J['head']; q = lambda x,y,z: hd+V(x,y,z)*1.05; sc.ell('helmet', 'head', q(0,.012,.145), (.112,.125,.105), .01); sc.cut(q(0,-.12,.07), (.078,.085,.080), .01)      # the helmet first, with a hole in it, and then a face to put there
+    head(sc, J, s=1.05, gaunt=1, open_=1.5, brow=1.1); torso(sc, J, 'uniform', 1.12, chest=1.08); c = J['chest']; hd = J['head']
     for S, x in (('L',1),('R',-1)): arm(sc, J, S, 'uniform', 'uniform', 1.12, cuff='glove'); hand(sc, J, S, 'glove', 1.15, claw=0); leg(sc, J, S, 'pants', 'boot', 1.06); sc.ell('pad', 'shin'+S, J['kn'+S]+V(0,-.05,.0), (.055,.035,.075), .01); sc.ell('pad', [('chest',.4),('uarm'+S,.6)], J['sh'+S]+V(x*.02,0,.035), (.095,.09,.06), .012, R=(0,x*24,0))
     sc.ell('plate', 'chest', c+V(0,-.025,.06), (.195,.14,.17), .015); sc.box('plate', 'spine', c+V(0,-.02,-.14), (.15,.13,.06), .02, r=.04); [sc.box('pouch', 'spine', c+V(x,-.15,-.17), (.035,.025,.04), .004, r=.01) for x in (-.09,0,.09)]
     sc.torus('belt', 'hips', J['hips']+V(0,-.005,.05), (.16,.128,1), .022, .004)
-    q = lambda x,y,z: hd+V(x,y,z)*1.05; sc.ell('helmet', 'head', q(0,.012,.145), (.112,.125,.105), .01); sc.cut(q(0,-.12,.07), (.078,.085,.075), .01); sc.ell('skin', 'head', q(0,-.03,.075), (.072,.07,.085), .01)
-    for x in (-1,1): sc.ell('eye', 'head', q(x*.03,-.095,.095), (.0145,.012,.012), .002); sc.ell('helmet', 'head', q(x*.1,.01,.075), (.018,.045,.05), .01)
-    sc.cone('strap', 'head', q(-.07,-.05,.0), q(.07,-.05,.0), .008, k=.004); sc.ell('mouth', 'head', q(0,-.1,.03), (.03,.014,.018), .003)
+    for x in (-1,1): sc.ell('helmet', 'head', q(x*.1,.01,.075), (.018,.045,.05), .01)
+    sc.cone('strap', 'head', q(-.07,-.05,.0), q(.07,-.05,.0), .008, k=.004)
     bite(sc, 'uarmR', on(J,'shR','elR',.55,(-.05,-.05,0)), .036, (-.6,-1,0)); bite(sc, 'thighL', on(J,'hpL','knL',.55,(0,-.075,0)), .042)
     sc.folds = {'uniform': cloth(.0065, 9), 'pants': cloth(.0075, 10, seed=5), 'skin': fleshy(.0025, .0012)}
     pal = dict(skin=('#9db08d','#77896c',.55,0,'skin'), eye=('#ffd98a','#f5c86a',.3,0,'eye'), mouth=('#4a0d12','#240608',.3,0,'x'), teeth=('#cbbd8c','#a4935f',.4,0,'teeth'), nail=('#3d3a2c','#2a271c',.5,0,'x'), uniform=('#2a3036','#1d2226',.9,0,'weave'), plate=('#c8d22a','#a9b21c',.75,0,'x'), pad=('#17191c','#0f1113',.5,0,'x'), pouch=('#15171a','#0e0f11',.7,0,'x'), belt=('#141518','#0c0d0f',.6,0,'leather'),

@@ -8,7 +8,9 @@ WHO = ['hero','raincoat','oldman','nurse','butcher','bouncer','cop','punk','hunt
 S1 = lambda p, o=0: sin(2*pi*(p+o)); T = lambda *a: np.array(a, float)
 hold = lambda ph, a=.18, b=.80: keys(ph, [(0,0.),(a,1.),(b,1.),(1,0.)])
 def make(name):
-    J, sc = CAST[name]()[:2]; enlarge(sc, J); rig = build_rig(name+'_rig', J); h = J['top'][2]/1.8 if name not in ('hero',) else 1.02; sx = J['shL'][0]
+    J, sc = CAST[name]()[:2]; enlarge(sc, J); habits(name, build_rig(name+'_rig', J), J)
+def habits(name, rig, J):
+    h = J['top'][2]/1.8 if name not in ('hero',) else 1.02; sx = J['shL'][0]
     hunch = {'oldman':9,'punk':5,'hunter':4,'prepper':8,'collector':7}.get(name, 2); wide = {'butcher':1.35,'bouncer':1.35,'hero':1.3,'punk':1.25,'ronin':1.2}.get(name, 1.12)
     side = lambda x: (T(x*(sx+.105), -.03, .84*h), T(x*.35,1,-.2), T(x*.05,-.25,-1))
     R = side(-1); L = side(1)
@@ -63,15 +65,17 @@ def make(name):
     if name == 'hero':
         def gunrest(P, ph): body(P, sway=.55+.45*S1(ph,.1), sp=1.1*S1(ph*2), head=(1.5*S1(ph,.3),0,9*S1(ph,.55)), r=(T(-.13,-.26,1.02),T(-1,.5,-.9),T(.42,-.75,-.75)), l=(T(.10,-.47,.86),T(1,.2,-1),T(-.6,-.8,.1)))
         action(rig, J, 'hero|gunrest', gunrest, 4.4, 16)
-bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = 30
-for n in WHO: make(n)
-f = f'{OUT}/idles_raw.glb'; bpy.ops.export_scene.gltf(filepath=f, export_format='GLB', export_animation_mode='NLA_TRACKS', export_optimize_animation_size=True, export_def_bones=False, export_yup=True, export_force_sampling=True, export_frame_step=2)
-# A clip is seventeen turning bones and one moving hip: twelve pictures a second, sixteen bits a number. Read by src/idle.js.
-import json, struct
-b = open(f, 'rb').read(); l = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20+l]); B = b[28+l:]; order = [q[0] for q in BONES]; head = []; out = b''
-def acc(i): a = j['accessors'][i]; v = j['bufferViews'][a['bufferView']]; n = {'SCALAR':1,'VEC3':3,'VEC4':4}[a['type']]; return np.frombuffer(B, np.float32, a['count']*n, v.get('byteOffset',0)+a.get('byteOffset',0)).reshape(-1, n)
-for a in j['animations']:
-    tr = {(j['nodes'][c['target']['node']]['name'], c['target']['path']): (acc(a['samplers'][c['sampler']]['input'])[:,0], acc(a['samplers'][c['sampler']]['output'])) for c in a['channels']}; dur = max(float(t[-1]) for t, _ in tr.values()); n = max(2, round(dur*12)+1); at = np.linspace(0, dur, n)
-    def sample(b, p): t, v = tr[(b,p)]; v = v.copy(); [v.__setitem__(k, -v[k]) for k in range(1, len(v)) if p == 'rotation' and v[k]@v[k-1] < 0]; q = np.stack([np.interp(at, t, v[:,k]) for k in range(v.shape[1])], 1); return q/np.linalg.norm(q, axis=1, keepdims=True) if p == 'rotation' else q
-    head.append([a['name'], round(dur, 4), n]); out += np.concatenate([sample(b, 'rotation') for b in order], 1).__mul__(32767).round().astype('<i2').tobytes() + (sample('hips', 'translation')*16384).round().astype('<i2').tobytes()
-h = json.dumps(dict(bones=order, clips=head), separators=(',',':')).encode(); h += b' '*(-(len(h)+4) % 2); open(f'{ASSETS}/idles.bin', 'wb').write(struct.pack('<I', len(h)) + h + out); print('KB', os.path.getsize(f'{ASSETS}/idles.bin')/1024)
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = 30
+    for n in WHO: make(n)
+    f = f'{OUT}/idles_raw.glb'; bpy.ops.export_scene.gltf(filepath=f, export_format='GLB', export_animation_mode='NLA_TRACKS', export_optimize_animation_size=True, export_def_bones=False, export_yup=True, export_force_sampling=True, export_frame_step=2)
+    # A clip is seventeen turning bones and one moving hip: twelve pictures a second, sixteen bits a number. Read by src/idle.js.
+    import json, struct
+    b = open(f, 'rb').read(); l = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20+l]); B = b[28+l:]; order = [q[0] for q in BONES]; head = []; out = b''
+    def acc(i): a = j['accessors'][i]; v = j['bufferViews'][a['bufferView']]; n = {'SCALAR':1,'VEC3':3,'VEC4':4}[a['type']]; return np.frombuffer(B, np.float32, a['count']*n, v.get('byteOffset',0)+a.get('byteOffset',0)).reshape(-1, n)
+    for a in j['animations']:
+        tr = {(j['nodes'][c['target']['node']]['name'], c['target']['path']): (acc(a['samplers'][c['sampler']]['input'])[:,0], acc(a['samplers'][c['sampler']]['output'])) for c in a['channels']}; dur = max(float(t[-1]) for t, _ in tr.values()); n = max(2, round(dur*12)+1); at = np.linspace(0, dur, n)
+        def sample(b, p): t, v = tr[(b,p)]; v = v.copy(); [v.__setitem__(k, -v[k]) for k in range(1, len(v)) if p == 'rotation' and v[k]@v[k-1] < 0]; q = np.stack([np.interp(at, t, v[:,k]) for k in range(v.shape[1])], 1); return q/np.linalg.norm(q, axis=1, keepdims=True) if p == 'rotation' else q
+        head.append([a['name'], round(dur, 4), n]); out += np.concatenate([sample(b, 'rotation') for b in order], 1).__mul__(32767).round().astype('<i2').tobytes() + (sample('hips', 'translation')*16384).round().astype('<i2').tobytes()
+    h = json.dumps(dict(bones=order, clips=head), separators=(',',':')).encode(); h += b' '*(-(len(h)+4) % 2); open(f'{ASSETS}/idles.bin', 'wb').write(struct.pack('<I', len(h)) + h + out); print('KB', os.path.getsize(f'{ASSETS}/idles.bin')/1024)
+if __name__ == '__main__': main()
