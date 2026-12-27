@@ -454,11 +454,17 @@ def fx():
     q_ = np.random.default_rng(41); T = t(.9); m_ = len(T); n_ = q_.normal(size=m_); X['flare'] = pk(room(np.tanh((filt(n_, 'band', [300, 2600])*np.exp(-T*32)*3.2 + 1.4*np.sin(2*np.pi*95*T*np.exp(-T*6))*np.exp(-T*20) + filt(n_, 'band', [1800, 7000])*np.minimum(1, T*30)*np.exp(-T*3.6)*(.55+.45*np.interp(T, np.linspace(0, .9, 70), q_.uniform(0, 1, 70))))*1.4), .5, .2), .9)
     T = t(1.9); m_ = len(T); n_ = q_.normal(size=m_); y_ = np.tanh((filt(n_, 'low', 420)*np.exp(-T*3.4)*5 + filt(n_, 'band', [500, 4200])*np.exp(-T*11)*1.8 + 2.6*np.sin(2*np.pi*np.cumsum(30+75*np.exp(-T*9))/SR)*np.exp(-T*4.2))*1.7)
     for _ in range(46): j_ = int((.12+q_.exponential(.35))*SR); w_ = int(q_.uniform(.004, .018)*SR); y_[j_:j_+w_] += (filt(q_.normal(size=w_+300), 'band', [900, 5200])[300:]*np.exp(-np.arange(w_)/(w_*.3))*q_.uniform(.1, .5))[:max(0, m_-j_)] if j_+w_ < m_ else 0
-    X['bigboom'] = pk(room(y_, 1.1, .3), .97)
+    def blast(seed, sec, deep, body, crack, rumble, bits):                    # crack, punch in the chest, a long roll, and what went up coming down again
+        r = np.random.default_rng(seed); T = t(sec); m = len(T); q = lambda: r.normal(size=m); g = np.interp(T, np.linspace(0, sec, int(sec*26)), r.uniform(.35, 1, int(sec*26)))
+        y = filt(q(), 'band', [1200, 9000])*np.exp(-T*60)*crack + filt(q(), 'band', [150, 950])*np.exp(-T*8)*body*2.1 + 3.2*np.sin(2*np.pi*np.cumsum(deep+95*np.exp(-T*13))/SR)*np.exp(-T*4.6) + 1.7*np.sin(2*np.pi*np.cumsum(2.02*deep+150*np.exp(-T*15))/SR)*np.exp(-T*7)
+        y = np.tanh(y*1.9) + np.tanh(filt(q(), 'band', [45, 380])*4)*g*np.exp(-T*2.1)*np.minimum(1, T*14)*rumble + filt(q(), 'band', [380, 2400])*g**2*np.exp(-T*4)*np.minimum(1, T*9)*rumble*.5
+        for _ in range(bits): j_ = int((.18+r.exponential(.42))*SR); w_ = int(r.uniform(.004, .022)*SR); e_ = min(m, j_+w_); y[j_:e_] += (filt(r.normal(size=w_+300), 'band', [700, 5200])[300:]*np.exp(-np.arange(w_)/(w_*.3))*r.uniform(.08, .42))[:max(0, e_-j_)]
+        return pk(np.tanh(room(y*np.minimum(1, (sec-T)*3), 1.3, .34)*1.15), .985)
+    X['bigboom'] = blast(901, 3.0, 34, 5.5, 3.4, .75, 80)
     T = t(2.6); m_ = len(T); q_ = np.random.default_rng(31); gz = q_.normal(size=m_); lfo = np.interp(T, np.linspace(0, 2.6, 60), q_.uniform(.4, 1, 60)); X['metalgate'] = pk(room((filt(gz, 'band', [90, 420])*2.4*lfo + filt(gz, 'band', [700, 2600])*.55*lfo**3 + sum(np.sin(2*np.pi*np.cumsum(f*(1+.05*lfo))/SR)*a for f, a in ((213,.10),(347,.08),(561,.05)))*lfo**2)*np.minimum(1, T*7)*np.minimum(1, (2.6-T)*4), .9, .3), .8)
     T = t(1.1); X['hiss'] = pk(hp(wn(1.1),2400)*(np.exp(-T*5)+.5*np.exp(-((T-.45)/.09)**2))*np.minimum(1,T*60)+.6*np.sin(2*np.pi*70*T)*np.exp(-np.maximum(T-.75,0)*40)*(T>.75), .6)
     T = t(1.6); X['pling'] = pk(room(sum(np.sin(2*np.pi*f*T)*np.exp(-T*d)*a for f,d,a in ((1174,3.2,1),(2348,5,.45),(3527,9,.3))), .5, .25), .55); T = t(.9); X['clang'] = pk(room(sum(np.sin(2*np.pi*f*T)*np.exp(-T*d) for f,d in ((437,7),(1093,9),(1687,12),(2911,16),(4120,22)))+bp(wn(.9),2000,8000)*np.exp(-T*70)*2, .5, .3), .8)
-    T = t(.45); X['bounce'] = pk(np.sin(2*np.pi*110*T*np.exp(-T*5))*np.exp(-T*13)+bp(wn(.45),150,700)*np.exp(-T*30), .7); T = t(2.4); X['boom'] = pk(room(np.tanh((lp(wn(2.4),420)*np.exp(-T*3.4)*5+wn(2.4)*np.exp(-T*22)*2+2.4*np.sin(2*np.pi*42*T*np.exp(-T*1.4))*np.exp(-T*3.4))*1.5), 1.2, .5), .95)
+    T = t(.45); X['bounce'] = pk(np.sin(2*np.pi*110*T*np.exp(-T*5))*np.exp(-T*13)+bp(wn(.45),150,700)*np.exp(-T*30), .7); T = t(2.4); X['boom'] = blast(902, 2.3, 44, 5.0, 3.0, .55, 46)
     X['roar'] = groan(2.6, 62, 40, 61, 1.0, .5); X['roar2'] = groan(1.3, 74, 52, 63, 1.0, .35); T = t(1.7); X['spray'] = pk(bp(wn(1.7),900,9000)*np.minimum(1,T*30)*np.minimum(1,(1.7-T)*3)*(1+.25*np.sin(2*np.pi*23*T)), .6)
     a = np.zeros(int(1.1*SR)); 
     for p in (.05,.3,.52): q = t(.22); j = int(p*SR); a[j:j+len(q)] += bp(rng.normal(size=len(q)),500,2600)*np.sin(np.pi*q/.22)**2*(1+np.sin(2*np.pi*31*q))

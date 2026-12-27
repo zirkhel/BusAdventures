@@ -36,3 +36,4 @@ Monster library (`MON`, `openLib()` in main.js, `mon_*.webp`): a card per enemy 
 The result board compares a stop with earlier runs of the same stop on the same difficulty (`nis-lvl`: best, count, sum; only cleared stops count, every night run does), then the trip with the best trip (`nis-run`).
 After `characters.py`, run `slim.py` on the finished files: it shrinks the normal and occlusion textures. Wounds are made with `bite()`.
 The extinguisher (`spray`) pushes everyone back, then flies off and bursts where they stand closest (`launch()`, `CAN`, `CAN_R` in logic.js; `moveCan()` in main.js).
+Everything that explodes goes through `boomAt()`: a noise fireball, flash, sparks, rocks, a smoke plume and soot. Sounds: `blast()` in compose.py.
