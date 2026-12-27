@@ -73,4 +73,22 @@ k = Kit('p_tazer'); k.box((0,0,.15), (.66,.38,.28), 'black', b=.03); k.box((0,0,
 k.M = Matrix.Translation((.16,.03,.385)) @ Matrix.Rotation(-pi/2,4,'Y') @ Matrix.Rotation(pi,4,'Z') @ Matrix.Scale(1.45,4); 
 k.box((0,-.03,.10), (.070,.075,.26), 'taz', b=.014); k.box((0,-.03,.10), (.074,.030,.20), 'black', b=.006); k.box((0,-.03,.245), (.060,.066,.04), 'black', b=.008); [k.tube((s*.018,-.035,.26),(s*.018,-.035,.325),.0065,'pole',.0035,n=8) for s in (-1,1)]; k.box((0,.085,.0), (.050,.13,.072), 'black', b=.015); k.M = Matrix(); k.done()
 k = Kit('p_skilt'); k.lathe([(0,0),(.27,0),(.30,.04),(.27,.13),(.12,.18),(0,.18)],'conc',n=9); k.M = Matrix.Translation((0,0,.32)) @ Matrix.Rotation(.10,4,'Y') @ Matrix.Rotation(.35,4,'Z') @ Matrix.Scale(.98,4); sign(k); k.M = Matrix(); k.done()
+# The last weapon: a repeating crossbow with a magazine on top, and its bolt with a charge behind the barbs. And the case.
+world.PLAIN.update(charge=('#c4261c',.35,.2,.10), hotled=('#ff5a3a',.4,0,2.8), str_=('#e9e2d0',.7,0,.10), oak=('#6d4526',.62,0,0), carbon=('#23262c',.45,.4,0))
+def xbolt(k, z0=0):
+    k.tube((0,0,z0-.40),(0,0,z0+.40),.0115,'carbon',n=8); k.lathe([(0,.40),(.021,.40),(.027,.43),(.010,.50),(0,.56)],'steel2',n=8) if not z0 else k.tube((0,0,z0+.40),(0,0,z0+.50),.018,'steel2',.002,n=8)
+    [k.face(f, 'steel2') for s in (0,1,2) for c, d in ((cos(s*2.094),sin(s*2.094)),) for f in ([(c*.010,d*.010,z0+.46),(c*.052,d*.052,z0+.355),(c*.012,d*.012,z0+.39)],[(c*.012,d*.012,z0+.39),(c*.052,d*.052,z0+.355),(c*.010,d*.010,z0+.46)])]
+    k.tube((0,0,z0+.12),(0,0,z0+.33),.027,'charge',n=12); [k.ring((0,0,z0+z),.028,.004,'brassy',n=12,k=4) for z in (.135,.315)]; k.ring((0,0,z0+.225),.028,.0055,'hotled',n=12,k=4)
+    for s in range(3): c, d = cos(s*2.094+.5), sin(s*2.094+.5); [k.face(f, 'charge') for f in ([(c*.01,d*.01,z0-.39),(c*.046,d*.046,z0-.38),(c*.040,d*.040,z0-.26),(c*.01,d*.01,z0-.22)],[(c*.01,d*.01,z0-.22),(c*.040,d*.040,z0-.26),(c*.046,d*.046,z0-.38),(c*.01,d*.01,z0-.39)])]
+k = Kit('xbolt'); xbolt(k); k.done()
+k = Kit('xbow'); k.box((0,.022,.13), (.046,.050,.62), 'oak', b=.012); k.box((0,.050,-.24), (.042,.105,.16), 'oak', b=.016); k.box((0,.050,-.325), (.046,.125,.020), 'black', b=.006); k.box((0,-.010,.16), (.030,.014,.56), 'pole', b=.004)
+k.M = Matrix.Rotation(.24,4,'X'); k.box((0,.115,-.055), (.034,.13,.050), 'black', b=.012); k.M = Matrix(); k.ring((0,.066,.01),.024,.004,'gun',n=12,k=5)
+k.box((0,-.085,.10), (.058,.130,.26), 'carbon', b=.010); k.box((0,-.155,.10), (.064,.016,.27), 'brassy', b=.004); [k.box((s*.030,-.085,.10+.052*i), (.004,.085,.014), 'hotled' if i == 1 else 'pole', b=.001) for s in (-1,1) for i in (-1,0,1)]; k.box((0,-.030,-.045), (.022,.022,.12), 'pole', b=.006); k.tube((.0,-.05,-.10),(.0,-.14,-.12),.010,'pole',n=8); k.tube((-.05,-.14,-.12),(.05,-.14,-.12),.013,'black',n=8)
+k.box((0,.006,.42), (.085,.062,.075), 'gun', b=.012)
+for s in (-1,1):
+    P = [(.035*s,.0,.425),(.13*s,.0,.435),(.23*s,.0,.405),(.315*s,.0,.335)]
+    for i,(a,b) in enumerate(zip(P, P[1:])): k.tube(a, b, .017-.003*i, 'pole', .014-.003*i, n=8); k.tube((a[0],a[1]-.016,a[2]-.006), (b[0],b[1]-.016,b[2]-.006), .009-.0015*i, 'charge', .0075-.0015*i, n=6)
+    k.tube((.315*s,-.020,.330),(.315*s,.020,.330),.028,'brassy',n=14); k.tube((.315*s,-.024,.330),(.315*s,.024,.330),.010,'black',n=8); k.tube((.315*s,-.006,.318),(0,-.018,.085),.0045,'str_',n=6); k.tube((.315*s,.010,.318),(.045*s,.010,.38),.0035,'str_',n=5)
+k.M = Matrix.Translation((0,-.026,.10)) @ Matrix.Scale(.62,4); xbolt(k, .30); k.M = Matrix(); k.done()
+k = Kit('p_xbow'); k.box((0,0,.16), (.78,.40,.30), 'carbon', b=.03); k.box((0,0,.325), (.81,.43,.05), 'charge', b=.015); [k.box((x,0,.17), (.05,.415,.31), 'brassy', b=.008) for x in (-.27,.27)]; k.box((0,-.206,.16), (.30,.010,.09), 'hotled', b=.003); k.done()
 bpy.ops.export_scene.gltf(filepath=f'{ASSETS}/extra.glb', export_format='GLB', export_yup=True); print('KB', os.path.getsize(f'{ASSETS}/extra.glb')//1024)

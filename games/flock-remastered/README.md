@@ -58,6 +58,8 @@ The Ninja (`?crew=ninja` for testing): `STAR`, `SAVE` and `picker()` in logic.js
 
 "Keep a copy" makes a link with the progress after `#save=`. Opening it asks first, then `merge()` keeps the better of the two. Nothing is sent to a server.
 
+The crossbow (`XBOW`, `bolt()` in logic.js; `?boost=xbow` for testing) is only among the crates on grades where Terminus is cleared (`hue['w:terminus']`), so nobody has it yet. Its card is hidden until then and is not part of the cards star.
+
 ## Places only the night bus finds
 
 `HIDDEN` in logic.js: the funfair TUSENGRØSS and the graveyard VÅR FRESSERS. After every place on the night shift there is a chance (`HIDE_P`) that the bus turns into one of them; never two running, never the same one twice in a row, and the ordinary round carries on where it was. Decided one place ahead (`S.next`), so the song can be fetched in time. Models: `src/blender/nightshift.py` → `night_raw.glb` → `pack.cjs` → `assets/night.glb`, fetched by `loadNight()` once the night shift is open; materials shared with world.glb go by name and are swapped there. Music: `compose.py funfair graveyard` (s7, s8). `arrived()` plays the opening view. In the graveyard those who come from the side climb out of the ground. `?place=funfair` or `?place=graveyard` opens the night shift and starts it there.

@@ -525,6 +525,7 @@ def fx():
     n_ = np.random.default_rng(301); N_ = lambda s_: n_.normal(size=int(s_*SR)); b_ = lambda x_, a_, c_: filt(x_, 'band', [a_, c_]); T = t(.55); y = np.zeros(len(T))
     for d_ in (0, .045, .085): u = np.maximum(T-d_, 0); y += (T >= d_)*(b_(N_(.55), 2400, 9000)*np.minimum(1, u/.02)*np.exp(-u*11)*(.35+.65*np.maximum(0, np.sin(2*np.pi*(34*u+20*u*u)))**2)*1.5+.10*np.sin(2*np.pi*(5200-1500*u)*u)*np.exp(-u*16)*np.minimum(1, u/.01))
     X['star'] = pk(room(y, .5, .14), .72)
+    T = t(.8); X['xbow'] = pk(room(np.tanh(b_(N_(.8), 900, 6000)*np.exp(-T*95)*4.5+np.sin(2*np.pi*(120-50*T)*T)*np.exp(-T*30)*2.0+.8*np.sin(2*np.pi*310*T+3*np.sin(2*np.pi*47*T))*np.exp(-T*20)+b_(N_(.8), 1600, 8000)*np.minimum(1, T/.03)*np.exp(-T*8)*.55), .5, .16), .92)
     T = t(.32); X['starin'] = pk(room(np.tanh(b_(N_(.32), 1200, 7000)*np.exp(-T*85)*4+b_(N_(.32), 200, 1100)*np.exp(-T*30)*3.2+np.sin(2*np.pi*150*T)*np.exp(-T*34)*1.2+.12*np.sin(2*np.pi*4100*T)*np.exp(-T*26)), .3, .1), .9)
     T = t(.6); X['poof'] = pk(room(b_(N_(.6), 180, 1500)*np.minimum(1, T/.012)*np.exp(-T*9)*2+np.sin(2*np.pi*(95-60*T)*T)*np.exp(-T*17)*1.1+b_(N_(.6), 2500, 7000)*np.minimum(1, T/.02)*np.exp(-T*20)*.5, .5, .16), .85)
     r_ = np.random.default_rng(88); W = lambda s_: r_.normal(size=int(s_*SR)); bf = lambda x_, a_, b_: filt(x_, 'band', [a_, b_])

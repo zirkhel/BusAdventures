@@ -92,7 +92,7 @@ export function reset(lv, folk, total = 0, diff = 0){
   const D = DIFF[diff], L0 = lv === 'night' ? NIGHT : STOPS[lv], L = { ...L0, len:L0.len*D.sp**.8, iv:L0.iv.map(x => x/D.sp) };
   S = { lv, L, diff, sp:D.sp, gap:D.gap, perfRow:0, quick:[], theme:L.theme || LEGS[0], leg:0, tour:0, kol:2, paused:false, z:[], drop:[], elapsed:0, combo:0, bestCombo:0, kills:0, perfects:0, movedAt:-9999, moveSerial:0, usedMove:-1,
         hitStop:0, killTimes:[], goreUntil:0, score:0, total, tick:0, meter:0, nesteZ:4, nesteDrop:44, hugg:0, rifleAmmo:0, rifleCd:0, shells:0, shotCd:0, flares:0, flareCd:0, volts:0, voltCd:0, signT:0, flung:null, wave:null, numb:0, host:null, prize:null, shot:null, guns:[], berserk:0, intro:4, pressure:0,
-        interval:L.iv[0], over:false, done:false, acc:0, road:0, walk:1, phase:'walk', holdT:0, folk:folk || Object.fromEntries(FOLK.map(f => [f,'ok'])), copT:7000, copShot:null, starT:3000, star:null, molT:5000, mol:null, fire:null, fetch:null, flashT:9000, flash:null, mini:0, miniCd:0, miniZ:null, held:null, charge:0, bus:null, slow:0, pass:false,
+        interval:L.iv[0], over:false, done:false, acc:0, road:0, walk:1, phase:'walk', holdT:0, folk:folk || Object.fromEntries(FOLK.map(f => [f,'ok'])), copT:7000, copShot:null, starT:3000, star:null, molT:5000, mol:null, fire:null, fetch:null, flashT:9000, flash:null, bolts:0, boltCd:0, bolt:null, mini:0, miniCd:0, miniZ:null, held:null, charge:0, bus:null, slow:0, pass:false,
         tossT:24000, boss:null, nextLightning:20000+R()*20000 };
   S.lanes = L.lanes; if (aboard('butcher')) S.pass = true; if (L.night){ if (ready && first) S.theme = first; ahead(); host(); }
   return S;
@@ -166,13 +166,15 @@ const DROP_GAP = [104, 128, 146];
 function loot(){
   if (S.prize){ const p = S.prize; S.prize = null; return p; }
   if (wish && !S.wished){ S.wished = true; return wish; }
-  const t = Object.entries(LOOT[S.L.name]).filter(([k]) => k !== S.lastLoot && !(k === 'rifle' && S.rifled === S.leg+1) && !(k === 'kniv' && S.pass) && !(k === 'stopp' && S.charge >= FULL)); const w_ = (n, p) => wants('p:'+n) ? p*(p < 6 ? 3 : 1.7) : p; let r = R()*t.reduce((a,[n,p]) => a+w_(n,p), 0), k = t[0][0];
+  const t = [...Object.entries(LOOT[S.L.name]), ...(xbow ? [['xbow', XBOW.odds]] : [])].filter(([k]) => k !== S.lastLoot && !(k === 'rifle' && S.rifled === S.leg+1) && !(k === 'kniv' && S.pass) && !(k === 'stopp' && S.charge >= FULL)); const w_ = (n, p) => wants('p:'+n) ? p*(p < 6 ? 3 : 1.7) : p; let r = R()*t.reduce((a,[n,p]) => a+w_(n,p), 0), k = t[0][0];
   for (const [n,p] of t){ k = n; if ((r -= w_(n,p)) < 0) break; } S.lastLoot = k; if (k === 'rifle') S.rifled = S.leg+1; return k;
 }
 // One gun at a time: the one in his hands is emptied before the next comes out, in the order they were picked up.
-const left = g => g === 'mini' ? S.mini : g === 'rifle' ? S.rifleAmmo : g === 'shotgun' ? S.shells : g === 'tazer' ? S.volts : g === 'sign' ? S.signT : S.flares;
+const left = g => g === 'xbow' ? S.bolts : g === 'mini' ? S.mini : g === 'rifle' ? S.rifleAmmo : g === 'shotgun' ? S.shells : g === 'tazer' ? S.volts : g === 'sign' ? S.signT : S.flares;
 export const guns = () => S.guns.filter(g => left(g) > 0), gun = () => guns()[0] || null;
-const GUN = { rifle:'rifle', hagle:'shotgun', flare:'flare', mini:'mini', tazer:'tazer', skilt:'sign' };
+const GUN = { rifle:'rifle', hagle:'shotgun', flare:'flare', mini:'mini', tazer:'tazer', skilt:'sign', xbow:'xbow' };
+// The crossbow is only among the crates for those who have cleared the last stop, and then it is there often.
+export const XBOW = { bolts:10, gap:620, v:.040, blast:3.4, odds:42 }; let xbow = false; export const setXbow = on => { xbow = on; };
 export const MINI = { rounds:180, gap:50, per:7, spin:420 };
 // The bus stop sign: runs on time, not on charges. It clears his own lane and the one on either side, from one square further up the street than the club.
 export const SIGN = { ms:12000, reach:A-RUTE };
@@ -182,6 +184,7 @@ let wish = null; export const setWish = t => { wish = t; };                  // 
 function take(d){
   const t = d.type; if (GUN[t]){ S.guns = guns(); if (!S.guns.includes(GUN[t])) S.guns.push(GUN[t]); }
   if (t === 'rifle'){ S.rifleAmmo = Math.min(2*ammo().rifle, S.rifleAmmo+ammo().rifle); S.rifleCd = 0; }
+  else if (t === 'xbow') S.bolts = Math.min(2*XBOW.bolts, S.bolts+XBOW.bolts);
   else if (t === 'mini') S.mini = Math.min(2*MINI.rounds, S.mini+MINI.rounds);
   else if (t === 'hagle') S.shells = Math.min(ammo().max, S.shells+ammo().hagle);
   else if (t === 'tazer') S.volts = Math.min(2*ammo().tazer, S.volts+ammo().tazer);
@@ -232,7 +235,7 @@ const KINDS = {
 };
 function runWave(ms){ if (S.numb > 0) S.numb = Math.max(0, S.numb-ms); const w = S.wave; if (!w || S.hitStop > 0) return; w.z += ms/1000*TOLL.v; if (!w.hit && w.z > -.7 && w.z < .9 && w.lanes.includes(S.kol)){ w.hit = true; S.numb = TOLL.numb; emit('numb'); } if (w.z > 7) S.wave = null; }
 function nextPlace(){
-  S.phase = 'walk'; S.road = 0; S.leg++; S.theme = S.next || LEGS[++S.tour%5]; const hid = !!S.next; if (hid) lastHid = S.next; ahead(); host(); const f_ = refill(S.folk); if (aboard('butcher')) S.pass = true; S.score += 25; S.z = []; S.drop = []; S.nesteZ = S.tick+(hid ? 24 : 8); if (S.prize) S.nesteDrop = S.tick+16; emit('leg', S.theme, f_);
+  S.phase = 'walk'; S.road = 0; S.leg++; S.theme = S.next || LEGS[++S.tour%5]; const hid = !!S.next; if (hid) lastHid = S.next; ahead(); host(); const f_ = refill(S.folk); if (aboard('butcher')) S.pass = true; S.score += 25; S.z = []; S.drop = []; S.bolt = null; S.nesteZ = S.tick+(hid ? 24 : 8); if (S.prize) S.nesteDrop = S.tick+16; emit('leg', S.theme, f_);
 }
 function runBoss(dt){
   const b = S.boss; if (!b) return; b.t += dt; const rage = b.hp < b.max/2, to = (d, k) => { b.d += (d-b.d)*(1-Math.exp(-dt/k)); }, go = s => { b.state = s; b.t = 0; emit('boss', b, s); };
@@ -316,6 +319,11 @@ function combat(){
     if (b){ if (q.lead%9 === 0) hurtBoss(1, 'rifle'); } else if (q.lead >= MINI.per){ q.lead = 0; if (t.shield){ t.shield = false; emit('unshield', t); } else if (--t.hp <= 0) kill(t, 'mini'); else emit('hurt', t); S.z = S.z.filter(z => !z.død); }
     if (S.mini <= 0) emit('spindown'); return;
   }
+  // One bolt takes three lanes: see bolt().
+  if (g === 'xbow'){
+    if (S.boltCd <= 0 && !S.bolt && (near(.10, B) || bossNear(0) || S.z.some(z => !z.død && z.type !== 'tyre' && Math.abs(z.kol-S.kol) === 1 && z.d > .30 && z.d <= B))){ S.bolts--; S.boltCd = XBOW.gap; S.bolt = { kol:S.kol, z:-1, got:[], tail:0 }; emit('xbow', S.bolt); return; }
+    if (near(A, B)) return;
+  }
   if (g === 'flare' && !S.shot && S.flareCd <= 0){
     const t = near(.30, B), crowd = t ? S.z.filter(q => !q.død && Math.abs(q.kol-t.kol) <= 1 && Math.abs(q.d-t.d) < BLAST).length : 0, b = bossNear(.3);
     if (t && (crowd >= 2 || t.d > .80 || t.hp > 1) || b){ const q = t || b; S.flares--; S.flareCd = 900; S.shot = { ms:FLIGHT, z:t || null, kol:q.kol, d:q.d }; emit('flare', q); return; }
@@ -374,6 +382,15 @@ function photo(f){
   if (!aboard('tourist') || S.intro > 0 || S.phase === 'dawn' || (S.flashT -= f) > 0) return;
   if (S.z.some(z => !z.død && z.type !== 'tyre' && z.d > .66 && z.d < 1.02 && z.kol !== S.kol) || (S.boss && S.boss.state === 'charge')){ S.flashT = SNAP.every; S.flash = { ms:0 }; emit('snap'); } else S.flashT = 200;
 }
+// The bolt goes through everyone in the lane, tears those beside it along, and blows up behind the last one with whoever stands around.
+function bolt(f){
+  const q = S.bolt; if (!q || S.hitStop) return; q.z -= XBOW.v*f; const at = z => depthZ(z.d), mine = S.z.filter(z => !z.død && !z.pin && z.type !== 'tyre' && Math.abs(z.kol-q.kol) <= 1 && z.d > .015), b = S.boss && S.boss.kol === q.kol && !['enter','retreat'].includes(S.boss.state) && depthZ(S.boss.d) >= q.z-.3 ? S.boss : null;
+  for (const z of mine) if (at(z) >= q.z-.25){ z.pin = true; z.swap = 0; z.shield = false; q.got.push(z); emit('pinned', z, q.got.length); }
+  q.got = q.got.filter(z => !z.død); q.got.forEach((z, i) => { z.kol = q.kol; z.slått = 9; z.d = zDepth(q.z+.3+.32*i); });
+  if (!b && mine.some(z => !z.pin)) q.tail = 0; else q.tail += f; if (!b && q.tail < 110 && q.z > -52) return;
+  S.bolt = null; emit('xboom', q, b); for (const z of [...S.z]) if (!z.død && z.type !== 'tyre' && (z.pin || (Math.abs(z.kol-q.kol) <= 1 && Math.abs(at(z)-q.z) < XBOW.blast))){ if (!z.pin && z.hp > 3){ z.hp -= 3; emit('hurt', z); } else kill(z, 'blast'); if (S.over) return; }
+  S.z = S.z.filter(z => !z.død); if (S.boss && Math.abs(S.boss.kol-q.kol) <= 1 && Math.abs(depthZ(S.boss.d)-q.z) < XBOW.blast) hurtBoss(b ? 4 : 2, 'blast');
+}
 // The ninja: three stars at a time, one for each of the three who have come closest, in three different lanes.
 export const STAR = { every:5200, wind:330, fly:230 };
 function stars(f){
@@ -401,14 +418,14 @@ export function tick(dt, scroll){
   S.acc += Math.min(1000, run); while (S.acc >= S.interval && !S.over && S.hitStop === 0){ S.acc -= S.interval; step(); }
   advance(run, scroll); clearOfCars(); if (S.over) return; if (S.want && !S.bus && S.intro === 0) special(); runBus(dt); if (S.back && (S.back.t -= run) <= 0){ const n = S.back.n; S.back = null; hurtBoss(n, 'tyre'); if (S.over) return; } if (S.hitStop === 0) runBoss(Math.min(run, 100)*(S.slow > 0 ? .6 : 1)*S.sp**.6); if (S.over) return; holdOn(run); S.z = S.z.filter(z => !z.død);
   if (S.can && !S.hitStop && (S.can.t += Math.min(dt, 100)) >= CAN[0]+CAN[1]){ const q = S.can; S.can = null; explode(q); if (S.over) return; }
-  const f = Math.min(dt, 100); S.rifleCd = Math.max(0, S.rifleCd-f); S.miniCd = Math.max(-MINI.gap, S.miniCd-f); if (S.miniCd < 0 && S.held !== 'mini') S.miniCd = 0; S.shotCd = Math.max(0, S.shotCd-f); S.flareCd = Math.max(0, S.flareCd-f); S.voltCd = Math.max(0, S.voltCd-f); runWave(f); if (S.signT > 0 && S.held === 'sign' && S.intro === 0 && S.phase !== 'dawn' && (S.signT -= f) <= 0){ S.signT = 0; S.flung = { t:0, kol:S.kol, hit:0 }; emit('signend', S.flung); } fling(f); if (S.over) return; if (S.knifeT > 0) S.knifeT -= f; if (S.berserk > 0 && (S.berserk -= f) <= 0){ S.berserk = 0; emit('calm'); } if (S.shot && !S.hitStop && (S.shot.ms -= f) <= 0){ const q = S.shot; S.shot = null; explode(q); if (S.over) return; } S.hugg = Math.max(0, S.hugg-f/23); if (S.slow > 0){ S.slow = Math.max(0, S.slow-f); if (!S.slow) emit('slowend'); }
+  const f = Math.min(dt, 100); S.rifleCd = Math.max(0, S.rifleCd-f); S.miniCd = Math.max(-MINI.gap, S.miniCd-f); if (S.miniCd < 0 && S.held !== 'mini') S.miniCd = 0; S.shotCd = Math.max(0, S.shotCd-f); S.boltCd = Math.max(0, S.boltCd-f); S.flareCd = Math.max(0, S.flareCd-f); S.voltCd = Math.max(0, S.voltCd-f); runWave(f); if (S.signT > 0 && S.held === 'sign' && S.intro === 0 && S.phase !== 'dawn' && (S.signT -= f) <= 0){ S.signT = 0; S.flung = { t:0, kol:S.kol, hit:0 }; emit('signend', S.flung); } fling(f); if (S.over) return; if (S.knifeT > 0) S.knifeT -= f; if (S.berserk > 0 && (S.berserk -= f) <= 0){ S.berserk = 0; emit('calm'); } if (S.shot && !S.hitStop && (S.shot.ms -= f) <= 0){ const q = S.shot; S.shot = null; explode(q); if (S.over) return; } S.hugg = Math.max(0, S.hugg-f/23); if (S.slow > 0){ S.slow = Math.max(0, S.slow-f); if (!S.slow) emit('slowend'); }
   if (S.intro > 0 && S.elapsed >= INTRO){ S.intro = 0; emit('go'); }
   if (S.folk.raincoat === 'ok' && S.intro === 0 && S.phase !== 'dawn' && (S.tossT -= f) <= 0){ S.tossT = S.phase === 'boss' ? 24000 : 52000; if (!guns().length && !S.drop.some(d => d.type === 'hagle' && d.d > .3)){   // she throws a shotgun into the street: you still pick it up yourself
       const go_ = S.phase === 'walk', at = go_ ? -6 : 0, free = S.lanes.filter(k => k !== S.kol && Math.abs(k-S.kol) <= 2 && !wall(k, at-.7, at+.7)); if (free.length){ lay('hagle', go_ ? 6/mPerTick : 0, pick(free)); emit('toss', S.drop[S.drop.length-1]); } } }
   // The officer: one careful round now and then, at anyone in any lane.
   if (S.copShot){ if (!S.hitStop && (S.copShot.ms -= f) <= 0){ const z = S.copShot.z; S.copShot = null; if (z.type === undefined){ if (S.boss) hurtBoss(1, 'rifle'); } else if (!z.død && S.z.includes(z)){ emit('copshot', z); if (z.shield){ z.shield = false; emit('unshield', z); } else if (--z.hp <= 0){ kill(z, 'cop'); S.z = S.z.filter(z => !z.død); } else { push(z, .06, 3); emit('hurt', z); } } if (S.over) return; } }
   else if (aboard('cop') && S.intro === 0 && S.phase !== 'dawn' && !S.hitStop && (S.copT -= f) <= 0){ const t = S.z.filter(z => !z.død && z.type !== 'tyre' && z.d > .18 && z.d < 1), b = !t.length && S.boss && S.boss.state !== 'enter' ? S.boss : null; if (t.length || b){ S.copT = 6500; S.copShot = { z:b || pick(t), ms:480 }; emit('cop', S.copShot.z); } else S.copT = 700; }
-  molotov(f); if (S.over) return; collect(f); photo(f); stars(f); if (S.over) return;
+  molotov(f); if (S.over) return; collect(f); photo(f); bolt(f); if (S.over) return; stars(f); if (S.over) return;
   if (S.elapsed > S.nextLightning){ S.nextLightning = S.elapsed+26000+R()*24000; emit('lightning'); }
   combat();
 }
