@@ -2,7 +2,7 @@
 import os, sys, bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import world; from world import *
-from math import pi
+from math import pi, sin, cos
 world.PLAIN.update(orange=('#ff5a14',.42,0,.12), flaretip=('#ff4030',.5,0,.9))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 k = Kit('flaregun')                                                          # barrel along z, sights at -y, like the other guns
@@ -35,4 +35,11 @@ def katana(k, blade=True):
 k = Kit('katana'); katana(k); k.done(); k = Kit('katana_in'); katana(k, False); k.done()
 k = Kit('saya'); Z = np.linspace(.146,.95,10); [k.tube((0,.050*((a-.142)/.78)**2-.012,a),(0,.050*((b-.142)/.78)**2-.012,b+.004),.0225,'lacquer',n=10) for a, b in zip(Z, Z[1:])]; k.ring((0,-.012,.152),.0235,.004,'gold',n=12,k=5); k.ring((0,-.006,.30),.0245,.007,'rag',n=12,k=5); k.done()
 k = Kit('molotov'); k.lathe([(0,-.10),(.038,-.10),(.041,-.095),(.041,.03),(.034,.055),(.015,.085),(.014,.13),(.017,.135),(.017,.145),(0,.145)],'glass',n=16); k.tube((0,0,.135),(.012,.006,.19),.010,'rag',.016,n=7); k.tube((.012,.006,.185),(.016,.010,.25),.020,'flame',.003,n=7); k.done()
+# The minigun: body, and the barrels on their own so they can spin. Barrel along z, sights at -y. The camera. The case it comes in.
+world.PLAIN.update(brassy=('#d8a63a',.3,.85,.05), olive=('#4a5a34',.6,.1,0), hot=('#ff8a3a',.5,0,.8), lensy=('#2a3f66',.08,.2,.10), silver=('#cfd4d8',.3,.6,0), belt=('#c89a3a',.35,.7,0))
+k = Kit('mini'); k.tube((0,0,-.20),(0,0,.02),.058,'black',n=18); k.tube((0,0,.02),(0,0,.12),.066,'gun',.060,n=18); k.tube((0,0,-.255),(0,0,-.20),.040,'gun',.058,n=16); k.box((0,.075,-.06), (.060,.060,.20), 'gun', b=.010); k.box((.0,.165,.02), (.120,.130,.17), 'olive', b=.012); k.box((0,.165,.108), (.085,.080,.006), 'brassy', b=.002)
+[k.box((-.068-.004*abs(i-3),.045+.022*i,.02), (.012,.013,.055), 'belt', b=.003) for i in range(6)]; k.M = Matrix.Rotation(.25,4,'X'); k.box((0,.135,-.155), (.032,.15,.045), 'black', b=.010); k.M = Matrix(); k.box((0,-.105,-.03), (.022,.022,.20), 'black', b=.007); [k.box((0,-.078,z), (.018,.045,.022), 'black', b=.004) for z in (-.12,.06)]; k.ring((0,0,.115),.060,.007,'brassy',n=20,k=5); k.done()
+k = Kit('mini_b'); [k.tube((.036*cos(a),.036*sin(a),.10),(.036*cos(a),.036*sin(a),.62),.0125,'gun',n=8) for a in np.linspace(0,2*pi,7)[:6]]; [k.tube((.036*cos(a),.036*sin(a),.612),(.036*cos(a),.036*sin(a),.624),.0075,'black',n=8) for a in np.linspace(0,2*pi,7)[:6]]; [k.tube((0,0,z),(0,0,z+w),.054,m,n=18) for z, w, m in ((.24,.018,'black'),(.42,.018,'black'),(.565,.026,'brassy'))]; k.tube((0,0,.10),(0,0,.60),.012,'black',n=8); k.done()
+k = Kit('p_mini'); k.box((0,0,.18), (.80,.40,.36), 'olive', b=.03); k.box((0,0,.355), (.83,.43,.05), 'olive', b=.015); [k.box((x,0,.19), (.05,.415,.375), 'brassy', b=.008) for x in (-.27,.27)]; k.box((0,-.206,.17), (.34,.012,.10), 'brassy', b=.003); k.done()
+k = Kit('camera'); k.box((0,0,0), (.150,.060,.095), 'black', b=.010); k.box((0,0,-.052), (.146,.056,.016), 'silver', b=.004); k.tube((0,-.028,.004),(0,-.085,.004),.036,'gun',.033,n=18); k.tube((0,-.084,.004),(0,-.088,.004),.026,'lensy',n=18); k.box((0,-.012,-.075), (.052,.040,.034), 'silver', b=.006); k.box((0,-.034,-.076), (.040,.004,.022), 'blocktop'); k.tube((.052,0,-.066),(.052,0,-.058),.011,'brassy',n=10); k.done()
 bpy.ops.export_scene.gltf(filepath=f'{ASSETS}/extra.glb', export_format='GLB', export_yup=True); print('KB', os.path.getsize(f'{ASSETS}/extra.glb')//1024)

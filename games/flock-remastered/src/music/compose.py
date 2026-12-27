@@ -477,6 +477,17 @@ def fx():
     X['molotov'] = pk(np.tanh(room(y, .7, .2)*1.1), .95)
     T = t(2.6); y = sum(np.tanh(1.6*np.sin(2*np.pi*f_*T+.8*np.sin(2*np.pi*f_*T)*np.exp(-T*3)))*np.minimum(1, np.maximum(T-s_, 0)*28)*np.exp(-np.maximum(T-s_, 0)*1.7)*a_ for f_, s_, a_ in ((73.4,0,.6),(110,0,.5),(146.8,0,.5),(220,.09,.35),(293.7,.18,.32),(370,.27,.28),(440,.36,.24),(587.3,.45,.20))); y = filt(y, 'low', 3400) + 1.0*np.sin(2*np.pi*np.cumsum(46+60*np.exp(-T*14))/SR)*np.exp(-T*4) + bf(W(2.6), 4000, 11000)*np.minimum(1, np.maximum(T-.3, 0)*5)*np.exp(-np.maximum(T-.5, 0)*3)*.12
     X['legend'] = pk(room(y*np.minimum(1, (2.6-T)*2), 1.2, .3), .8)
+    # The minigun: motor up, half a second of fire that joins on to the next half, motor down. A ricochet. The tourist's camera.
+    r_ = np.random.default_rng(99); W = lambda s_: r_.normal(size=int(s_*SR)); bf = lambda x_, a_, b_: filt(x_, 'band', [a_, b_])
+    whine = lambda T_, f_: sum(np.sign(np.sin(2*np.pi*np.cumsum(f_*m_)/SR))*g_ for m_, g_ in ((1,.30),(2.01,.16),(3.98,.10)))
+    T = t(.62); f_ = 90+330*np.minimum(1, T/.42)**1.4; X['minispin'] = pk(room(bf(whine(T, f_), 160, 3600)*np.minimum(1, T*9)*np.minimum(1, (.62-T)*9) + bf(W(.62), 700, 5000)*.25*np.minimum(1, T*3)*np.minimum(1, (.62-T)*9), .2, .12), .6)
+    T = t(1.3); f_ = 60+360*np.exp(-T*2.4); X['minidown'] = pk(room(bf(whine(T, f_), 120, 3200)*np.exp(-T*2.1) + bf(W(1.3), 500, 4000)*.35*np.exp(-T*3.5) + bf(W(1.3), 1500, 7000)*np.exp(-T*40)*.8, .4, .18), .6)
+    T = t(.60); y = np.zeros(len(T))
+    for i in range(9): j_ = int((i*.0467+r_.uniform(-.0015, .0015))*SR); d_ = T[:len(T)-j_]; k_ = r_.uniform(.85, 1.1); y[j_:] += k_*(filt(r_.normal(size=len(d_)), 'band', [1400, 9500])*np.exp(-d_*95)*3.2 + filt(r_.normal(size=len(d_)), 'band', [240, 1300])*np.exp(-d_*42)*3.6 + 2.2*np.sin(2*np.pi*np.cumsum(72+120*np.exp(-d_*50))/SR)*np.exp(-d_*30))
+    X['mini'] = pk(np.tanh(room(np.tanh(y*1.3) + .22*bf(whine(T, np.full(len(T), 415.)), 200, 3000)*np.minimum(1, (.60-T)*7), .35, .16)*1.1), .95)
+    T = t(.55); X['ricochet'] = pk(room(np.sin(2*np.pi*np.cumsum(3400*np.exp(-T*2.6)+260*np.sin(2*np.pi*31*T))/SR)*np.exp(-T*8)*np.minimum(1, T*300) + bf(W(.55), 2500, 10000)*np.exp(-T*70)*1.4, .3, .2), .7)
+    T = t(.5); X['camwind'] = pk(sum(bf(W(.5), 1800, 7500)*np.exp(-np.maximum(T-.05*i, 0)*150)*(T > .05*i) for i in range(6)) + .25*np.sin(2*np.pi*np.cumsum(5200+4200*T)/SR)*T*np.minimum(1, (.5-T)*20), .45)
+    T = t(.9); X['camera'] = pk(room(bf(W(.9), 1600, 9000)*np.exp(-T*85)*2.4 + bf(W(.9), 260, 1200)*np.exp(-T*46)*2 + bf(W(.9), 2000, 9000)*np.exp(-np.maximum(T-.085, 0)*110)*(T > .085)*1.7 + bf(W(.9), 3500, 12000)*np.exp(-T*9)*.55 + .35*np.sin(2*np.pi*np.cumsum(7200*np.exp(-T*1.1))/SR)*np.exp(-T*6), .35, .2), .85)
     X['bigboom'] = blast(901, 3.0, 34, 5.5, 3.4, .75, 80)
     T = t(2.6); m_ = len(T); q_ = np.random.default_rng(31); gz = q_.normal(size=m_); lfo = np.interp(T, np.linspace(0, 2.6, 60), q_.uniform(.4, 1, 60)); X['metalgate'] = pk(room((filt(gz, 'band', [90, 420])*2.4*lfo + filt(gz, 'band', [700, 2600])*.55*lfo**3 + sum(np.sin(2*np.pi*np.cumsum(f*(1+.05*lfo))/SR)*a for f, a in ((213,.10),(347,.08),(561,.05)))*lfo**2)*np.minimum(1, T*7)*np.minimum(1, (2.6-T)*4), .9, .3), .8)
     T = t(1.1); X['hiss'] = pk(hp(wn(1.1),2400)*(np.exp(-T*5)+.5*np.exp(-((T-.45)/.09)**2))*np.minimum(1,T*60)+.6*np.sin(2*np.pi*70*T)*np.exp(-np.maximum(T-.75,0)*40)*(T>.75), .6)
