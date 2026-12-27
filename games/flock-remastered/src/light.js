@@ -41,19 +41,19 @@ export function makePost(R){
 }
 
 // ── the wet road ───────────────────────────────────────────────────────────
-export const ROAD = { wet:{ value:0 }, scroll:{ value:0 }, time:{ value:0 }, lp:{ value:Array.from({ length:10 }, () => new T.Vector4(0,-99,0,1)) }, lc:{ value:Array.from({ length:10 }, () => new T.Color(0,0,0)) } };
+export const ROAD = { wet:{ value:0 }, rain:{ value:1 }, scroll:{ value:0 }, time:{ value:0 }, lp:{ value:Array.from({ length:10 }, () => new T.Vector4(0,-99,0,1)) }, lc:{ value:Array.from({ length:10 }, () => new T.Color(0,0,0)) } };
 const NOISE = 'float rh(vec2 p){ p = fract(p*vec2(233.34, 851.73)); p += dot(p, p+23.45); return fract(p.x*p.y); } float rn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(rh(i), rh(i+vec2(1,0)), f.x), mix(rh(i+vec2(0,1)), rh(i+vec2(1,1)), f.x), f.y); }';
 export function wetRoad(m, k = 1){                                             // k: how much of the water stays on it
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, { rWet:ROAD.wet, rScroll:ROAD.scroll, rTime:ROAD.time, rLP:ROAD.lp, rLC:ROAD.lc });
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, { rWet:ROAD.wet, rRain:ROAD.rain, rScroll:ROAD.scroll, rTime:ROAD.time, rLP:ROAD.lp, rLC:ROAD.lc });
     s.vertexShader = 'varying vec3 rW;\n'+s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vec4 rw_ = vec4(transformed, 1.);\n #ifdef USE_INSTANCING\n rw_ = instanceMatrix*rw_;\n #endif\n rW = (modelMatrix*rw_).xyz;');
-    s.fragmentShader = 'varying vec3 rW; uniform float rWet, rScroll, rTime; uniform vec4 rLP[10]; uniform vec3 rLC[10]; float rP, rF;\n'+NOISE+'\n'+s.fragmentShader
+    s.fragmentShader = 'varying vec3 rW; uniform float rWet, rRain, rScroll, rTime; uniform vec4 rLP[10]; uniform vec3 rLC[10]; float rP, rF;\n'+NOISE+'\n'+s.fragmentShader
       .replace('#include <map_fragment>', `#include <map_fragment>
         vec2 rq = vec2(rW.x, rW.z-rScroll); float rb = rn(rq*.30+3.)*.52+rn(rq*.85)*.30+rn(rq*2.6)*.18;
         diffuseColor.rgb *= .74+.52*rn(rq*.09+9.)+.16*(rn(rq*3.7)-.5);                       // no two stretches of road alike
         rF = rWet*${k.toFixed(2)}; rP = smoothstep(.55, .70, rb)*rF; diffuseColor.rgb *= mix(1.-.34*rF, .38, rP);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor*(1.-.16*rF), .06, rP);')
       .replace('#include <normal_fragment_maps>', `vec3 rm = texture2D(normalMap, vNormalMapUv).xyz*2.-1.; rm.xy *= normalScale*(1.-.60*rF)*(1.-.97*rP);
-        { vec2 g = rq*2.6, c = floor(g); float rt = rTime*1.1+rh(c)*7.; vec2 o = g-c-.5-(vec2(rh(c+floor(rt)), rh(c.yx+floor(rt)+4.))-.5)*.5; float d = length(o), f = fract(rt), w = sin((d-f*.5)*42.)*smoothstep(.07, 0., abs(d-f*.5))*(1.-f); rm.xy += rP*w*.16*o/max(d, .01); }   // rain rings
+        { vec2 g = rq*2.6, c = floor(g); float rt = rTime*1.1+rh(c)*7.; vec2 o = g-c-.5-(vec2(rh(c+floor(rt)), rh(c.yx+floor(rt)+4.))-.5)*.5; float d = length(o), f = fract(rt), w = sin((d-f*.5)*42.)*smoothstep(.07, 0., abs(d-f*.5))*(1.-f); rm.xy += rRain*rP*w*.16*o/max(d, .01); }   // rain rings
         vec3 rNw = normalize(vec3(rm.x, max(rm.z, .2), -rm.y)); normal = normalize((viewMatrix*vec4(rNw, 0.)).xyz);`)
       .replace('#include <opaque_fragment>', `if (rF > .01){ vec3 rV = normalize(rW-cameraPosition), rR = reflect(rV, normalize(mix(rNw, vec3(0.,1.,0.), .55))); rR.y = abs(rR.y); float rfr = .085+.90*pow(1.-clamp(-dot(rV, vec3(0.,1.,0.)), 0., 1.), 3.); vec3 rs = vec3(0.); float rr = mix(1.0, .30, rP);
           for (int i=0;i<10;i++){ vec3 d = rLP[i].xyz-rW; float t = dot(d, rR); if (t < 0.) continue; vec3 e = d-rR*t; float w = rLP[i].w*.5+t*.10*rr; float a = exp(-(e.x*e.x+e.z*e.z*.35)/(w*w)-e.y*e.y/(w*w*(3.+9.*rr))); rs += rLC[i]*a*(.45+.55*rP); }
