@@ -169,7 +169,7 @@ function stunBoss(){ S.boss.state = 'stun'; S.boss.t = 0; }
 function hurtBoss(n, how){
   const b = S.boss; if (!b || b.hp <= 0) return; b.hp -= n; charge(1); emit('bosshit', b, how);
   if (how === 'bat' || how === 'perfect' || how === 'bus' || how === 'blast') stunBoss();
-  if (b.hp <= 0){ b.hp = 0; for (const z of S.z) kill(z, 'bus'); S.boss = null; S.score += 100; S.phase = 'dawn'; S.holdT = 0; emit('bossdead', b); }
+  if (b.hp <= 0){ b.hp = 0; for (const z of S.z) kill(z, 'bus'); S.boss = null; S.score += 100; S.phase = 'dawn'; S.holdT = 0; S.lanes = S.lanes.filter(k => k > 1); if (S.kol < 2) S.kol = 2; emit('bossdead', b); }
 }
 function runBoss(dt){
   const b = S.boss; if (!b) return; b.t += dt; const rage = b.hp < b.max/2, to = (d, k) => { b.d += (d-b.d)*(1-Math.exp(-dt/k)); }, go = s => { b.state = s; b.t = 0; emit('boss', b, s); };
@@ -209,10 +209,12 @@ function road(f){
   }
   return m;
 }
+// They get on one at a time, and the bus leaves a moment after the last one: nobody waits for an empty seat.
 function holdOn(dt){
-  if (S.phase !== 'hold' && S.phase !== 'dawn') return; const was = S.holdT; S.holdT += dt; const w = S.phase === 'dawn' ? [4500,5600,6700,8200] : [3800,7600,11400,12900], at = i => was < w[i] && S.holdT >= w[i];
-  for (let i=0;i<3;i++) if (at(i)){ const f = FOLK.find(f => S.folk[f] === 'ok'); if (f){ S.folk[f] = 'aboard'; emit('board', f); } }
-  if (at(3)){ S.done = true; S.score += 20+15*liv(); emit('cleared'); }
+  if (S.phase !== 'hold' && S.phase !== 'dawn') return; S.holdT += dt; const [first, gap] = S.phase === 'dawn' ? [4500,1100] : [3800,3800], left = FOLK.filter(aboard), n = FOLK.filter(f => S.folk[f] === 'aboard').length;
+  if (left.length && S.holdT >= first+gap*n){ const f = left.shift(); S.folk[f] = 'aboard'; emit('board', f); }
+  if (left.length !== S.waiting){ S.waiting = left.length; S.lastT = S.holdT; }
+  if (!left.length && S.holdT >= S.lastT+1500){ S.done = true; S.score += 20+15*liv(); emit('cleared'); }
 }
 function gather(){ S.drop = S.drop.filter(d => { if (d.d >= DROP_A && d.d <= DROP_B && d.kol === S.kol){ take(d); return false; } if (d.d < FORBI && !(d.life <= 0)) return true; emit('dropgone', d); return false; }); }
 const near = (a, b) => S.z.filter(z => !z.død && z.type !== 'tyre' && z.kol === S.kol && z.d >= a && z.d <= b).sort((x,y) => y.d-x.d)[0];
