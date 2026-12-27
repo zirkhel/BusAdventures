@@ -98,6 +98,17 @@ def bite(sc, bone, p, r=.034, n=(0,-1,0), ribs=0):
     for i in range(ribs): z = (i-(ribs-1)/2)*r*.62; sc.cone('bone', bone, p-n*r*.12+w*z-u*r*.6, p-n*r*.12+w*z+u*r*.6, r*.15, r*.13, .002)
 def on(J, a, b, t, d): return J[a]*(1-t)+J[b]*t+V(*d)
 
+def tatter(sc, m, bones, z, rx, ry, n, ln=.09, seed=1, y=.0):
+    """Strips of cloth where a hem used to be."""
+    r = np.random.default_rng(seed)
+    for i in range(n):
+        a = 2*np.pi*(i+r.random()*.6)/n; l = ln*r.uniform(.3,1.3)
+        for k, w in ((0,1),(1,.55)): sc.box(m, bones, V(np.cos(a)*rx, np.sin(a)*ry+y, z-l*(.25+.5*k)), (r.uniform(.017,.030)*w, .0055, l*.32), .006, R=(0,r.uniform(-9,9),np.degrees(np.arctan2(np.sin(a)/ry, np.cos(a)/rx))-90), r=.003)
+def rip(sc, hd, x, s=1.06, n=4):
+    """No cheek any more: the back teeth show."""
+    q = lambda a,b,c: hd+V(a*x,b,c)*s; sc.cut(q(.047,-.066,.028), (.026*s,.030*s,.021*s), .005); sc.ell('flesh', 'head', q(.021,-.043,.026), (.021*s,.026*s,.020*s), .003)
+    for i in range(n):
+        for z in (.034,.017): sc.ell('teeth', 'head', q(.0325+.0022*i,-.080+.0110*i,z), (.0050*s,.0062*s,.0072*s), .001)
 # ── paint ──────────────────────────────────────────────────────────────────
 BLOOD = H('#4e0b10'); BLOODL = H('#7c1518')
 def painter(pal, blood=(), bloodamt=0, dirt=.35, feet=.35, eyeglow=0, veins=0, rotten=0):
@@ -132,10 +143,14 @@ def painter(pal, blood=(), bloodamt=0, dirt=.35, feet=.35, eyeglow=0, veins=0, r
             if eyeglow: emi = c*eyeglow
         if kind not in ('eye', 'metal', 'teeth'):
             c = mix(c, c*np.array([.42,.38,.34]), step(fbm(p, 5, 4, 81), .02, .5)*dirt); c = mix(c, H('#1d1a18'), step(-p[:, 2], -.42, 0)*feet*(.7+n1))
+        wet_ = np.zeros(len(p))
         for (bx, by, bz, br, amt) in blood:
             q = p - V(bx, by, bz); dist = np.linalg.norm(q*np.array([1,1,.75]), axis=1) + .5*br*fbm(p, 13, 4, 91); w = step(-dist, -br*.8, -br*.55)*amt*step(fbm(p, 22, 3, 97), -.35, -.1)
-            c = mix(c, mix(np.tile(BLOOD, (len(p),1)), BLOODL, .5+n2), w); r = r*(1-w) + .42*w
-        if bloodamt: w = step(fbm(p, 11, 4, 95), .5-bloodamt, .6-bloodamt); c = mix(c, np.tile(BLOOD, (len(p),1)), w*.9); r = r*(1-w) + .42*w
+            c = mix(c, mix(np.tile(BLOOD, (len(p),1)), BLOODL, .5+n2), w); r = r*(1-w) + .42*w; wet_ = np.maximum(wet_, w)
+        if bloodamt: w = step(fbm(p, 11, 4, 95), .5-bloodamt, .6-bloodamt); c = mix(c, np.tile(BLOOD, (len(p),1)), w*.9); r = r*(1-w) + .42*w; wet_ = np.maximum(wet_, w)
+        if getattr(paint, 'tags', None):                                    # red: which part this is, so the game can dye it. blue: trousers
+            t = paint.tags.get(name, 'skin' if kind == 'skin' else 'x'); paint.part = {'top':.5+.5*(1-wet_), 'skin':np.zeros(len(p)), 'hair':np.full(len(p), .27)}.get(t, np.full(len(p), .5)); me = 0
+            if t == 'pants': return np.clip(c, 0, 1), np.clip(r, .12, 1), 1-wet_, emi
         return np.clip(c, 0, 1), np.clip(r, .12, 1), np.full(len(p), float(me)), emi
     paint.eyes = []; paint.iris = '#4a3420'; paint.pal = pal; return paint
 
@@ -187,12 +202,67 @@ def walker():
     sc.cut(c+V(-.12,-.09,-.02), (.055,.06,.06), .008); sc.ell('flesh', 'chest', c+V(-.095,-.045,-.02), (.06,.055,.07), .004)
     for i in range(3): sc.cone('bone', 'chest', c+V(-.135,-.075+.004*i,-.055+i*.034), c+V(-.055,-.112,-.045+i*.034), .0085, .0075, .003)
     sc.ell('hair', 'head', hd+V(.012,.035,.155)*1.06, (.09,.088,.086), .006); sc.ell('hair', 'head', hd+V(.035,-.05,.205)*1.06, (.055,.045,.022), .012)
-    sc.cut(hd+V(-.07,.0,.2)*1.06, (.045,.06,.05), .006); sc.ell('flesh', 'head', hd+V(-.05,.0,.168)*1.06, (.045,.06,.045), .004)
-    seat(sc, J, 'pants', .98); bite(sc, 'farmL', on(J,'elL','wrL',.35,(.0,-.045,0)), .030, ribs=1); bite(sc, 'uarmR', on(J,'shR','elR',.35,(-.045,-.045,0)), .036, (-.6,-1,0)); bite(sc, 'thighL', on(J,'hpL','knL',.62,(.0,-.068,0)), .036)
+    sc.cut(hd+V(-.07,.0,.2)*1.06, (.045,.06,.05), .006); sc.ell('flesh', 'head', hd+V(-.036,.004,.150)*1.06, (.041,.056,.043), .004)
+    tatter(sc, 'jacket', [('hips',.6),('thighL',.2),('thighR',.2)], .905, .180, .108, 10, .12, 2); rip(sc, hd, 1); seat(sc, J, 'pants', .98); bite(sc, 'farmL', on(J,'elL','wrL',.35,(.0,-.045,0)), .030, ribs=1); bite(sc, 'uarmR', on(J,'shR','elR',.35,(-.045,-.045,0)), .036, (-.6,-1,0)); bite(sc, 'thighL', on(J,'hpL','knL',.62,(.0,-.068,0)), .036)
     sc.folds = {'jacket': cloth(.0075, 10), 'pants': cloth(.0075, 10, seed=5), 'shirt': cloth(.003, 16), 'skin': fleshy(.0025, .0012), 'flesh': lambda p,d: .004*fbm(p,45,3), 'hair': lambda p,d: .005*noise(p*V(1,1,.3), 80, 2)}
     pal = dict(skin=('#8fae8f','#6d8a74',.55,0,'skin'), eye=('#e8f2b0','#d5e09a',.3,0,'eye'), mouth=('#3a0b10','#240608',.3,0,'x'), teeth=('#cbbd8c','#a4935f',.4,0,'teeth'), nail=('#3d3a2c','#2a271c',.5,0,'x'), jacket=('#4a7674','#375c5e',.85,0,'weave'),
         shirt=('#c3c4b4','#9b9c8c',.85,0,'weave'), tie=('#8c2430','#6a1822',.7,0,'stripe'), pants=('#2f3b48','#232c37',.88,0,'weave'), shoe=('#221c1a','#171312',.45,0,'leather'), sole=('#12100e','#0c0a09',.9,0,'x'), flesh=('#7d1c1f','#531114',.3,0,'x'), bone=('#d2c6a2','#ab9c76',.55,0,'x'), hair=('#3a3630','#23211d',.9,0,'hair'))
     return J, sc, painter(pal, [(0,-.12,1.35,.17,.95),(0,-.09,1.57,.05,.9),(-.1,-.1,1.24,.12,1),(.3,0,1.1,.09,.8),(-.36,0,1.02,.09,.8)], .05, eyeglow=.75, veins=.6, rotten=.7), 8000, 1024
+
+def walker2():
+    """From the office: blouse, skirt, long hair, one shoe."""
+    J = joints(.96, .88); sc = Sculpt(); head(sc, J, s=1.03, gaunt=1, open_=1.5, jaw=.86, brow=.8, nose=.9); torso(sc, J, 'blouse', .88, bust=1); c = J['chest']; hd = J['head']; h = J['hips']
+    arm(sc, J, 'L', 'blouse', 'blouse', .80, bare=.30); arm(sc, J, 'R', 'blouse', 'blouse', .80, cuff='blouse')
+    for S, x in (('L',1),('R',-1)):
+        hand(sc, J, S, s=1.0, claw=.8); sc.cone('skirt', [('hips',.45),('thigh'+S,.55)], (x*.055,.01,.96), (x*.10,.0,.56), .102, .118, .045)
+    hem(sc, .565); [leg(sc, J, S, 'skin', 'shoe' if S == 'L' else None, .74) for S in 'LR']; seat(sc, J, 'skirt', .88); sc.torus('belt', 'hips', h+V(0,.0,.05), (.128,.098,1), .012, .003); tatter(sc, 'skirt', [('thighL',.5),('thighR',.5)], .575, .19, .115, 9, .13, 3); tatter(sc, 'blouse', [('hips',.7),('spine',.3)], .985, .135, .105, 8, .07, 5)
+    for x in (-1,1): sc.cone('blouse', [('chest',.7),('neck',.3)], c+V(x*.012,-.092,.16), c+V(x*.052,-.045,.215), .013, .011, .004)
+    sc.ell('hair', 'head', hd+V(0,.028,.15)*1.03, (.094,.096,.092), .006); sc.ell('hair', 'head', hd+V(.012,-.035,.190), (.078,.062,.034), .014)
+    for i in range(13): a = -.35+i*.32; q = V(np.cos(a)*.083, np.sin(a)*.083+.025, 0); sc.cone('hair', [('head',.75),('neck',.25)], hd+q+V(0,0,.13), hd+q*1.18+V(.006*(i%3-1),.012,-.10-.035*(i%4)), .023, .007, .012)
+    for x in (-1,): sc.cone('hair', 'head', hd+V(.035,-.082,.185), hd+V(.068,-.088,.05), .017, .005, .008)
+    rip(sc, hd, -1, 1.03); bite(sc, 'chest', c+V(.085,-.085,.14), .036, ribs=2); bite(sc, 'farmL', on(J,'elL','wrL',.5,(0,-.028,0)), .022, ribs=1); bite(sc, 'thighR', on(J,'hpR','knR',.93,(0,-.05,0)), .030); bite(sc, 'shinL', on(J,'knL','anL',.45,(0,-.04,0)), .026, ribs=1)
+    sc.folds = {'blouse': cloth(.0055, 12), 'skirt': cloth(.006, 9, seed=5), 'skin': fleshy(.0022, .001), 'hair': lambda p,d: .005*noise(p*V(1,1,.16), 105, 2), 'flesh': lambda p,d: .004*fbm(p,45,3)}
+    pal = dict(skin=('#a9b8a4','#869a88',.52,0,'skin'), eye=('#e8f2b0','#d5e09a',.3,0,'eye'), mouth=('#3a0b10','#240608',.3,0,'x'), teeth=('#cbbd8c','#a4935f',.4,0,'teeth'), nail=('#5a1018','#3a0a10',.35,0,'x'), blouse=('#b9b4a4','#94907f',.85,0,'weave'), belt=('#1f1a18','#141110',.45,0,'leather'),
+        skirt=('#3b3a44','#2b2a33',.88,0,'weave'), shoe=('#221c1a','#171312',.35,0,'leather'), sole=('#12100e','#0c0a09',.9,0,'x'), hair=('#4a3426','#2e1f16',.85,0,'hair'))
+    return J, sc, painter(pal, [(0,-.11,1.28,.15,.95),(0,-.09,1.51,.055,1),(.05,-.1,.8,.12,.7),(.36,0,1.0,.10,.9)], .05, eyeglow=.8, veins=.7, rotten=.55), 8500, 1024
+
+def walker3():
+    """A big man in what he slept in: bald, T-shirt too short for him, jogging trousers, bare feet."""
+    J = joints(1.03, 1.16, 1.02); sc = Sculpt(); J['head'] += V(0,-.02,-.01); J['top'] += V(0,-.02,-.01); head(sc, J, s=1.1, jaw=1.28, open_=1.3, brow=1.25, nose=1.1); torso(sc, J, 'skin', 1.18, belly=1.25, chest=1.04, k=.06); c = J['chest']; hd = J['head']; h = J['hips']
+    sc.ell('skin', 'head', hd+V(0,-.045,-.008), (.074,.062,.040), .03); sc.ell('tee', 'chest', c+V(0,.006,.072), (.238,.166,.172), .02); sc.ell('tee', [('spine',.6),('chest',.4)], c+V(0,-.045,-.07), (.212,.185,.135), .04)
+    sc.cut(c+V(0,-.08,.262), (.082,.10,.062), .01); sc.ell('skin', [('chest',.7),('neck',.3)], c+V(0,-.02,.18), (.10,.075,.07), .01)
+    for S, x in (('L',1),('R',-1)):
+        arm(sc, J, S, 'skin', 'skin', 1.16, k=.035); sc.cone('tee', 'uarm'+S, J['sh'+S], J['sh'+S]*.45+J['el'+S]*.55, .098, .092, .03); hand(sc, J, S, s=1.22, claw=.4); leg(sc, J, S, 'sweats', None, 1.24)
+        for i in range(4): a = i*1.57+.4; q = J['sh'+S]*.45+J['el'+S]*.55; sc.cone('tee', 'uarm'+S, q+V(np.cos(a)*.03,np.sin(a)*.08,.02), q+V(np.cos(a)*.03+x*.035,np.sin(a)*.085,-.045-.02*(i%2)), .018, .004, .006)
+    seat(sc, J, 'sweats', 1.25); sc.torus('sweats', 'hips', h+V(0,-.012,.03), (.19,.155,1), .022, .01); tatter(sc, 'tee', [('spine',.8),('hips',.2)], c[2]-.165, .205, .185, 12, .10, 7, -.045)
+    for x in (-1,1): sc.cone('cord', 'hips', h+V(x*.012,-.176,.03), h+V(x*.028,-.188,-.075), .005, .004, .002)
+    for i in range(9): r = np.random.default_rng(i+40).random(3); sc.cone('hair', 'head', hd+V((r[0]-.5)*.15,.07+r[1]*.02,.10+r[2]*.05), hd+V((r[0]-.5)*.19,.10+r[1]*.03,.055+r[2]*.04), .012, .003, .006)
+    rip(sc, hd, 1, 1.1, 5); bite(sc, 'spine', J['spine']+V(-.07,-.175,.03), .052, (-.3,-1,0)); bite(sc, 'farmR', on(J,'elR','wrR',.45,(0,-.045,0)), .034, ribs=2); bite(sc, 'uarmL', on(J,'shL','elL',.80,(.05,-.05,0)), .034, (.6,-1,0)); bite(sc, 'head', hd+V(-.05,-.02,.215)*1.0, .034, (-.5,-.2,1))
+    sc.folds = {'tee': cloth(.0065, 9), 'sweats': cloth(.0085, 9, seed=5), 'skin': fleshy(.0034, .0012), 'flesh': lambda p,d: .004*fbm(p,45,3), 'hair': lambda p,d: .003*noise(p*V(1,1,.3), 90, 2)}
+    pal = dict(skin=('#a3a98a','#838b70',.5,0,'skin'), eye=('#e8f2b0','#d5e09a',.3,0,'eye'), mouth=('#3a0b10','#240608',.3,0,'x'), teeth=('#b8a878','#8a7a4e',.4,0,'teeth'), nail=('#3d3a2c','#2a271c',.5,0,'x'), lip=('#6a4a48','#543a3a',.4,0,'skin'),
+        tee=('#8f8d84','#6d6b64',.9,0,'weave'), sweats=('#4a4e57','#363941',.92,0,'weave'), cord=('#c8c2b2','#a59f8d',.8,0,'x'), hair=('#5a5044','#3a332b',.9,0,'hair'))
+    return J, sc, painter(pal, [(0,-.18,1.24,.17,.9),(0,-.09,1.57,.07,1),(-.07,-.2,1.05,.13,.9),(-.42,0,1.05,.10,.9)], .05, eyeglow=.75, veins=.75, rotten=.75), 8500, 1024
+
+def runner2():
+    """She went for a run and is still at it: singlet, shorts, ponytail, headband."""
+    J = joints(.98, .86, 1.05); sc = Sculpt(); head(sc, J, s=1.0, gaunt=1, open_=2.0, jaw=.86, brow=.95, nose=.95); torso(sc, J, 'singlet', .80, bust=1); c = J['chest']; hd = J['head']; h = J['hips']
+    for S, x in (('L',1),('R',-1)):
+        sc.ell('skin', [('chest',.4),('uarm'+S,.6)], J['sh'+S], (.066,.064,.064), .02); arm(sc, J, S, 'skin', 'skin', .74); hand(sc, J, S, s=1.02, claw=1); leg(sc, J, S, 'skin', 'sneaker', .78)
+        sc.cone('shorts', [('hips',.3),('thigh'+S,.7)], J['hp'+S]+V(0,0,.0), J['hp'+S]*.60+J['kn'+S]*.40, .088, .092, .03); sc.torus('band', 'farm'+S, J['wr'+S]*.86+J['el'+S]*.14, (.030,.030,1), .010, .003, R=(0,x*45,0)) if S == 'L' else None
+    seat(sc, J, 'shorts', .82); tatter(sc, 'singlet', [('hips',.6),('spine',.4)], 1.0, .125, .092, 10, .11, 9); tatter(sc, 'shorts', 'thighR', .72, .085, .085, 6, .07, 4); 
+    sc.cut(c+V(-.055,-.10,-.10), (.055,.06,.075), .006); sc.ell('flesh', 'spine', c+V(-.045,-.045,-.10), (.055,.045,.075), .004)
+    for i in range(4): sc.cone('bone', 'chest', c+V(-.10,-.060,-.145+i*.030), c+V(-.015,-.088,-.135+i*.030), .0078, .0068, .003)
+    sc.ell('hair', 'head', hd+V(0,.020,.158), (.089,.098,.086), .006); sc.torus('band', 'head', hd+V(0,.008,.155), (.087,.098,1), .0125, .003, R=(-10,0,0)); sc.ell('hair', 'head', hd+V(0,.115,.175), (.03,.03,.03), .012)
+    for i in range(5): sc.cone('hair', [('head',.8),('neck',.2)], hd+V((i-2)*.008,.125,.175), hd+V((i-2)*.026,.185+.01*(i%2),.0-.03*(i%3)), .021, .005, .012)
+    for x in (-1,1): sc.cone('hair', 'head', hd+V(x*.06,-.06,.15), hd+V(x*.078,-.066,.03), .010, .003, .006)
+    rip(sc, hd, 1, 1.0); bite(sc, 'thighL', on(J,'hpL','knL',.72,(0,-.055,0)), .034, ribs=1); bite(sc, 'uarmR', on(J,'shR','elR',.55,(-.03,-.035,0)), .028, (-.6,-1,0), ribs=1); bite(sc, 'shinR', on(J,'knR','anR',.4,(0,-.04,0)), .024)
+    sc.folds = {'singlet': cloth(.0045, 13), 'shorts': cloth(.005, 12, seed=5), 'skin': fleshy(.0022, .0014), 'hair': lambda p,d: .005*noise(p*V(1,1,.18), 100, 2), 'flesh': lambda p,d: .004*fbm(p,45,3)}
+    pal = dict(skin=('#c0c4b2','#979e8c',.48,0,'skin'), eye=('#ffb066','#ff9a48',.3,0,'eye'), mouth=('#3a0b10','#1c0507',.3,0,'x'), teeth=('#d8cda0','#a4935f',.4,0,'teeth'), nail=('#2d2a20','#1d1b14',.5,0,'x'), singlet=('#4f8f8a','#3a6d6a',.8,0,'weave'), shorts=('#2c2f38','#1f2128',.85,0,'weave'),
+        band=('#c9c4b6','#9d988a',.85,0,'weave'), sneaker=('#c9c4b6','#8f8b80',.75,0,'weave'), sole=('#d8d4c8','#a8a498',.8,0,'x'), hair=('#7a5a34','#543c22',.88,0,'hair'))
+    return J, sc, painter(pal, [(-.03,-.1,1.17,.13,.9),(0,-.09,1.54,.055,1),(-.42,0,1.0,.10,.9),(.12,-.05,.68,.09,.8)], .04, eyeglow=1.0, veins=.9, rotten=.45), 8500, 1024
+
+TAGS = dict(jacket='top', hoodie='top', blouse='top', tee='top', singlet='top', pants='pants', jeans='pants', skirt='pants', sweats='pants', shorts='pants', hair='hair')      # what the game may dye
+DYED = ('walker','walker2','walker3','runner','runner2'); FACES = DYED + ('brute','crawler','guard','inspector','bride')
 
 def runner():
     J = joints(1.0, .93, 1.08); sc = Sculpt(); head(sc, J, s=1.02, gaunt=1, open_=1.9, jaw=.92, brow=1.2); torso(sc, J, 'hoodie', .86); c = J['chest']; hd = J['head']
@@ -207,7 +277,7 @@ def runner():
     for i in range(16):
         a = np.random.default_rng(i).random(3); sc.cone('hair', 'head', hd+V((a[0]-.5)*.12,.0+a[1]*.08,.2+a[2]*.02), hd+V((a[0]-.5)*.2,.04+a[1]*.12,.245+a[2]*.03), .016, .003, .008)
     sc.ell('hair', 'head', hd+V(0,.03,.15), (.088,.09,.088), .008)
-    bite(sc, 'uarmL', on(J,'shL','elL',.25,(.045,-.04,.01)), .036, (.7,-1,0)); bite(sc, 'thighR', on(J,'hpR','knR',.6,(0,-.058,0)), .038); bite(sc, 'farmR', on(J,'elR','wrR',.55,(0,-.03,0)), .022, ribs=1)
+    tatter(sc, 'hoodie', [('hips',.8),('spine',.2)], .985, .125, .10, 9, .09, 6); rip(sc, hd, -1, 1.02); bite(sc, 'uarmL', on(J,'shL','elL',.25,(.045,-.04,.01)), .036, (.7,-1,0)); bite(sc, 'thighR', on(J,'hpR','knR',.6,(0,-.058,0)), .038); bite(sc, 'farmR', on(J,'elR','wrR',.55,(0,-.03,0)), .022, ribs=1)
     sc.folds = {'hoodie': cloth(.007, 11), 'jeans': cloth(.0065, 12, seed=5), 'skin': fleshy(.0022, .0014), 'hair': lambda p,d: .004*noise(p*V(1,1,.3), 90, 2)}
     pal = dict(skin=('#c2cbb8','#98a58f',.5,0,'skin'), eye=('#ffb066','#ff9a48',.3,0,'eye'), mouth=('#3a0b10','#1c0507',.3,0,'x'), teeth=('#d8cda0','#a4935f',.4,0,'teeth'), nail=('#2d2a20','#1d1b14',.5,0,'x'), hoodie=('#b04a32','#883423',.92,0,'weave'),
         cord=('#d8d2c2','#b5af9d',.8,0,'x'), jeans=('#3c4d66','#2b384c',.9,0,'weave'), sneaker=('#c9c4b6','#8f8b80',.75,0,'weave'), sole=('#d8d4c8','#a8a498',.8,0,'x'), hair=('#6b5436','#48371f',.9,0,'hair'))
@@ -514,18 +584,18 @@ def prepper():
     pal = dict(SKINH, skin=('#cb9576','#ab7657',.62,0,'skin'), parka=('#8a7350','#66543a',.9,0,'weave'), cargo=('#4a4f41','#33372d',.92,0,'weave'), tape=('#b9bcbf','#8d9094',.4,.4,'x'), glove=('#2a2722','#191714',.7,0,'leather'), boot=('#2b2119','#19130e',.5,0,'leather'), strap=('#2a2b25','#1b1c18',.75,0,'weave'), pack=('#4d5a35','#364026',.9,0,'camo'), flap=('#5b693f','#404b2c',.88,0,'weave'), roll=('#d8652a','#ad4a1b',.85,0,'weave'), steel=('#b6bcc2','#868c93',.3,1,'metal'), wood=('#9a6b3c','#714b28',.8,0,'x'), red=('#b52a26','#8a1d1b',.45,.3,'x'), beard=('#8f8a80','#6a655c',.88,0,'hair'), foil=('#dfe4e8','#a9b0b7',.24,.9,'metal'), rubber=('#1c1e1c','#111311',.55,0,'x'), lens=('#d9b45a','#a8853a',.12,.3,'x'))
     return J, sc, painter(pal, dirt=.22, feet=.3), 9000, 1024
 
-CAST = dict(collector=collector, tourist=tourist, ronin=ronin, prepper=prepper, butcher=butcher, bouncer=bouncer, cop=cop, punk=punk, hunter=hunter, soldier=soldier, inspector=inspector, guard=guard, bride=bride, boss=boss, hero=hero, walker=walker, runner=runner, brute=brute, crawler=crawler, raincoat=raincoat, oldman=oldman, nurse=nurse)
+CAST = dict(walker2=walker2, walker3=walker3, runner2=runner2, collector=collector, tourist=tourist, ronin=ronin, prepper=prepper, butcher=butcher, bouncer=bouncer, cop=cop, punk=punk, hunter=hunter, soldier=soldier, inspector=inspector, guard=guard, bride=bride, boss=boss, hero=hero, walker=walker, runner=runner, brute=brute, crawler=crawler, raincoat=raincoat, oldman=oldman, nurse=nurse)
 if __name__ == '__main__':
     from animate import animate, stab
     for name in sys.argv[1:] or CAST:
         bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = 30
         J, sc, paint, tris, N = CAST[name](); enlarge(sc, J); paint.eyes = [q.c for q in sc.P if sc.mats[q.mat] == 'eye']; paint.mouth = J['head']+V(0,-.09,.015); pts = np.array(list(J.values())); big = 1.4 if name in ('brute','guard') else 2.1 if name == 'boss' else 1.35 if name == 'bride' else 1
         lo = pts.min(0) - V(.2, .38*big, .06); hi = pts.max(0) + V(.2, .36*big, .17)
-        v, t = mesh_from(sc, lo, hi, .0105 if name == 'boss' else .0068 if name in ('brute','bride') else .0056); ob = bl_mesh(name, v, t); reduce_unwrap(ob, tris)
+        v, t = mesh_from(sc, lo, hi, .0105 if name == 'boss' else .0068 if name in ('brute','bride') else .0056); ob = bl_mesh(name, v, t); reduce_unwrap(ob, tris, face=(J['head']+(J['top']-J['head'])*.36, np.linalg.norm(J['top']-J['head'])*.72, 1.75) if name in FACES else None); paint.tags = TAGS if name in DYED else None
         emi = bake(sc, ob, N, paint, f'{OUT}/{name}'); ob.data.materials.append(material(name, f'{OUT}/{name}', emi, 1.6))
         for i, over in enumerate(VARIANTS.get(name, [])):
             keep = dict(paint.pal); paint.pal.update(over); paint.rot = .75 if name == 'soldier' else None; bake(sc, ob, N, paint, f'{OUT}/{name}_v{i}'); paint.pal.clear(); paint.pal.update(keep); paint.rot = None; Image.open(f'{OUT}/{name}_v{i}_col.jpg').resize((768,768)).save(f'{ASSETS}/{name}_{i+1}.webp', quality=82)
-        rig = build_rig(name + '_rig', J); skin(ob, rig, sc); animate(name, rig, J)
+        rig = build_rig(name + '_rig', J); skin(ob, rig, sc); animate(name.rstrip('23'), rig, J)
         if name in ('butcher','bouncer','cop','punk','hunter','ronin','prepper','collector','tourist'): stab(name, rig, J)
         bpy.ops.export_scene.gltf(filepath=f'{ASSETS}/{name}.glb', export_format='GLB', export_animation_mode='NLA_TRACKS', export_image_format='WEBP', export_image_quality=82, export_optimize_animation_size=True, export_def_bones=False, export_yup=True, export_force_sampling=True)
         if os.environ.get('BLEND'): bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/{name}.blend')

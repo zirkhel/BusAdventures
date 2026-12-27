@@ -155,7 +155,8 @@ def bl_mesh(name, v, t):
 def activate(ob):
     bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
 
-def reduce_unwrap(ob, tris, margin=.004, angle=1.15):
+def reduce_unwrap(ob, tris, margin=.004, angle=1.15, face=None):
+    """face: (centre, radius, k) gives that part k times the texture it would have had. Nobody looks at the soles of their shoes."""
     import bmesh
     activate(ob)
     bm = bmesh.new(); bm.from_mesh(ob.data)      # drop floating specks
@@ -177,6 +178,12 @@ def reduce_unwrap(ob, tris, margin=.004, angle=1.15):
     for f in ob.data.polygons: f.use_smooth = True
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=angle, island_margin=margin); bpy.ops.object.mode_set(mode='OBJECT')
+    if face:
+        c, R, k = face; uv = ob.data.uv_layers.active.data
+        for f in ob.data.polygons:
+            if np.linalg.norm(np.array(f.center)-c) < R:
+                for l in f.loop_indices: uv[l].uv = (uv[l].uv[0]*k+3, uv[l].uv[1]*k)
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True, margin=margin*.6); bpy.ops.object.mode_set(mode='OBJECT')
 
 def raster(ob, N):
     """Texel → 3D position, smooth normal, tangent frame."""
@@ -226,15 +233,16 @@ def bake(sc, ob, N, paint, out, lod=None):
         D = sc.raw(q); M = sc.label(D)
         res.append((q, g, np.clip(ao, .12, 1), M))
     q, g, ao, M = [np.concatenate(z) for z in zip(*res)]
-    col = np.zeros((len(q), 3)); rough = np.full(len(q), .8); metal = np.zeros(len(q)); emi = np.zeros((len(q), 3))
+    col = np.zeros((len(q), 3)); rough = np.full(len(q), .8); metal = np.zeros(len(q)); emi = np.zeros((len(q), 3)); first = ao.copy()
     for k, name in enumerate(sc.mats):
         w = M == k
         if w.any(): c, r, me, e = paint(name, q[w], g[w], ao[w]); col[w] = c; rough[w] = r; metal[w] = me; emi[w] = e
+        if w.any() and getattr(paint, 'tags', None): first[w] = paint.part
     mask = np.zeros(N * N, bool); mask[I] = True; mask = mask.reshape(N, N)
     def img(x): z = np.zeros((N * N, x.shape[1])); z[I] = x; return pad(z.reshape(N, N, -1), mask)
     tn = np.stack([(g*t).sum(1), (g*b).sum(1), np.maximum((g*n).sum(1), .05)], 1); tn /= np.linalg.norm(tn, axis=1, keepdims=True)
     save(img(col * (.45 + .55 * ao[:, None])), out + '_col.jpg'); save(img(tn * .5 + .5), out + '_nrm.jpg', 86)
-    save(img(np.stack([ao, rough, metal], 1)), out + '_orm.jpg', 82)
+    save(img(np.stack([first, rough, metal], 1)), out + '_orm.jpg', 82)
     has = emi.max() > 0
     if has: Image.fromarray((np.clip(img(emi), 0, 1)[::-1] * 255).astype(np.uint8)).resize((N // 2, N // 2)).save(out + '_emi.jpg', quality=88)
     return has
