@@ -59,6 +59,7 @@
   #card{margin:auto auto 0;width:100%;max-width:400px}#menu.dimmed #card{margin:auto}#logo{display:block;width:100%;height:auto;background:#0b0907;border:3px solid #2c2822;border-radius:10px;padding:10px;box-shadow:0 14px 44px #000c,0 0 60px rgba(255,170,50,.16)}#sub{margin:9px 2px 14px;font-size:18px;color:#d8cfbf}
   .go{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 18px;margin-top:9px;border-radius:11px;background:rgba(38,33,27,.9);border:1px solid var(--line);text-align:left}.go b{font-size:20px;font-weight:800;white-space:nowrap}.go span{font-size:16px;color:#c2b8a6;text-align:right}.go:active{background:#4a3a22}.go:disabled{opacity:.5}
   .go.p{background:var(--led);color:#1d1503;border-color:transparent}.go.p span{color:#5b430f}@media(hover:hover){.go:not(:disabled):hover{border-color:var(--led)}}
+  #mute{margin:0;align-self:center;font-size:14px;line-height:1.3;color:#b3a58d}#mute[hidden],.helping #mute{display:none}
   #diff{display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:rgba(38,33,27,.9)}#diff button{min-height:46px;font-size:17px;font-weight:800;color:#a89e8d}#diff button+button{border-left:1px solid var(--line)}#diff [aria-pressed=true]{background:#5a4417;color:var(--led)}
   #best{margin:9px 2px 0;font-size:16px;color:#d8cfbf}
   .lk{display:block;margin:12px auto 0;padding:10px 16px;font-size:16px;color:#c9bfad;text-decoration:underline;text-underline-offset:3px}#hint b{color:var(--led)}#hint{font-size:16px;line-height:1.42;color:#c9bfad;margin:13px 2px 0}
@@ -89,7 +90,7 @@
   <button id="resume" class="go p" hidden><b>RESUME</b><span>Mind the doors.</span></button>
   <button id="go" class="go p"><b>NEW GAME</b><span></span></button>
   <div id="diff" role="group" aria-label="Difficulty"><button data-diff="0">EASY</button><button data-diff="1">NORMAL</button><button data-diff="2">HARD</button></div><p id="best"></p><button id="nightB" class="go"><b>NIGHT BUS</b><span></span></button><button id="libB" class="go"><b>LIBRARY</b><span></span></button><button id="toMenu" class="go" hidden><b>MENU</b><span></span></button>
-  <p id="hint"><b>Hold the line!</b> Every zombie that gets past eats a passenger. Lose all three and you start again from stop 1.<br>Stand in their lane and you strike. Kills fill BACKUP: when it turns red, press it.<br>Kills in a row count until one gets past, from stop to stop. At 100 you go berserk.</p><div id="crew" class="crew" hidden></div><div id="links"><button id="help" class="lk">How to play</button></div>
+  <p id="hint"><b>Hold the line!</b> Every zombie that gets past eats a passenger. Lose all three and you start again from stop 1.<br>Stand in their lane and you strike. Kills fill BACKUP: when it turns red, press it.<br>Kills in a row count until one gets past, from stop to stop. At 100 you go berserk.</p><div id="crew" class="crew" hidden></div><div id="links"><button id="help" class="lk">How to play</button><p id="mute" hidden>No sound? Check silent mode.</p></div>
 </div></div>
 <div id="loading"><div class="t">Line 13 is departing…</div><div id="track"><div id="bar"></div></div></div>
 <script src="../../ui/sound.js" data-anchor="#btnMeny"></script>
