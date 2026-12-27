@@ -53,3 +53,7 @@ export function wound(a, side = 0, k = 1, r = Math.random){
   for (let n=0;n<24;n++){ s = all[Math.floor(r()*all.length)]; if (s[1]/g > 1.5 ? r() < .55 : s[1]/g < .9 && r() < .5) continue; if (side && s[0]*side < 0 && r() < .8) continue; if (!used.some(q => Math.hypot(q.x-s[0], q.y-s[1]) < .13*g)) break; }
   t.set(...s, (s[1]/g > 1.5 ? .038 : .066)*g*k*(.85+r()*.4)); return t;
 }
+
+/** The living get a thin edge of street light, so they stand out from the asphalt, and a little blood under the skin where the light turns. */
+export const FACE_LIGHT = { value:1 };                                 // turned up in the films, where they stand close to the camera
+export function alive(m){ if (m.userData.alive) return; m.userData.alive = true; m.onBeforeCompile = s => { s.uniforms.aLift = FACE_LIGHT; s.fragmentShader = 'uniform float aLift;\n'+s.fragmentShader.replace('#include <opaque_fragment>', 'float aRim = pow(1.-clamp(dot(normal, normalize(vViewPosition)),0.,1.), 3.2); float aSk = smoothstep(.02,.12,diffuseColor.r-diffuseColor.b)*smoothstep(-.02,.05,diffuseColor.g-diffuseColor.b)*(1.-smoothstep(.55,.75,diffuseColor.r-diffuseColor.b)); outgoingLight += diffuseColor.rgb*aRim*vec3(.70,.84,1.)*.42+diffuseColor.rgb*vec3(.155,.085,.062)*aSk*aLift;\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'alive'; m.needsUpdate = true; }

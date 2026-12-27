@@ -11,46 +11,6 @@ FIX = Matrix.Rotation(-pi/2, 4, 'X')                                      # blen
 lin = lambda c: np.where(c <= .04045, c/12.92, ((np.clip(c,0,1)+.055)/1.055)**2.4)
 KIND = dict(skin=(1,0,0), weave=(0,1,0), stripe=(0,1,0), plaid=(0,1,0), floral=(0,1,0), camo=(0,1,0), vest=(0,1,0), hair=(0,0,1))
 
-EYES = []
-SOFT = {'v':0}
-def fine_head(sc, J, m='skin', s=1.0, jaw=1.0, gaunt=0, open_=0, eye='eye', nose=1.0, brow=1.0, hairy=None):
-    """The same head as in the game, for somebody who is going to look at it: lids, nostrils, lips, cheekbones, ears with folds in them."""
-    if SOFT['v']: jaw *= .90; brow *= .72
-    c = J['head']; X = lambda x, y, z: (c[0]+x*s, c[1]+y*s, c[2]+z*s); r = lambda *a: tuple(v*s for v in a); E = lambda p, z, k=.02, R=(0,0,0): sc.ell(m, 'head', X(*p), r(*z), k*s, R=R)
-    sc.cone(m, [('neck',.7),('chest',.3)], J['neck']-V(0,-.01,.05), X(0,.014,.05), .069*s, .061*s, .035)
-    E((0,.012,.135),(.080,.099,.099)); E((0,-.026,.072),(.060*jaw,.066,.074),.035); E((0,-.069,.006),(.021*jaw,.019,.0165),.022)
-    for x in (-1,1):
-        sc.cone(m, [('neck',.8),('head',.2)], X(x*.052,.020,.050), J['neck']+V(x*.020,-.040,-.070), .0125*s, .0105*s, .022)                                 # the cords of the neck
-        sc.cone(m, 'head', X(x*.062*jaw,.004,.040), X(x*.020*jaw,-.066,.002), .0165*s, .0135*s, .026*s)                                                           # jaw
-        E((x*.0485,-.051,.0725),(.0215,.0190,.0135),.032,(0,x*12,x*-18)); E((x*.027,-.072,.050),(.014,.012,.018),.026)                                          # cheekbone, cheek
-        sc.cone(m, 'head', X(x*.010,-.0855,.1155), X(x*.036,-.0800,.1215), .0088*s*brow, .0080*s*brow, .014*s); sc.cone(m, 'head', X(x*.036,-.0800,.1215), X(x*.057,-.0610,.1130), .0080*s*brow, .0060*s, .014*s)
-        sc.cut(X(x*.032,-.103,.0985), r(.0185,.0190+.006*gaunt,.0125+.004*gaunt), .013*s)
-        if gaunt: sc.cut(X(x*.075,-.055,.038), r(.023,.040,.029), .028*s)
-    sc.cone(m, 'head', X(0,-.0835,.1090), X(0,-.1000*(.5+.5*nose),.0760), .0072*s, .0092*s, .011*s); E((0,-.1055*nose**.5,.0690),(.0118,.0112,.0100),.007)
-    for x in (-1,1): E((x*.0125,-.0950,.0655),(.0078,.0098,.0072),.006); sc.cut(X(x*.0062,-.1060*nose**.5,.0590), r(.0036,.0060,.0030), .0022*s)
-    for x in (-1,1):                                                                      # eyelids: a shell round the eye with a slit in it
-        e = X(x*.032,-.0790,.0980); R_ = .0143*s; EYES.append((V(*e), R_)); sc.ell(m, 'head', e, (R_*1.17,)*3, .0045*s); w = .0056 if not gaunt else .0064
-        sc.cut((e[0],e[1]-R_*1.05,e[2]-.0004*s), (R_*.98,R_*.85,w*s), .0014*s, R=(0,x*7,0));
-        sc.cut(X(x*.032,-.0955,.1085), r(.0165,.0050,.0013), .0030*s, R=(0,x*8,0)); E((x*.0325,-.0835,.0820),(.0130,.0050,.0036),.009,(0,x*8,0))                   # the crease above, the bag below
-        q = (x*.0835,.0085,.0880); E(q,(.0100,.0195,.0300),.006,(8,0,x*20)); sc.cut(X(x*.0935,.0050,.0905), r(.0065,.0105,.0175), .0040*s, R=(8,0,x*20)); E((x*.0870,-.0010,.0830),(.0040,.0045,.0060),.004); E((x*.0815,.0000,.0610),(.0060,.0075,.0085),.005)
-    if open_:
-        sc.cut(X(0,-.095,.017), r(.0285,.036,.0205*open_), .007*s); sc.ell('mouth', 'head', X(0,-.046,.017), r(.031,.026,.024), .004); sc.ell('flesh', 'head', X(.002,-.066,.0060), r(.0145,.0200,.0050), .004)
-        for i in range(8): a = (i-3.5)*.0072; y = -.0835+14*a*a; sc.ell('flesh', 'head', X(a,y+.002,.0405+.004*(open_-1)), r(.0042,.0050,.0052), .002); sc.ell('teeth', 'head', X(a,y,.0335+.003*(open_-1)-.0012*(i%3==1)), r(.0034,.0038,.0072+.0016*(i in (1,6))), .0007)
-        for i in range(7): a = (i-3)*.0070; y = -.0790+14*a*a; sc.ell('teeth', 'head', X(a,y,.0035-.012*(open_-1)+.0014*(i%2)), r(.0032,.0036,.0064), .0007)
-        lp = m
-        for x in (-1,1): sc.cone(m, 'head', X(x*.0270,-.0720,.0180), X(0,-.0905,.0425+.008*(open_-1)), .0052*s, .0050*s, .006*s); sc.cone(m, 'head', X(x*.0270,-.0720,.0180), X(0,-.0850,-.0040-.016*(open_-1)), .0055*s, .0060*s, .006*s)
-    else:
-        for x in (-1,1):
-            sc.cone('lip', 'head', X(x*.0225,-.0790,.0272), X(x*.0055,-.0885,.0300), .0022*s, .0034*s, .0040*s); sc.cone('lip', 'head', X(x*.0205,-.0790,.0246), X(0,-.0865,.0205), .0024*s, .0044*s, .0040*s)
-            sc.cut(X(x*.0285,-.0900,.0430), r(.0018,.0070,.0170), .0075*s, R=(0,x*24,0)); E((x*.0270,-.0745,.0250),(.0060,.0055,.0060),.008)                             # the fold from nose to mouth
-        sc.cone('lip', 'head', X(-.0055,-.0885,.0300), X(.0055,-.0885,.0300), .0032*s, .0032*s, .003*s); sc.cut(X(0,-.0930,.0252), r(.0235,.0110,.0007), .0016*s); sc.cut(X(0,-.0960,.0430), r(.0030,.0050,.0085), .0040*s); sc.cut(X(0,-.0920,.0085), r(.0150,.0060,.0030), .0070*s)
-    if hairy:
-        g = .55 if SOFT['v'] else 1
-        for x in (-1,1): sc.cone(hairy, 'head', X(x*.0160,-.0920,.1220), X(x*.0370,-.0870,.1270), .0036*s*g, .0036*s*g, .003); sc.cone(hairy, 'head', X(x*.0370,-.0870,.1270), X(x*.0530,-.0690,.1215), .0036*s*g, .0020*s*g, .003)
-    if SOFT['v'] and not gaunt:
-        for x in (-1,1): sc.cone('lash', 'head', X(x*.0205,-.0930,.1020), X(x*.0330,-.0960,.1045), .0010*s, .0013*s, .001); sc.cone('lash', 'head', X(x*.0330,-.0960,.1045), X(x*.0470,-.0880,.1025), .0013*s, .0009*s, .001)
-PLAIN_HEAD = C.head; DEAD_ = ('walker','walker2','walker3','runner','runner2','brute','crawler','inspector','guard','bride','boss')      # the dead keep the face they have in the street: it is worse
-C.head = fine_head
 def strands(sc, paint, p, t, D, J, rig, name):
     """Real hair on top of the sculpted lump, combed the way it lies."""
     rng = np.random.default_rng(3); X_ = rig.matrix_world @ rig.pose.bones['head'].matrix @ rig.pose.bones['head'].bone.matrix_local.inverted(); f = np.linalg.norm(J['top']-J['head'])/.275
@@ -71,10 +31,6 @@ def strands(sc, paint, p, t, D, J, rig, name):
                 fd = sc.field(cur); g = np.stack([sc.field(cur+e)-sc.field(cur-e) for e in np.eye(3)*.003], 1); g /= np.linalg.norm(g, axis=1, keepdims=True)+1e-9; want = np.where(brow, .0016, np.where(beard, .0045, .0035))*(h+1)/K*(.5+rn); cur = cur+g*np.clip(want-fd, -.012, .012)[:,None]
         M = np.array(X_); pw = pos.reshape(-1,3)@M[:3,:3].T+M[:3,3]; hc = bpy.data.hair_curves.new('h'); hc.add_curves([K]*n); hc.position_data.foreach_set('vector', pw.astype(np.float32).ravel()); rad = hc.attributes.get('radius') or hc.attributes.new('radius','FLOAT','POINT'); rad.data.foreach_set('value', np.tile(np.linspace(1,.25,K)*.00042*f, n).astype(np.float32))
         o = bpy.data.objects.new('hair', hc); bpy.context.collection.objects.link(o); m = bpy.data.materials.new('hair'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); hb = nt.nodes.new('ShaderNodeBsdfHairPrincipled'); hb.parametrization = 'COLOR'; hb.inputs['Color'].default_value = (*lin((H(q[0])*.5+H(q[1])*.5)*.72),1); hb.inputs['Roughness'].default_value = .32; hb.inputs['Radial Roughness'].default_value = .45; ou = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(hb.outputs[0], ou.inputs[0]); hc.materials.append(m); o['turn'] = 1
-EXTRA = {}
-def extra(f): EXTRA[f.__name__.strip('_')] = f
-@extra
-def nurse_(sc, J): hd = J['head']; sc.ell('hair','head',hd+V(0,.004,.172),(.0855,.092,.070),.006); [sc.cone('hair','head',hd+V(x*.074,-.030,.150),hd+V(x*.080,-.010,.085),.013,.006,.008) for x in (-1,1)]
 def finer(sc, v, t, focus, R):
     """Split every triangle once, those near the face twice, and pull the new points onto the sculpt."""
     import bmesh
@@ -155,8 +111,7 @@ def gear(name, rig, J, how):
     if name == 'ronin': game(prop('katana'), bone('handR'), (0,.06,0), k=1.12)
 
 def build(name, clip, ph, seed=None, extra=None, look=None, low=.92, vox=.0044):
-    C.head = PLAIN_HEAD if name in DEAD_ else fine_head; EYES.clear(); SOFT['v'] = name in ('nurse','raincoat','ronin','walker2','runner2','bride'); J, sc, paint, tris, N = CAST[name](); (EXTRA.get(name) or (lambda *a: None))(sc, J); c0 = J['head'].copy(); enlarge(sc, J); eyes = [(c0+(c-c0)*1.12, r*1.12) for c, r in EYES] or [(q.c.copy(), float(q.s[0])*1.02) for q in sc.P if sc.mats[q.mat] == 'eye']; paint.eyes = []; paint.mouth = J['head']+V(0,-.09,.015); dead = name in ('walker','walker2','walker3','runner','runner2','brute','crawler','inspector','guard','bride','boss')
-    paint.pal['lash'] = ('#120d0b','#0c0908',.6,0,'x')
+    J, sc, paint, tris, N = C.cast(name, True); c0 = J['head'].copy(); enlarge(sc, J); eyes = [(c0+(c-c0)*1.12, r*1.12) for c, r in C.EYES] or [(q.c.copy(), float(q.s[0])*1.02) for q in sc.P if sc.mats[q.mat] == 'eye']; paint.eyes = []; paint.mouth = J['head']+V(0,-.09,.015); dead = name in ('walker','walker2','walker3','runner','runner2','brute','crawler','inspector','guard','bride','boss')
     if look: paint.pal.update(look)
     pts = np.array(list(J.values())); big = 1.4 if name in ('brute','guard') else 2.1 if name == 'boss' else 1.35 if name == 'bride' else 1.15; lo = pts.min(0)-V(.2,.38*big,.06); hi = pts.max(0)+V(.2,.36*big,.17); lo[2] = max(lo[2], low*J['top'][2]/1.8)
     v, t = mesh_from(sc, lo, hi, .0085 if name == 'boss' else .0062 if name in ('brute','bride') else vox); f = J['head']+(J['top']-J['head'])*.4; p, t = finer(sc, v, t, f, .19 if vox < .0045 else .15)
@@ -193,6 +148,7 @@ def hold(**t):
 B = lambda x, y, z: (x, y, z)
 VR = C.VARIANTS
 # who: [(figure, clip, phase, turn, x, y, hands, look, what he carries)], camera height, look height, distance, light behind, how far down to sculpt
+DEAD_ = C.FACES+('boss',)
 P1 = lambda n, turn, cz, lz, d, rim, ex=None, clip='rest', ph=.2, low=.80: ([(n, clip, ph, turn, 0, 0, ex, None, n)], cz, lz, d, rim, low)
 SHOT = dict(
   nurse=P1('nurse',-20,1.50,1.435,1.46,'#2fd0c0',hold(head=(-2,-5,14))), oldman=P1('oldman',16,1.53,1.460,1.60,'#8fa2c8',hold(head=(-6,4,-10))), raincoat=P1('raincoat',18,1.44,1.385,1.60,'#f0bd2c',hold(head=(-4,-6,-12))),

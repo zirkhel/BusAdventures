@@ -155,7 +155,7 @@ def bl_mesh(name, v, t):
 def activate(ob):
     bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
 
-def reduce_unwrap(ob, tris, margin=.004, angle=1.15, face=None):
+def reduce_unwrap(ob, tris, margin=.004, angle=1.15, face=None, spare=1):
     """face: (centre, radius, k) gives that part k times the texture it would have had. Nobody looks at the soles of their shoes."""
     import bmesh
     activate(ob)
@@ -174,7 +174,10 @@ def reduce_unwrap(ob, tris, margin=.004, angle=1.15, face=None):
     for c in parts:
         if len(c) < big * .004: bmesh.ops.delete(bm, geom=c, context='VERTS')
     bm.to_mesh(ob.data); bm.free()
-    m = ob.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, tris / len(ob.data.polygons)); bpy.ops.object.modifier_apply(modifier='d')
+    m = ob.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, tris / len(ob.data.polygons))
+    if face and spare < 1:                                             # the face keeps more of its triangles than the trousers do
+        g = ob.vertex_groups.new(name='thin'); co = np.zeros(len(ob.data.vertices)*3); ob.data.vertices.foreach_get('co', co); d = np.linalg.norm(co.reshape(-1,3)-face[0], axis=1); near = np.nonzero(d < face[1]*.95)[0]; far = np.nonzero(d >= face[1]*.95)[0]; g.add(near.tolist(), spare, 'REPLACE'); g.add(far.tolist(), 1.0, 'REPLACE'); m.vertex_group = 'thin'; m.vertex_group_factor = 1.0
+    bpy.ops.object.modifier_apply(modifier='d'); ob.vertex_groups.clear()
     for f in ob.data.polygons: f.use_smooth = True
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=angle, island_margin=margin); bpy.ops.object.mode_set(mode='OBJECT')
@@ -241,7 +244,8 @@ def bake(sc, ob, N, paint, out, lod=None):
     mask = np.zeros(N * N, bool); mask[I] = True; mask = mask.reshape(N, N)
     def img(x): z = np.zeros((N * N, x.shape[1])); z[I] = x; return pad(z.reshape(N, N, -1), mask)
     tn = np.stack([(g*t).sum(1), (g*b).sum(1), np.maximum((g*n).sum(1), .05)], 1); tn /= np.linalg.norm(tn, axis=1, keepdims=True)
-    save(img(col * (.45 + .55 * ao[:, None])), out + '_col.jpg'); save(img(tn * .5 + .5), out + '_nrm.jpg', 86)
+    kind_ = np.isin(M, [k for k, n in enumerate(sc.mats) if n in ('skin','lip','eye')]) if getattr(paint, 'fresh', False) else np.zeros(len(M), bool); sh = np.where(kind_, .74+.26*ao, .45+.55*ao)      # faces that sleep at night
+    save(img(col * sh[:, None]), out + '_col.jpg'); save(img(tn * .5 + .5), out + '_nrm.jpg', 86)
     save(img(np.stack([first, rough, metal], 1)), out + '_orm.jpg', 82)
     has = emi.max() > 0
     if has: Image.fromarray((np.clip(img(emi), 0, 1)[::-1] * 255).astype(np.uint8)).resize((N // 2, N // 2)).save(out + '_emi.jpg', quality=88)

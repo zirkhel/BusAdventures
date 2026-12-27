@@ -207,7 +207,7 @@ def litter(Kit):
     for z0, y, sag, rad in ((7.6,0,.75,.014),(8.4,.5,.55,.010),(6.9,-.7,.35,.012)):
         p = None
         for t in np.linspace(0,1,13): q = (-5.1+10.2*t, y, z0-sag*4*t*(1-t)); k.tube(p,q,rad,'black',n=4,caps=False) if p else None; p = q
-    k.lathe([(0,.0),(.05,-.02),(.30,-.16),(.31,-.19)],'metal',(0,0,6.82),n=14); k.lathe([(.16,-.17),(.12,-.24),(0,-.26)],'headdead',(0,0,6.82),n=12); P.append(k.done())
+    k.lathe([(0,.0),(.05,-.02),(.30,-.16),(.31,-.19)],'metal',(0,0,6.82),n=14); k.lathe([(.31,-.19),(.16,-.15),(.12,-.24),(0,-.26)],'black',(0,0,6.82),n=12); P.append(k.done())
     return P
 
 def pickups(Kit):
