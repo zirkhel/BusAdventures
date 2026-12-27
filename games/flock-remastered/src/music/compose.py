@@ -460,6 +460,11 @@ def fx():
         y = np.tanh(y*1.9) + np.tanh(filt(q(), 'band', [45, 380])*4)*g*np.exp(-T*2.1)*np.minimum(1, T*14)*rumble + filt(q(), 'band', [380, 2400])*g**2*np.exp(-T*4)*np.minimum(1, T*9)*rumble*.5
         for _ in range(bits): j_ = int((.18+r.exponential(.42))*SR); w_ = int(r.uniform(.004, .022)*SR); e_ = min(m, j_+w_); y[j_:e_] += (filt(r.normal(size=w_+300), 'band', [700, 5200])[300:]*np.exp(-np.arange(w_)/(w_*.3))*r.uniform(.08, .42))[:max(0, e_-j_)]
         return pk(np.tanh(room(y*np.minimum(1, (sec-T)*3), 1.3, .34)*1.15), .985)
+    # The officer's 9 mm: a hard crack, a short punch with body, then the street answering. Its own noise, so the rest of the sprite stays as it was.
+    r_ = np.random.default_rng(77); T = t(1.0); m_ = len(T); q = lambda: r_.normal(size=m_)
+    y = filt(q(), 'band', [1500, 11000])*np.exp(-T*75)*7.5 + filt(q(), 'band', [320, 1500])*np.exp(-T*30)*5.0 + filt(q(), 'band', [130, 520])*np.exp(-T*19)*3.0 + 1.9*np.sin(2*np.pi*np.cumsum(88+190*np.exp(-T*42))/SR)*np.exp(-T*17); y = np.tanh(y*2.1)
+    for d_, g_, f_ in ((.074, .26, 2600), (.131, .19, 1900), (.223, .12, 1300)): k_ = int(d_*SR); y[k_:] += filt(y[:-k_].copy(), 'low', f_)*g_
+    X['pistol'] = pk(np.tanh(room(y*np.minimum(1, (1.0-T)*8), .9, .30)*1.25), .97)
     X['bigboom'] = blast(901, 3.0, 34, 5.5, 3.4, .75, 80)
     T = t(2.6); m_ = len(T); q_ = np.random.default_rng(31); gz = q_.normal(size=m_); lfo = np.interp(T, np.linspace(0, 2.6, 60), q_.uniform(.4, 1, 60)); X['metalgate'] = pk(room((filt(gz, 'band', [90, 420])*2.4*lfo + filt(gz, 'band', [700, 2600])*.55*lfo**3 + sum(np.sin(2*np.pi*np.cumsum(f*(1+.05*lfo))/SR)*a for f, a in ((213,.10),(347,.08),(561,.05)))*lfo**2)*np.minimum(1, T*7)*np.minimum(1, (2.6-T)*4), .9, .3), .8)
     T = t(1.1); X['hiss'] = pk(hp(wn(1.1),2400)*(np.exp(-T*5)+.5*np.exp(-((T-.45)/.09)**2))*np.minimum(1,T*60)+.6*np.sin(2*np.pi*70*T)*np.exp(-np.maximum(T-.75,0)*40)*(T>.75), .6)

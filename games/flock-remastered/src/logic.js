@@ -18,7 +18,7 @@ const TYPE = {                                         // base speed, spread, hi
 export const STOPS = [
   { name:'CENTRUM',    theme:'city',   song:'s1', len:58, lanes:[0,1,2,3,4], iv:[168,138], next:[18,26], mix:{ runner:.10, crawler:.10, brute:.05, inspector:.06 } },
   { name:'TUNNEL',     theme:'tunnel', song:'s2', len:68, lanes:[0,1,2,3,4], iv:[148,116], next:[14,20], mix:{ runner:.12, crawler:.18, brute:.07, inspector:.08, gasser:.12 } },
-  { name:'THE BRIDGE', theme:'bridge', song:'s3', len:78, lanes:[0,1,2,3,4], side:.24, iv:[138,106], next:[13,18], mix:{ runner:.14, brute:.08, inspector:.10, guard:.14, courier:.10 } },
+  { name:'THE BRIDGE', theme:'bridge', song:'s3', len:78, lanes:[0,1,2,3,4], side:.24, iv:[156,126], next:[20,28], mix:{ runner:.14, brute:.08, inspector:.10, guard:.14, courier:.10 } },
   { name:'SUBURBIA',   theme:'suburb', song:'s4', len:76, lanes:[0,1,2,3,4], iv:[142,112], next:[15,21], side:.42, mix:{ runner:.14, crawler:.08, brute:.08, couple:.16, gasser:.08, courier:.08 } },
   { name:'THE DEPOT',  theme:'depot',  song:'s5', len:46, lanes:[0,1,2,3,4], iv:[146,122], next:[16,22], boss:true, mix:{ runner:.16, brute:.10, inspector:.08, guard:.12, gasser:.10, courier:.07 } },
 ];
@@ -59,7 +59,9 @@ const around = (k, a, b, taken) => S.lanes.filter(n => n !== k && !wall(n, a, b)
 function clearOfCars(){
   if (S.over || S.done) return;
   if (wall(S.kol, -1.1, .55)){ const n = around(S.kol, -1.1, .55); if (n !== undefined){ S.kol = n; emit('bump'); gather(); } }
-  for (const z of S.z){ const at = depthZ(z.d); if (z.død || at > 1.2 || !wall(z.kol, at-.3, at+2.2)) continue; const n = around(z.kol, at-.3, at+2.2); if (n !== undefined && Math.abs(n-z.kol) <= 2) z.kol = n; }
+  for (const z of S.z){ const at = depthZ(z.d); if (z.død || at > 1.2 || !wall(z.kol, at-.3, at+2.2)) continue; const n = around(z.kol, at-.3, at+2.2); if (n !== undefined && Math.abs(n-z.kol) <= 2){ z.home ??= z.kol; z.kol = n; } }
+  // round the car and back out again, so they do not all end up in the middle
+  for (const z of S.z){ if (z.død || z.home === undefined) continue; if (z.home === z.kol){ z.home = undefined; continue; } const at = depthZ(z.d), n = z.kol+Math.sign(z.home-z.kol); if (at > -5 || !S.lanes.includes(n) || wall(n, at-1.6, at+4.6) || S.z.some(q => q !== z && !q.død && q.kol === n && Math.abs(q.d-z.d) < .10)) continue; z.kol = n; }
   for (const d of S.drop){ const at = depthZ(d.d); if (at < -4 && wall(d.kol, at-.7, at+.7)){ const n = around(d.kol, at-.7, at+.7); if (n !== undefined) d.kol = n; } }
 }
 const R = Math.random, pick = a => a[Math.floor(R()*a.length)];
@@ -83,8 +85,8 @@ function pickType(){
   return 'walker';
 }
 function arrive(type, kol, d, extra){
-  const at = depthZ(d); if (type !== 'tyre' && wall(kol, at-.5, at+2.6)) kol = around(kol, at-.5, at+2.6) ?? kol;
-  const [f, s, hp] = TYPE[type], z = { id:++serial, type, kol, d, hp, maks:hp, fart:(f+R()*s)*(S.L.night ? 1+Math.min(.7, S.leg*.06) : 1), slått:0, død:false, ...extra };
+  const at = depthZ(d); home = kol; if (type !== 'tyre' && wall(kol, at-.5, at+2.6)) kol = around(kol, at-.5, at+2.6) ?? kol;
+  const [f, s, hp] = TYPE[type], z = { id:++serial, type, kol, d, hp, maks:hp, fart:(f+R()*s)*(S.L.night ? 1+Math.min(.7, S.leg*.06) : 1), slått:0, død:false, home:home === kol ? undefined : home, ...extra };
   if (type === 'guard') z.shield = true; if (type === 'inspector') z.swap = .40+R()*.18;
   S.z.push(z); emit('spawn', z); return z;
 }
@@ -257,7 +259,7 @@ function advance(dt, scroll){
     for (const d of S.drop){ d.d = (d.d+C0)*Math.exp(TICK*f*S.walk)-C0; if (d.life !== undefined) d.life -= s; } gather();
     for (const z of S.z){
       if (z.slått > 0){ z.slått = Math.max(0, z.slått-zf); continue; } z.d = fram(z.d, zf, z.fart);
-      if (z.swap && z.d > z.swap){ z.swap = 0; const at = depthZ(z.d), o = [z.kol-1, z.kol+1].filter(k => S.lanes.includes(k) && !wall(k, at-.3, at+2.2) && !S.z.some(q => q !== z && q.kol === k && Math.abs(q.d-z.d) < .14)), away = o.filter(k => k !== S.kol); const k = pick(away.length ? away : o); if (k !== undefined){ z.kol = k; emit('swap', z); } }
+      if (z.swap && z.d > z.swap){ z.swap = 0; const at = depthZ(z.d), o = [z.kol-1, z.kol+1].filter(k => S.lanes.includes(k) && !wall(k, at-.3, at+2.2) && !S.z.some(q => q !== z && q.kol === k && Math.abs(q.d-z.d) < .14)), away = o.filter(k => k !== S.kol); const k = pick(away.length ? away : o); if (k !== undefined){ z.kol = k; z.home = undefined; emit('swap', z); } }
     }
     combat(); S.z = S.z.filter(z => { if (z.død) return false; if (z.d >= FORBI){ if (z.type !== 'tyre' && fending(z)){ push(z, .30, 11); return true; } slip(z); return false; } return true; });
   }
