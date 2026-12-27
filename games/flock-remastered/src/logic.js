@@ -140,7 +140,7 @@ function spawnPair(){
 // ── consequences ───────────────────────────────────────────────────────────
 function charge(n){ if (S.L.alone) return; if (lap) n *= 2; const was = S.charge; if (aboard('punk')) n *= 1.5; S.charge = Math.min(FULL, S.charge+n); if (was < FULL && S.charge >= FULL) emit('charged'); }
 function kill(z, how){
-  if (z.død) return; z.død = true;
+  if (z.død) return; z.død = true; if (S.L.alone && z.type !== 'tyre' && MINE.includes(how)) S.nerve = (S.nerve || 0)+1;
   S.killTimes = S.killTimes.filter(t => S.elapsed-t <= 5000); const end = S.boss && S.boss.hp <= 0; if (!end) S.killTimes.push(S.elapsed);   // the bus counts like any other weapon, except that it does not fill its own BACKUP
   const feast = !end && S.killTimes.length >= 4; if (feast){ if (S.goreUntil <= S.elapsed) emit('gorefeast'); S.goreUntil = S.elapsed+3000; }
   S.score += how === 'shotgun' ? 5 : how === 'rifle' || how === 'mini' ? 3 : TYPE[z.type][3]; if (how !== 'bus' && how !== 'mini' && z.type !== 'tyre') charge(how === 'perfect' ? 2 : 1);
@@ -155,11 +155,13 @@ function kill(z, how){
 const push = (z, n = RUTE, t = 7) => { z.d = Math.max(-.06, z.d-n); z.slått = t; emit('push', z); };
 const seat = f => FOLK.indexOf(f)+1, victim = z => FOLK.filter(f => S.folk[f] === 'ok').sort((a,b) => Math.abs(seat(a)-z.kol)-Math.abs(seat(b)-z.kol))[0];
 export const SAVE = .8; const KNIFE_MS = 2600, fending = z => S.knifeT > 0 && (S.knifeF === 'ninja' || victim(z) === S.knifeF);   // still swinging: the next one is held off, not fed
+// At Terminus The Ninja gets surer for every time it has been lost: after ten he misses a tenth as often. Every zombie the driver takes himself helps a tiny bit too.
+export const NERVE = { from:SAVE, step:.0004, fail:.018, top:.98 }; let fails = 0; export const setFails = n => { fails = Math.min(10, n); }; export const nerve = () => Math.min(NERVE.top, NERVE.from+NERVE.fail*fails+NERVE.step*(S?.nerve || 0)); const MINE = ['bat','perfect','shotgun','rifle','mini','volt','blast'];
 function slip(z){
   if (S.over || S.done) return;
   const v = victim(z);
   if (v && fending(z)) return emit('slip', z);   // a tyre or the Dispatcher, right behind the first
-  const luck_ = !S.L.alone ? SAVE : S.missed ? 1 : .75, guard = v && aboard('ninja') && R() < luck_, who = guard ? 'ninja' : v;   // he gets there first, eight times in ten, whoever it is. At Terminus he never misses twice running, and three in four otherwise makes the same eight in ten
+  const luck_ = !S.L.alone ? SAVE : S.missed ? 1 : nerve(), guard = v && aboard('ninja') && R() < luck_, who = guard ? 'ninja' : v;   // he gets there first, eight times in ten, whoever it is. At Terminus he never misses twice running
   if (v && aboard('ninja')) S.missed = !guard;
   const club = guard || R() < (v === 'bouncer' ? .2 : v === 'ronin' ? .6 : 0);         // these two do not need the knife: him one time in five, her six in ten
   if ((S.pass || club) && v){   // the knife: whoever was about to be eaten uses it, and it counts as a kill like any other
