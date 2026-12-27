@@ -488,6 +488,20 @@ def fx():
     T = t(.55); X['ricochet'] = pk(room(np.sin(2*np.pi*np.cumsum(3400*np.exp(-T*2.6)+260*np.sin(2*np.pi*31*T))/SR)*np.exp(-T*8)*np.minimum(1, T*300) + bf(W(.55), 2500, 10000)*np.exp(-T*70)*1.4, .3, .2), .7)
     T = t(.5); X['camwind'] = pk(sum(bf(W(.5), 1800, 7500)*np.exp(-np.maximum(T-.05*i, 0)*150)*(T > .05*i) for i in range(6)) + .25*np.sin(2*np.pi*np.cumsum(5200+4200*T)/SR)*T*np.minimum(1, (.5-T)*20), .45)
     T = t(.9); X['camera'] = pk(room(bf(W(.9), 1600, 9000)*np.exp(-T*85)*2.4 + bf(W(.9), 260, 1200)*np.exp(-T*46)*2 + bf(W(.9), 2000, 9000)*np.exp(-np.maximum(T-.085, 0)*110)*(T > .085)*1.7 + bf(W(.9), 3500, 12000)*np.exp(-T*9)*.55 + .35*np.sin(2*np.pi*np.cumsum(7200*np.exp(-T*1.1))/SR)*np.exp(-T*6), .35, .2), .85)
+    # A bigger choir of the dead: long ones for far away, short rough ones for close by, wet ones, one that drags himself along, last breaths, and a meal.
+    r_ = np.random.default_rng(123); W = lambda s_: r_.normal(size=int(s_*SR)); bf = lambda x_, a_, b_: filt(x_, 'band', [a_, b_])
+    for i, (s_, f0, f1, ro) in enumerate(((1.9,92,70,.55),(1.5,128,98,.45),(2.2,74,60,.75),(1.3,150,112,.6),(1.7,104,126,.5),(2.0,84,58,.9))): X[f'moan{4+i}'] = groan(s_, f0, f1, 300+i*7, ro, .05*(i%3))
+    for i, (s_, f0, f1, ro) in enumerate(((.62,118,86,1.0),(.75,96,140,1.1),(.55,150,104,.95),(.85,82,70,1.2))): g_ = groan(s_, f0, f1, 360+i*5, ro, .22); T = np.arange(len(g_))/SR; X[f'growl{i}'] = pk(np.tanh(g_*2.6)*(.72+.28*np.sign(np.sin(2*np.pi*(27+4*i)*T))), .85)
+    for i in range(2):
+        s_ = 1.25+.3*i; g_ = groan(s_, 98-14*i, 72, 390+i*9, .7, 0); T = np.arange(len(g_))/SR; b_ = np.zeros(len(g_))
+        for _ in range(26): j_ = int(r_.uniform(.05, s_-.15)*SR); d_ = np.arange(int(r_.uniform(.03, .07)*SR))/SR; e_ = min(len(b_), j_+len(d_)); b_[j_:e_] += (np.sin(2*np.pi*np.cumsum(r_.uniform(170, 420)*(1+7*d_))/SR)*np.exp(-d_*55)*r_.uniform(.3, 1))[:e_-j_]
+        X[f'gurgle{i}'] = pk(g_*(.45+.55*np.clip(b_*2+.5, 0, 1)) + b_*.55, .8)
+    T = t(1.9); br = lambda c_, w_: np.exp(-((T-c_)/w_)**2); X['wheeze'] = pk(room(bf(W(1.9), 500, 2300)*(br(.35,.20)+.8*br(1.25,.26))*(.7+.3*np.sin(2*np.pi*23*T)) + bf(W(1.9), 1500, 4200)*.35*(br(.35,.2)+br(1.25,.26)) + bf(W(1.9), 160, 900)*(br(.78,.10)+br(1.70,.09))*1.2, .3, .15), .7)
+    for i, (s_, f0, f1) in enumerate(((.9,132,58),(.7,168,74),(1.1,104,46),(.6,120,66))): g_ = groan(s_, f0, f1, 420+i*3, .8, .12*(i == 1)); X[f'death{i}'] = pk(g_*np.exp(-np.arange(len(g_))/SR*1.6), .85)
+    T = t(2.2); y = np.zeros(len(T))
+    for c_ in (.08,.40,.78,1.05,1.48,1.80): d_ = np.maximum(T-c_, 0); m_ = T > c_; y += m_*(bf(W(2.2), 300, 1900)*np.exp(-d_*26)*1.6 + bf(W(2.2), 1800, 6500)*np.exp(-((d_-.05)/.03)**2)*.9 + bf(W(2.2), 120, 420)*np.exp(-d_*18)*1.3)
+    X['munch'] = pk(room(np.tanh(y*1.4), .25, .12), .85)
+    X['wail'] = groan(1.8, 236, 178, 451, .3, .35); X['muffle'] = pk(lp(groan(1.4, 100, 82, 463, .7, 0), 620), .8)
     X['bigboom'] = blast(901, 3.0, 34, 5.5, 3.4, .75, 80)
     T = t(2.6); m_ = len(T); q_ = np.random.default_rng(31); gz = q_.normal(size=m_); lfo = np.interp(T, np.linspace(0, 2.6, 60), q_.uniform(.4, 1, 60)); X['metalgate'] = pk(room((filt(gz, 'band', [90, 420])*2.4*lfo + filt(gz, 'band', [700, 2600])*.55*lfo**3 + sum(np.sin(2*np.pi*np.cumsum(f*(1+.05*lfo))/SR)*a for f, a in ((213,.10),(347,.08),(561,.05)))*lfo**2)*np.minimum(1, T*7)*np.minimum(1, (2.6-T)*4), .9, .3), .8)
     T = t(1.1); X['hiss'] = pk(hp(wn(1.1),2400)*(np.exp(-T*5)+.5*np.exp(-((T-.45)/.09)**2))*np.minimum(1,T*60)+.6*np.sin(2*np.pi*70*T)*np.exp(-np.maximum(T-.75,0)*40)*(T>.75), .6)
