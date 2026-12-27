@@ -146,7 +146,7 @@ function take(d){
   else if (t === 'flare') S.flares = ammo().flare;
   else if (t === 'liv'){ const f = FOLK.find(f => S.folk[f] === 'lost'); if (f){ S.folk[f] = 'ok'; emit('back', f); } }
   else if (t === 'kaffe') S.slow = 6500;
-  else if (t === 'spray'){ for (const z of S.z) if (z.type === 'tyre') kill(z, 'spray'); else push(z, .34, 11); if (S.boss && S.boss.state === 'charge') stunBoss(); }
+  else if (t === 'spray'){ for (const z of S.z) if (z.type === 'tyre') kill(z, 'spray'); else push(z, .34, 11); if (S.boss && S.boss.state === 'charge') stunBoss(); launch(); }
   else if (t === 'kniv') S.pass = true;
   else if (t === 'stopp') charge(FULL);
   S.score += 2; emit('pickup', d);
@@ -220,10 +220,13 @@ function gather(){ S.drop = S.drop.filter(d => { if (d.d >= DROP_A && d.d <= DRO
 const near = (a, b) => S.z.filter(z => !z.død && z.type !== 'tyre' && z.kol === S.kol && z.d >= a && z.d <= b).sort((x,y) => y.d-x.d)[0];
 const bossNear = a => S.boss && S.boss.kol === S.kol && S.boss.d >= a && S.boss.d <= B && !['enter','roar','retreat'].includes(S.boss.state) ? S.boss : null;
 const BLAST = .36, FLIGHT = 240;
+// The extinguisher: empties itself over them, then takes off down the street and bursts among the most of them. A third of the reach of a flare.
+const CAN_R = .115, CAN = [420, 560];
+function launch(){ const near_ = z => S.z.filter(q => !q.død && Math.abs(q.kol-z.kol) <= 1 && Math.abs(q.d-z.d) < CAN_R).length, t = S.z.filter(z => !z.død && z.type !== 'tyre').sort((a,b) => near_(b)-near_(a) || b.d-a.d)[0]; S.can = { can:true, t:0, z:t || null, kol:S.kol, d:.30 }; emit('can', S.can, CAN); }
 function explode(s){
-  const kol = s.z ? s.z.kol : s.kol, d = s.z ? s.z.d : S.boss ? S.boss.d : s.d; S.hitStop = 70; emit('flareboom', { kol, d });
-  for (const q of [...S.z]) if (!q.død && Math.abs(q.kol-kol) <= 1 && Math.abs(q.d-d) < BLAST) kill(q, 'blast');
-  if (S.boss && Math.abs(S.boss.kol-kol) <= 1 && Math.abs(S.boss.d-d) < BLAST) hurtBoss(5, 'blast'); S.z = S.z.filter(z => !z.død);
+  const kol = s.z ? s.z.kol : s.kol, d = s.z ? s.z.d : S.boss ? S.boss.d : s.d; S.hitStop = s.can ? 45 : 70; emit(s.can ? 'canboom' : 'flareboom', { kol, d }); const R_ = s.can ? CAN_R : BLAST;
+  for (const q of [...S.z]) if (!q.død && Math.abs(q.kol-kol) <= 1 && Math.abs(q.d-d) < R_) kill(q, 'blast');
+  if (S.boss && Math.abs(S.boss.kol-kol) <= 1 && Math.abs(S.boss.d-d) < R_) hurtBoss(s.can ? 2 : 5, 'blast'); S.z = S.z.filter(z => !z.død);
 }
 function combat(){
   if (S.paused || S.over || S.intro > 0 || S.hitStop > 0 || S.done) return;
@@ -269,6 +272,7 @@ export function tick(dt, scroll){
   if (S.over || S.paused || S.done) return; S.elapsed += dt; const frozen = Math.min(dt, S.hitStop); S.hitStop = Math.max(0, S.hitStop-dt); const run = dt-frozen;
   S.acc += Math.min(1000, run); while (S.acc >= S.interval && !S.over && S.hitStop === 0){ S.acc -= S.interval; step(); }
   advance(run, scroll); clearOfCars(); if (S.over) return; if (S.want && !S.bus && S.intro === 0) special(); runBus(dt); if (S.back && (S.back.t -= run) <= 0){ const n = S.back.n; S.back = null; hurtBoss(n, 'tyre'); if (S.over) return; } if (S.hitStop === 0) runBoss(Math.min(run, 100)*(S.slow > 0 ? .6 : 1)*S.sp**.6); if (S.over) return; holdOn(run); S.z = S.z.filter(z => !z.død);
+  if (S.can && !S.hitStop && (S.can.t += Math.min(dt, 100)) >= CAN[0]+CAN[1]){ const q = S.can; S.can = null; explode(q); if (S.over) return; }
   const f = Math.min(dt, 100); S.rifleCd = Math.max(0, S.rifleCd-f); S.shotCd = Math.max(0, S.shotCd-f); S.flareCd = Math.max(0, S.flareCd-f); if (S.knifeT > 0) S.knifeT -= f; if (S.berserk > 0 && (S.berserk -= f) <= 0){ S.berserk = 0; emit('calm'); } if (S.shot && !S.hitStop && (S.shot.ms -= f) <= 0){ const q = S.shot; S.shot = null; explode(q); if (S.over) return; } S.hugg = Math.max(0, S.hugg-f/23); if (S.slow > 0){ S.slow = Math.max(0, S.slow-f); if (!S.slow) emit('slowend'); }
   if (S.intro > 0 && S.elapsed >= INTRO){ S.intro = 0; emit('go'); }
   if (S.folk.raincoat === 'ok' && S.intro === 0 && S.phase !== 'dawn' && (S.tossT -= f) <= 0){ S.tossT = S.phase === 'boss' ? 24000 : 52000; if (!S.rifleAmmo && !S.shells && !S.flares && !S.drop.some(d => d.type === 'hagle' && d.d > .3)){   // she throws a shotgun into the street: you still pick it up yourself
