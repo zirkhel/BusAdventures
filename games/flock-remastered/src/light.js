@@ -10,6 +10,8 @@ const GRADE = {
   bridge: { lift:[-.012,.002,.016], gain:[.98,1.01,1.03], sat:1.00, con:1.08, glow:.45 },
   suburb: { lift:[.006,-.006,.014], gain:[1.04,.98,1.00], sat:1.08, con:1.08, glow:.45 },
   depot:  { lift:[.004,-.002,.004], gain:[1.05,1.00,.93], sat:1.06, con:1.06, glow:.45 },
+  funfair:   { lift:[.010,-.008,.014], gain:[1.02,1.00,1.01], sat:1.10, con:1.10, glow:.62 },
+  graveyard: { lift:[-.010,.004,.012], gain:[.97,1.03,1.00], sat:.96, con:1.10, glow:.55 },
   base:   { lift:[.004,.000,-.004], gain:[1.03,1.00,.95], sat:1.04, con:1.04, glow:.35 },
 };
 const VS = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }';
