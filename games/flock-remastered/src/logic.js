@@ -32,9 +32,12 @@ export const LOOT = {
   'THE BRIDGE': { hagle:17, flare:16,  rifle:11,   kaffe:6,     spray:17,  kniv:12,  tazer:10,  skilt:8,                    mini:3 },
   'SUBURBIA':   { hagle:17, flare:14,  rifle:10,   kaffe:12,    spray:10,  kniv:8,   tazer:9,   skilt:9,       stopp:8,     mini:3 },
   'THE DEPOT':  { hagle:17, flare:19,  rifle:9,                 spray:12,  kniv:12,  tazer:9,   skilt:8,       stopp:10,    mini:4 },
+  'TERMINUS':   { hagle:20, flare:18,  rifle:12,   kaffe:8,     spray:14,  kniv:7,   tazer:10,  skilt:6,                    mini:5 },
   'NIGHT BUS':  { hagle:19, flare:14,  rifle:9,    kaffe:11,    spray:11,  kniv:8,   tazer:10,  skilt:9,       stopp:6,     mini:3 },
 };
 export const NIGHT = { name:'NIGHT BUS', night:true, song:'s6', len:56, lanes:[0,1,2,3,4], iv:[150,52], next:[15,20], side:0, mix:{ runner:.15, crawler:.09, brute:.09, inspector:.08, guard:.08, couple:.08, courier:.08, gasser:.09 } };
+// The last stop of all. Every kind of them at once, no BACKUP, and at the end of it the bus everyone was waiting for.
+export const END = { name:'TERMINUS', theme:'terminus', song:'s9', len:84, lanes:[0,1,2,3,4], iv:[128,96], next:[7,11], boss:true, host:'lastbus', hp:76, press:1.4, fast:1.3, alone:true, side:.14, view:[0,6.5,-40], sub:'All lines end here', mix:{ runner:.17, crawler:.07, brute:.13, inspector:.09, guard:.09, couple:.07, courier:.12, gasser:.07 } };
 // Two places that are on no timetable. The night bus may turn into one of them instead of the next stop, never twice running, and never the same one twice in a row.
 export const HIDDEN = {
   funfair:   { name:'TUSENGRØSS', sub:'The rides never stopped', view:[1.5,6.2,-26], song:'s7', side:.20, boss:'ringmaster', mix:{ runner:.20, crawler:.05, brute:.10, courier:.13, gasser:.12, inspector:.10 } },
@@ -89,7 +92,7 @@ const host = () => { const h = HIDDEN[S.theme]; S.host = h && (sure || Math.rand
 const R = Math.random, pick = a => a[Math.floor(R()*a.length)];
 
 export function reset(lv, folk, total = 0, diff = 0){
-  const D = DIFF[diff], L0 = lv === 'night' ? NIGHT : STOPS[lv], L = { ...L0, len:L0.len*D.sp**.8, iv:L0.iv.map(x => x/D.sp) };
+  const D = DIFF[diff], L0 = lv === 'night' ? NIGHT : lv === 'end' ? END : STOPS[lv], L = { ...L0, len:L0.len*D.sp**.8, iv:L0.iv.map(x => x/D.sp), fast:L0.fast && [1.12,1.25,1.3][diff] };
   S = { lv, L, diff, sp:D.sp, gap:D.gap, perfRow:0, quick:[], theme:L.theme || LEGS[0], leg:0, tour:0, kol:2, paused:false, z:[], drop:[], elapsed:0, combo:0, bestCombo:0, kills:0, perfects:0, movedAt:-9999, moveSerial:0, usedMove:-1,
         hitStop:0, killTimes:[], goreUntil:0, score:0, total, tick:0, meter:0, nesteZ:4, nesteDrop:44, hugg:0, rifleAmmo:0, rifleCd:0, shells:0, shotCd:0, flares:0, flareCd:0, volts:0, voltCd:0, signT:0, flung:null, wave:null, numb:0, host:null, prize:null, shot:null, guns:[], berserk:0, intro:4, pressure:0,
         interval:L.iv[0], over:false, done:false, acc:0, road:0, walk:1, phase:'walk', holdT:0, folk:folk || Object.fromEntries(FOLK.map(f => [f,'ok'])), copT:7000, copShot:null, starT:3000, star:null, molT:5000, mol:null, fire:null, fetch:null, flashT:9000, flash:null, bolts:0, boltCd:0, bolt:null, mini:0, miniCd:0, miniZ:null, held:null, charge:0, bus:null, slow:0, pass:false,
@@ -108,7 +111,7 @@ function pickType(){
 }
 function arrive(type, kol, d, extra){
   const at = depthZ(d); home = kol; if (type !== 'tyre' && wall(kol, at-.5, at+2.6)) kol = around(kol, at-.5, at+2.6) ?? kol;
-  const [f, s, hp] = TYPE[type], z = { id:++serial, type, kol, d, hp, maks:hp, fart:(f+R()*s)*(S.L.night ? 1+Math.min(.7, S.leg*.06) : 1), slått:0, død:false, home:home === kol ? undefined : home, ...extra };
+  const [f, s, hp] = TYPE[type], z = { id:++serial, type, kol, d, hp, maks:hp, fart:(f+R()*s)*(S.L.fast || 1)*(S.L.night ? 1+Math.min(.7, S.leg*.06) : 1), slått:0, død:false, home:home === kol ? undefined : home, ...extra };
   if (type === 'guard') z.shield = true; if (type === 'inspector') z.swap = .40+R()*.18;
   S.z.push(z); emit('spawn', z); return z;
 }
@@ -131,7 +134,7 @@ function spawnPair(){
 }
 
 // ── consequences ───────────────────────────────────────────────────────────
-function charge(n){ const was = S.charge; if (aboard('punk')) n *= 1.5; S.charge = Math.min(FULL, S.charge+n); if (was < FULL && S.charge >= FULL) emit('charged'); }
+function charge(n){ if (S.L.alone) return; const was = S.charge; if (aboard('punk')) n *= 1.5; S.charge = Math.min(FULL, S.charge+n); if (was < FULL && S.charge >= FULL) emit('charged'); }
 function kill(z, how){
   if (z.død) return; z.død = true;
   S.killTimes = S.killTimes.filter(t => S.elapsed-t <= 5000); const end = S.boss && S.boss.hp <= 0; if (!end) S.killTimes.push(S.elapsed);   // the bus counts like any other weapon, except that it does not fill its own BACKUP
@@ -174,7 +177,7 @@ const left = g => g === 'xbow' ? S.bolts : g === 'mini' ? S.mini : g === 'rifle'
 export const guns = () => S.guns.filter(g => left(g) > 0), gun = () => guns()[0] || null;
 const GUN = { rifle:'rifle', hagle:'shotgun', flare:'flare', mini:'mini', tazer:'tazer', skilt:'sign', xbow:'xbow' };
 // The crossbow is only among the crates for those who have cleared the last stop, and then it is there often.
-export const XBOW = { bolts:10, gap:620, v:.040, blast:3.4, odds:42 }; let xbow = false; export const setXbow = on => { xbow = on; };
+export const XBOW = { bolts:10, gap:430, v:.031, blast:1.7, odds:42 }; let xbow = false; export const setXbow = on => { xbow = on; };
 export const MINI = { rounds:180, gap:50, per:7, spin:420 };
 // The bus stop sign: runs on time, not on charges. It clears his own lane and the one on either side, from one square further up the street than the club.
 export const SIGN = { ms:12000, reach:A-RUTE };
@@ -227,6 +230,15 @@ const KINDS = {
     if (b.state === 'throw'){ const next = S.lanes.filter(k => Math.abs(k-b.kol) === 1); if (b.thrown === 0 && b.t > 560){ b.thrown = 1; b.two = pick(next); arrive('tyre', b.kol, b.d+.05); } if (b.thrown === 1 && b.t > 560+(rage ? 420 : 560)){ b.thrown = 2; arrive('tyre', b.two, b.d+.05); } if (b.t > (rage ? 1250 : 1500)){ b.n++; go(b.n%2 ? 'whip' : 'aim'); if (b.n >= 4){ b.n = 0; mark_(b, true); b.pick = false; go('windup'); } } return true; }
     if (b.state === 'whip'){ if (!b.lash && b.t > 560){ b.lash = true; for (const z of S.z) if (z.type !== 'tyre' && !z.lash){ z.lash = true; z.fart *= 1.45; } emit('lash'); } if (b.t > 1250){ b.lash = false; go('aim'); } return true; }
   },
+  // The bus itself. It has learnt from all three: tyres first, then the horn that sets them running, and at last the fists.
+  lastbus(b, rage, to, go){
+    const ph = b.hp > b.max*.67 ? 0 : b.hp > b.max*.34 ? 1 : 2; if (ph !== (b.ph || 0) && b.state !== 'charge'){ b.ph = ph; b.n = 0; b.pick = false; b.lash = b.rung = false; S.wave = null; go('roar'); emit('phase', ph); return true; }
+    if (b.state === 'aim'){ to(.32, 500); if (!b.pick) mark_(b); if (b.t > 640-ph*110){ b.pick = false; b.thrown = 0; go('throw'); } return true; }
+    if (b.state === 'throw'){ const n = ph === 2 ? 3 : 2, gap = 470-ph*60; if (b.thrown < n && b.t > 520+b.thrown*gap){ const o = S.lanes.filter(k => Math.abs(k-b.kol) === 1), k = b.thrown === 0 ? b.kol : b.thrown === 1 ? (b.two = pick(o)) : R() < .5 ? S.kol : b.kol; b.thrown++; arrive('tyre', k, b.d+.05); }
+      if (b.t > 900+(n-1)*gap){ b.n++; if (b.n%2) go('aim'); else if (ph === 1 || (ph === 2 && b.n%4 === 0)) go('whip'); else if (ph === 2){ mark_(b, 2); b.two = pick(S.lanes.filter(k => Math.abs(k-b.kol) === 1)); emit('aim2', b.two); b.pick = false; b.rung = false; go('toll'); } else { mark_(b, true); b.pick = false; go('windup'); } } return true; }
+    if (b.state === 'whip'){ if (!b.lash && b.t > 620){ b.lash = true; for (const z of S.z) if (z.type !== 'tyre' && !z.lash){ z.lash = true; z.fart *= 1.4; } emit('lash'); } if (b.t > 1250){ b.lash = false; mark_(b, true); b.pick = false; go('windup'); } return true; }
+    if (b.state === 'toll'){ if (!b.rung && b.t > 900){ b.rung = true; S.wave = { lanes:[b.kol, b.two], z:depthZ(b.d)+.8, hit:false }; emit('dong', S.wave); } if (b.t > 1750){ mark_(b, true); b.pick = false; go('windup'); } return true; }
+  },
   // Lifts the bell and lets it fall: a wave runs down one lane, two when he is angry. Step out of it. Every stroke wakes somebody.
   bellringer(b, rage, to, go){
     if (b.state === 'aim'){ to(.34, 500); if (!b.pick){ mark_(b, 2); if (rage){ const n = S.lanes.filter(k => Math.abs(k-b.kol) === 1); b.two = pick(n); emit('aim2', b.two); } else b.two = null; } if (b.t > (rage ? 260 : 420)){ b.pick = false; b.rung = false; go('toll'); } return true; }
@@ -246,7 +258,7 @@ function runBoss(dt){
   else if (b.state === 'throw'){ if (!b.thrown && b.t > 560){ b.thrown = true; arrive('tyre', b.kol, b.d+.05); } if (b.t > (rage ? 780 : 1000)){ b.n++; if (b.n >= (rage ? 4 : 3)){ b.n = 0; b.kol = R() < .35 ? S.kol : pick(S.lanes); emit('aim', b.kol, true); go('windup'); } else go('aim'); } }
   else if (b.state === 'windup'){ if (b.t > (rage ? 750 : 1000)) go('charge'); }
   else if (b.state === 'charge'){
-    b.d += dt*(rage ? .00080 : .00066);
+    b.d += dt*(rage ? .00080 : .00066)*(S.L.fast || 1);
     if (b.d >= A && b.d <= B && b.kol === S.kol && S.hugg <= 0 && !S.numb){ const p = S.elapsed-S.movedAt <= 380 && S.usedMove !== S.moveSerial; if (p){ S.usedMove = S.moveSerial; S.perfects++; } S.hugg = 7; S.hitStop = p ? 120 : 80; emit('swing', b, p, S.held === 'sign' ? [b] : undefined); hurtBoss(p ? 6 : 4, p ? 'perfect' : 'bat'); }
     else if (b.d >= FORBI){ slip({ id:-1, type:'boss', kol:b.kol, d:b.d }); if (S.boss) go('retreat'); }
   }
@@ -264,7 +276,7 @@ function step(){
     const busy = new Set([...S.z.filter(z => z.d < .1), ...S.drop.filter(d => d.d < .15)].map(z => z.kol)), free = S.lanes.filter(k => !busy.has(k)); if (free.length) lay(t, 123, pick(free));
     S.nesteDrop = S.tick+DROP_GAP[S.diff]+Math.floor(R()*48);
   }
-  if (S.tick >= S.nesteZ){ spawnPair(); const [a,b] = S.L.next, cut = Math.floor(S.pressure*(S.L.night ? 7 : 5)), k = S.phase === 'boss' ? (S.boss?.kind === 'bellringer' ? 3.6 : 2.1) : S.phase === 'hold' ? .82 : 1; S.nesteZ = S.tick+Math.max(9, Math.round((a-cut+Math.floor(R()*(b-a)))*k*S.gap)); }
+  if (S.tick >= S.nesteZ){ spawnPair(); const [a,b] = S.L.next, cut = Math.floor(S.pressure*(S.L.night ? 7 : 5)), k = S.phase === 'boss' ? (S.boss?.kind === 'bellringer' ? 3.6 : S.boss?.kind === 'lastbus' ? S.L.press : 2.1) : S.phase === 'hold' ? .82 : 1; S.nesteZ = S.tick+Math.max(9, Math.round((a-cut+Math.floor(R()*(b-a)))*k*S.gap)); }
 }
 function road(f){
   if (S.phase !== 'walk') { S.walk = 0; return 0; }
@@ -272,7 +284,7 @@ function road(f){
   if (left <= .02 || S.road >= S.L.len){
     if (S.L.night && S.host){ S.phase = 'boss'; const hp = S.host === 'ringmaster' ? 24 : 16; S.boss = { kind:S.host, hp, max:hp, kol:2, d:-.1, state:'enter', t:0, n:0 }; S.host = null; emit('boss', S.boss, 'enter'); }
     else if (S.L.night) nextPlace();
-    else if (S.L.boss){ S.phase = 'boss'; S.boss = { hp:32, max:32, kol:2, d:-.1, state:'enter', t:0, n:0 }; emit('boss', S.boss, 'enter'); }
+    else if (S.L.boss){ S.phase = 'boss'; S.boss = { kind:S.L.host, hp:S.L.hp || 32, max:S.L.hp || 32, kol:2, d:-.1, state:'enter', t:0, n:0 }; emit('boss', S.boss, 'enter'); }
     else { S.phase = 'hold'; S.holdT = 0; emit('hold'); }
   }
   return m;
@@ -319,9 +331,9 @@ function combat(){
     if (b){ if (q.lead%9 === 0) hurtBoss(1, 'rifle'); } else if (q.lead >= MINI.per){ q.lead = 0; if (t.shield){ t.shield = false; emit('unshield', t); } else if (--t.hp <= 0) kill(t, 'mini'); else emit('hurt', t); S.z = S.z.filter(z => !z.død); }
     if (S.mini <= 0) emit('spindown'); return;
   }
-  // One bolt takes three lanes: see bolt().
+  // One bolt takes the whole lane: see bolt().
   if (g === 'xbow'){
-    if (S.boltCd <= 0 && !S.bolt && (near(.10, B) || bossNear(0) || S.z.some(z => !z.død && z.type !== 'tyre' && Math.abs(z.kol-S.kol) === 1 && z.d > .30 && z.d <= B))){ S.bolts--; S.boltCd = XBOW.gap; S.bolt = { kol:S.kol, z:-1, got:[], tail:0 }; emit('xbow', S.bolt); return; }
+    if (S.boltCd <= 0 && !S.bolt && (near(.10, B) || bossNear(0))){ S.bolts--; S.boltCd = XBOW.gap; S.bolt = { kol:S.kol, z:-1, got:[], tail:0 }; emit('xbow', S.bolt); return; }
     if (near(A, B)) return;
   }
   if (g === 'flare' && !S.shot && S.flareCd <= 0){
@@ -382,13 +394,13 @@ function photo(f){
   if (!aboard('tourist') || S.intro > 0 || S.phase === 'dawn' || (S.flashT -= f) > 0) return;
   if (S.z.some(z => !z.død && z.type !== 'tyre' && z.d > .66 && z.d < 1.02 && z.kol !== S.kol) || (S.boss && S.boss.state === 'charge')){ S.flashT = SNAP.every; S.flash = { ms:0 }; emit('snap'); } else S.flashT = 200;
 }
-// The bolt goes through everyone in the lane, tears those beside it along, and blows up behind the last one with whoever stands around.
+// The bolt goes through everyone in the lane, tears them all along on the shaft, and goes off with a small charge behind the last one.
 function bolt(f){
-  const q = S.bolt; if (!q || S.hitStop) return; q.z -= XBOW.v*f; const at = z => depthZ(z.d), mine = S.z.filter(z => !z.død && !z.pin && z.type !== 'tyre' && Math.abs(z.kol-q.kol) <= 1 && z.d > .015), b = S.boss && S.boss.kol === q.kol && !['enter','retreat'].includes(S.boss.state) && depthZ(S.boss.d) >= q.z-.3 ? S.boss : null;
+  const q = S.bolt; if (!q || S.hitStop) return; q.z -= XBOW.v*f; const at = z => depthZ(z.d), mine = S.z.filter(z => !z.død && !z.pin && z.type !== 'tyre' && z.kol === q.kol && z.d > .015), b = S.boss && S.boss.kol === q.kol && !['enter','retreat'].includes(S.boss.state) && depthZ(S.boss.d) >= q.z-.3 ? S.boss : null;
   for (const z of mine) if (at(z) >= q.z-.25){ z.pin = true; z.swap = 0; z.shield = false; q.got.push(z); emit('pinned', z, q.got.length); }
   q.got = q.got.filter(z => !z.død); q.got.forEach((z, i) => { z.kol = q.kol; z.slått = 9; z.d = zDepth(q.z+.3+.32*i); });
-  if (!b && mine.some(z => !z.pin)) q.tail = 0; else q.tail += f; if (!b && q.tail < 110 && q.z > -52) return;
-  S.bolt = null; emit('xboom', q, b); for (const z of [...S.z]) if (!z.død && z.type !== 'tyre' && (z.pin || (Math.abs(z.kol-q.kol) <= 1 && Math.abs(at(z)-q.z) < XBOW.blast))){ if (!z.pin && z.hp > 3){ z.hp -= 3; emit('hurt', z); } else kill(z, 'blast'); if (S.over) return; }
+  if (!b && mine.some(z => !z.pin)) q.tail = 0; else q.tail += f; if (!b && q.tail < 240 && q.z > -52) return;
+  S.bolt = null; emit('xboom', q, b); for (const z of [...S.z]) if (!z.død && z.type !== 'tyre' && (z.pin || (Math.abs(z.kol-q.kol) <= 1 && Math.abs(at(z)-q.z) < XBOW.blast))){ if (!z.pin && z.hp > 1){ z.hp--; push(z, .10, 5); emit('hurt', z); } else kill(z, 'blast'); if (S.over) return; }
   S.z = S.z.filter(z => !z.død); if (S.boss && Math.abs(S.boss.kol-q.kol) <= 1 && Math.abs(depthZ(S.boss.d)-q.z) < XBOW.blast) hurtBoss(b ? 4 : 2, 'blast');
 }
 // The ninja: three stars at a time, one for each of the three who have come closest, in three different lanes.

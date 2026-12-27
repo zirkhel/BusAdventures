@@ -5,6 +5,7 @@ import * as T from 'three';
 // ── glow and colour ────────────────────────────────────────────────────────
 // lift: colour in the dark, gain: colour in the light, sat, con(trast), glow
 const GRADE = {
+  terminus: { lift:[.012,-.006,.004], gain:[1.07,.98,.96], sat:1.10, con:1.12, glow:.66 },
   city:   { lift:[-.012,.000,.020], gain:[1.05,1.00,.95], sat:1.12, con:1.10, glow:.62 },
   tunnel: { lift:[.006,-.004,-.008], gain:[1.04,.99,.92], sat:1.06, con:1.08, glow:.55 },
   bridge: { lift:[-.012,.002,.016], gain:[.98,1.01,1.03], sat:1.00, con:1.08, glow:.45 },

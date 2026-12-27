@@ -221,6 +221,37 @@ def funfair():
     base = B.out('tuba',.046,-.1,1.2,.25) + B.out('acc',.034,.35,1.6,.35,fx=sick) + B.out('hn',.016,-.4,1.8,.4) + B.out('kit',.036,0,1.1,.3) + B.out('tri',.007,.5,2,.5) + B.out('xyl',.026,.25,1.8,.4) + B.out('cal',.030,-.2,2.4,.5,fx=lambda a: sick(a,.006,.7)) + B.out('pic',.014,.1,2,.4) + B.out('tb',.032,-.3,1.8,.4) + B.out('trp',.018,.3,1.8,.4) + busbits(BPM, BARS, B.R, .004)
     heat = B.out('gl',.05,-.85,fx=lambda a: drive(a,11)) + B.out('gr',.05,.85,fx=lambda a: drive(a,12,3900)) + B.out('bg',.034,fx=lambda a: filt(np.tanh(a*4),'low',1700)) + B.out('hk',.058,0,1,.25) + B.out('hld',.026,.1,1.8,.4,fx=lambda a: drive(a,5,5200)) + B.out('hvl',.022,.3,2.2,.5) + B.out('hch',.030,0,2.6,.6) + B.out('lau',.02,-.2,2,.5,fx=lambda a: drive(a,6,4800)); finish('s7', base, heat, secs)
 
+def terminus():
+    """The last stop of all. 140 bpm, E minor with a flat second: a station clock, a horn that will not stop blowing, a choir, and an engine made of guitars."""
+    BPM, BARS = 140, 40; secs = BARS*4*60/BPM; B = Band(BPM, secs); CH.update({'Em':('E','G','B'),'F':('F','A','C'),'C':('C','E','G'),'D':('D','F#','A'),'Am':('A','C','E'),'B7':('B','Eb','A'),'Bb':('Bb','D','F'),'G':('G','B','D'),'F#o':('F#','A','C')})
+    pr = ['Em','Em','F','Em','Em','C','F#o','B7'] + ['Em','F','C','B7','Am','F','Em','B7'] + ['C','D','Em','Em','Am','Bb','F','B7'] + ['Em','Em','F','F','C','C','B7','B7'] + ['Em','C','G','D','Am','F','F#o','B7']
+    for b, c in enumerate(pr):
+        t = b*4; r = N[CH[c][0]]; lo = 24+r+(12 if r < 4 else 0); v = voice(c, 55); s = b//8; calm = s == 3
+        ck = B('clk', 0, True); [ck.add(t+i, 76 if i%2 == 0 else 77, .2, 92 if i == 0 else 70) for i in range(4)]; [ck.add(t+i+.5, 75, .1, 40) for i in range(4)] if s in (1,2,4) else None                     # the clock over the arch
+        o_ = (0,0,12,0,0,7,0,0,12,0,0,7,1,0,7,0) if b%4 != 3 else (0,0,12,0,1,0,12,0,0,7,0,6,5,3,1,0); [B('ost', 48, human=.004).add(t+i*.25, lo+12+o_[i], .22, 98 if i%4 == 0 else 74) for i in range(16)] if not calm else [B('ost', 45, human=.006).add(t+i*.5, v[(0,2,1,2)[i%4]]+12, .3, 72) for i in range(8)]
+        B('cb', 43).add(t, lo+12, 3.9, 100); B('ped', 19).add(t, [lo, lo+12], 3.9, 78 if s < 2 else 98)
+        if s >= 1: B('cho', 52).add(t, [x+12 for x in v], 3.9, 78 if not calm else 98)
+        if s in (2,4) or b%8 in (6,7): B('br', 61).add(t, [lo+24, v[1], v[2]], 1.6, 104); B('br', 61).add(t+2.5, [lo+24, v[1], v[2]], 1.2, 96)
+        if b%4 == 0: B('bell', 14).add(t, n('E2') if c in ('Em','C') else n('B2') if c in ('B7','G') else n('F2'), 6, 116)
+        if b%8 in (3,7): B('fh', 58).add(t+1, [n('E2'),n('B2'),n('F3')], 2.6, 112)                                                     # the horn
+        k = B('kit', 47); [k.add(t+a, 40+(7 if i%3 == 2 else 0), .5, 112 if a in (0,2.5) else 88) for i, a in enumerate((0,.75,1.5,2.5,3,3.5) if b%2 else (0,1.5,2,2.5,3.25))] if not calm else k.add(t, 36, 1.5, 118)
+        d = B('dr', 48, True); d.add(t, 49, 2, 98) if b%8 == 0 else None; [d.add(t+3+i*.25, 41-(i%2), .2, 70+9*i) for i in range(4)] if b%4 == 3 else None
+        g = 28+r-(12 if r > 9 else 0)-(12 if r >= 4 and r <= 9 and 0 else 0); g = g-12 if g > 38 else g
+        for x in ('gl','gr'):
+            Q = B(x, 30, human=.006)
+            if s in (0,1): [Q.add(t+a, pw(g+kk) if kk != 99 else g, d_, 118 if d_ > .3 else 104) for a, kk, d_ in ((0,0,.7),(.75,99,.2),(1,99,.2),(1.25,99,.2),(1.5,1,.45),(2,0,.7),(2.75,99,.2),(3,99,.2),(3.25,99,.2),(3.5,3 if b%2 else 6,.45))]
+            elif s in (2,4): [Q.add(t+i*.25, pw(g) if i in (0,6,10) else g, .2 if i not in (0,6,10) else .45, 118 if i in (0,6,10) else 102) for i in range(16)]
+            else: Q.add(t, pw(g), 3.8, 118)
+        [B('bg', 34).add(t+i*.5, g, .42, 108) for i in range(8)] if not calm else B('bg', 34).add(t, g, 3.8, 112)
+        h = B('hk', 0, True); [h.add(t+i*.25, 36, .15, 122 if i%4 == 0 else 100) for i in range(16) if s in (2,4) or i%4 != 3] if not calm else [h.add(t+a, 36, .3, 124) for a in (0,2.5)]; [h.add(t+i, 40, .3, 126) for i in (1,3)] if not calm else h.add(t+2, 40, .5, 126); [h.add(t+i*.5, 51 if s in (2,4) else 46, .3, 84) for i in range(8)]; h.add(t, 49, 2, 118) if b%2 == 0 else None; h.add(t+2, 57, 2, 104) if b%8 == 7 else None
+    M = [(32,'E5',1.5),(33.5,'G5',.5),(34,'B5',2),(36,'C6',1.5),(37.5,'B5',.5),(38,'A5',1),(39,'F5',1),(40,'G5',1.5),(41.5,'E5',.5),(42,'C5',2),(44,'Eb5',1),(45,'F#5',1),(46,'A5',1),(47,'B5',1),(48,'C6',2),(50,'A5',1),(51,'E5',1),(52,'F5',1.5),(53.5,'A5',.5),(54,'C6',2),(56,'B5',3),(59,'G5',1),(60,'F#5',2),(62,'Eb5',2)]
+    M2 = [(64,'E6',1.5),(65.5,'D6',.5),(66,'C6',1),(67,'G5',1),(68,'F#6',1.5),(69.5,'E6',.5),(70,'D6',1),(71,'A5',1),(72,'B5',3),(75,'E6',1),(76,'G6',2),(78,'F#6',1),(79,'E6',1),(80,'C6',2),(82,'E6',1),(83,'A6',1),(84,'Bb6',2),(86,'F6',2),(88,'A6',1),(89,'G6',1),(90,'F6',1),(91,'C6',1),(92,'Eb6',2),(94,'F#6',1),(95,'B6',1)]
+    M3 = [(128,'G6',1.5),(129.5,'F#6',.5),(130,'E6',2),(132,'E6',1),(133,'G6',1),(134,'C7',2),(136,'B6',2),(138,'D6',1),(139,'G6',1),(140,'F#6',2),(142,'A6',2),(144,'C7',1.5),(145.5,'B6',.5),(146,'A6',1),(147,'E6',1),(148,'F6',2),(150,'A6',1),(151,'C7',1),(152,'C7',1),(153,'A6',1),(154,'F#6',1),(155,'C6',1),(156,'B5',1),(157,'Eb6',1),(158,'F#6',1),(159,'A6',1)]
+    for a, x, d in M+M2+M3: B('ld', 48).add(a, [n(x)-12, n(x)], d, 100); B('tp', 56).add(a, n(x)-12, d*.95, 94); B('hld', 30).add(a, [n(x)-12], d, 104); B('hch', 52).add(a, [n(x)-12,n(x)-24], d, 104)
+    for i, x in enumerate(('E4','F4','E4','Eb4','E4','G4','F4','E4')): B('mb', 10).add(96+i*4, n(x)+12, 3, 88); B('mb', 10).add(97.5+i*4, n(x)+19, 2, 70); B('hch', 53).add(96+i*4, n(x), 3.8, 108); B('tp', 60).add(96+i*4, n(x), 3.6, 92)          # the ones who are still waiting
+    base = B.out('clk',.022,.45,1.6,.4) + B.out('ost',.040,-.25,1.6,.35) + B.out('cb',.040,0,1.5,.3) + B.out('ped',.024,0,2.6,.5) + B.out('cho',.028,.1,3.2,.6) + B.out('br',.026,-.35,2,.45) + B.out('bell',.020,.4,4.5,.9) + B.out('fh',.030,.2,3,.6,fx=lambda a: drive(a,2.5,2600)) + B.out('kit',.050,0,1.8,.4) + B.out('dr',.024,0,1.6,.4) + B.out('ld',.026,-.1,2.4,.5) + B.out('tp',.018,.3,2.2,.5) + B.out('mb',.024,-.3,3.6,.7) + busbits(BPM, BARS, B.R, .006)
+    heat = B.out('gl',.054,-.85,fx=lambda a: drive(a,13,3500)) + B.out('gr',.054,.85,fx=lambda a: drive(a,14,3300)) + B.out('bg',.042,fx=lambda a: filt(np.tanh(a*5),'low',1500)) + B.out('hk',.060,0,1,.25) + B.out('hld',.024,.1,2,.45,fx=lambda a: drive(a,5,5000)) + B.out('hch',.032,0,3,.6); finish('s9', base, heat, secs)
+
 def graveyard():
     """Hidden place on the night shift. 92 bpm, D minor: a church organ that will not stop, bells, a choir, and underneath it doom."""
     BPM, BARS = 92, 24; secs = BARS*4*60/BPM; B = Band(BPM, secs); CH.update({'Dm':('D','F','A'),'Gm':('G','Bb','D'),'A7':('A','C#','G'),'Bb':('Bb','D','F'),'Eb':('Eb','G','Bb'),'C#o':('C#','E','Bb'),'F':('F','A','C'),'C':('C','E','G'),'E7':('E','G#','D')})
@@ -600,4 +631,4 @@ def fx():
     for _ in range(500): j = rng.integers(0, m-900); q = np.arange(800)/SR; r2[j:j+800, rng.integers(0,2)] += np.sin(2*np.pi*rng.uniform(1200,4200)*q)*np.exp(-q*260)*rng.uniform(.2,1.4)
     f = int(.5*SR); w = np.linspace(0,1,f)[:, None]; r3 = r2[f:].copy(); r3[-f:] = r3[-f:]*np.sqrt(1-w) + r2[:f]*np.sqrt(w); save(wrap(r3/np.abs(r3).max()*.5), 'rain', 80); print('LOOP', len(r3)/SR); T2 = np.arange(m)/SR; w2 = np.stack([bp(rng.normal(size=m), 180, 900, 1)*(1+.6*np.sin(2*np.pi*T2/8*k+k)) for k in (1,2)], 1); w3 = w2[f:].copy(); w3[-f:] = w3[-f:]*np.sqrt(1-w)+w2[:f]*np.sqrt(w); save(wrap(w3/np.abs(w3).max()*.5), 'wind', 80)
 if __name__ == '__main__':
-    for w in sys.argv[1:] or ['game','tunnel','bridge','suburb','depot','night','funfair','graveyard','menu','over','stings','intro','outro','fx']: globals()[w]()
+    for w in sys.argv[1:] or ['game','tunnel','bridge','suburb','depot','night','funfair','graveyard','terminus','menu','over','stings','intro','outro','fx']: globals()[w]()
