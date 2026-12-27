@@ -32,6 +32,8 @@ The bridge has five lanes: wrecks close an outer lane now and then, and some cli
 The knife (`kniv`): whoever is about to be eaten uses it. One clip per passenger in `stab_*.glb` (src/blender/knife.py), plus a low one against crawlers and tyres; `CUTS` in main.js holds the moments the blade goes in.
 A hit picks one of eight kinds of spray (`SPLASH`, `KINDS` in main.js) and an amount.
 Before a trip `deal()` shows a card for each passenger (`CARD`, `card_*.webp`) and waits for a press; a new face at a stop gets a card too. In the intro they get off the bus and gather round the driver (`OFF`, `getOff()`).
+Every card shows its rarity (`RARE`): grey common, green uncommon, blue rare, gold legendary.
+
 Monster library (`MON`, `openLib()` in main.js, `mon_*.webp`): a card per enemy with rarity and stats, a shadow until the player has met it (`nis-met` counts kills). Rarity follows the mixes in logic.js; change both together. The films have no buttons in the menu: the intro runs before a new game, the ending after stop 5.
 The result board compares a stop with earlier runs of the same stop on the same difficulty (`nis-lvl`: best, count, sum; only cleared stops count, every night run does), then the trip with the best trip (`nis-run`).
 After `characters.py`, run `slim.py` on the finished files: it shrinks the normal and occlusion textures. Wounds are made with `bite()`.
@@ -62,7 +64,7 @@ The crossbow (`XBOW`, `bolt()` in logic.js; `?boost=xbow` for testing) is only a
 
 ## Terminus
 
-`END` in logic.js, level `'end'`, theme `terminus`, song s9. Opens on a grade when the trip home and both night bosses are done on it (`endOn()`), or with `?place=terminus` for testing. The Ninja is always along, there is no BACKUP (`alone`), and a lost run starts Terminus again, not stop 1. `fast`, `press`, `next` and `iv` set how hard it is; a test player who reacts in an eighth of a second should win about half on Normal and Hard.
+`END` in logic.js, level `'end'`, theme `terminus`, song s9. Opens on a grade when the trip home and both night bosses are done on it (`endOn()`), or with `?place=terminus` for testing. The Ninja is always along, he never misses two saves running there (`missed`), at least one of the other two is rare or better (`endCrew()`), the last crate before the boss is always a weapon (`armed`), there is no BACKUP (`alone`), and a lost run starts Terminus again, not stop 1. `fast`, `press`, `next` and `iv` set how hard it is; a test player who reacts in an eighth of a second should win about half on Normal and Hard.
 
 The Last Bus (`KINDS.lastbus`): it spits out curled-up passengers (`lb_curl`, a tyre in the rules) to be batted back, then from two thirds the horn that sets everyone running, and from one third the fists. It has no skeleton: `LastBus` in main.js moves a body and two arms of two parts by hand and answers to the same calls as an Actor. Sculpted in `lastbus.py`, the rest of the place in `terminus.py`; both end up in `end.glb`, which is only fetched when Terminus is open. Winning writes `hue['w:terminus']`, which puts the crossbow in the crates.
 

@@ -37,7 +37,7 @@ export const LOOT = {
 };
 export const NIGHT = { name:'NIGHT BUS', night:true, song:'s6', len:56, lanes:[0,1,2,3,4], iv:[150,52], next:[15,20], side:0, mix:{ runner:.15, crawler:.09, brute:.09, inspector:.08, guard:.08, couple:.08, courier:.08, gasser:.09 } };
 // The last stop of all. Every kind of them at once, no BACKUP, and at the end of it the bus everyone was waiting for.
-export const END = { name:'TERMINUS', theme:'terminus', song:'s9', len:84, lanes:[0,1,2,3,4], iv:[128,96], next:[7,11], boss:true, host:'lastbus', hp:76, press:1.4, fast:1.3, alone:true, side:.14, view:[0,6.5,-40], sub:'All lines end here', mix:{ runner:.17, crawler:.07, brute:.13, inspector:.09, guard:.09, couple:.07, courier:.12, gasser:.07 } };
+export const END = { name:'TERMINUS', theme:'terminus', song:'s9', len:84, lanes:[0,1,2,3,4], iv:[128,96], next:[7,11], boss:true, host:'lastbus', hp:78, press:1.4, fast:1.3, alone:true, side:.14, view:[0,6.5,-40], sub:'All lines end here', mix:{ runner:.17, crawler:.07, brute:.13, inspector:.09, guard:.09, couple:.07, courier:.12, gasser:.07 } };
 // Two places that are on no timetable. The night bus may turn into one of them instead of the next stop, never twice running, and never the same one twice in a row.
 export const HIDDEN = {
   funfair:   { name:'TUSENGRØSS', sub:'The rides never stopped', view:[1.5,6.2,-26], song:'s7', side:.20, boss:'ringmaster', mix:{ runner:.20, crawler:.05, brute:.10, courier:.13, gasser:.12, inspector:.10 } },
@@ -61,6 +61,8 @@ export function draw(from, on = []){
   for (const k of kinds){ kind = k; if ((r -= odds(k)) < 0) break; } let q = p.filter(n => RANK[n] === kind); const w = q.filter(n => wants('f:'+n)); if (w.length && Math.random() < .5) q = w; return q[Math.random()*q.length|0] || null;
 }
 export const crew3 = from => { const o = []; for (let i=0;i<3;i++){ const n = draw(from, o); if (n) o.push(n); } return o.sort(() => Math.random()-.5); };
+// For Terminus: The Ninja, and two others of whom at least one is rare or better.
+export const endCrew = from => { const p = from.filter(n => n !== 'ninja'), c = crew3(p).slice(0,2); if (!c.some(n => RANK[n] !== 'COMMON')){ const n = draw(p.filter(n => RANK[n] !== 'COMMON'), c); if (n) c[0] = n; } return ['ninja', ...c].sort(() => Math.random()-.5); };
 export const setCrew = a => FOLK.splice(0, 3, ...a);
 let spare = () => null; export const setSpare = fn => { spare = fn; };       // someone who is not on board, or null
 const aboard = f => S.folk[f] === 'ok';
@@ -157,7 +159,8 @@ function slip(z){
   if (S.over || S.done) return;
   const v = victim(z);
   if (v && fending(z)) return emit('slip', z);   // a tyre or the Dispatcher, right behind the first
-  const guard = v && aboard('ninja') && R() < SAVE, who = guard ? 'ninja' : v;   // he gets there first, eight times in ten, whoever it is
+  const luck_ = !S.L.alone ? SAVE : S.missed ? 1 : .75, guard = v && aboard('ninja') && R() < luck_, who = guard ? 'ninja' : v;   // he gets there first, eight times in ten, whoever it is. At Terminus he never misses twice running, and three in four otherwise makes the same eight in ten
+  if (v && aboard('ninja')) S.missed = !guard;
   const club = guard || R() < (v === 'bouncer' ? .2 : v === 'ronin' ? .6 : 0);         // these two do not need the knife: him one time in five, her six in ten
   if ((S.pass || club) && v){   // the knife: whoever was about to be eaten uses it, and it counts as a kill like any other
     if (!club) S.pass = false; S.knifeT = guard ? 1050 : KNIFE_MS; S.knifeF = who; S.hitStop = guard ? 70 : 110; emit('stab', z, who, club, v); if (z.type === 'boss') hurtBoss(4, 'knife'); else kill(z, 'knife'); return; }
@@ -273,9 +276,10 @@ function step(){
   S.tick++; S.meter++; S.pressure = S.elapsed/(S.elapsed+(S.L.night ? 150000 : 60000)); S.interval = S.L.iv[0]-(S.L.iv[0]-S.L.iv[1])*S.pressure*(S.L.night ? 1 : 1.4);
   if (S.meter % 6 === 0 && S.phase !== 'dawn') S.score++;
   if (S.intro > 0 || S.phase === 'dawn' || S.phase === 'after') return;
-  if (S.tick >= S.nesteDrop && S.phase === 'walk' && S.L.len-S.road > 16){
-    let t = liv() < 3 && S.folk.nurse === 'ok' && !S.healed && R() < .5 ? (S.healed = S.lv !== 'night', 'liv') : loot();
-    const busy = new Set([...S.z.filter(z => z.d < .1), ...S.drop.filter(d => d.d < .15)].map(z => z.kol)), free = S.lanes.filter(k => !busy.has(k)); if (free.length) lay(t, 123, pick(free));
+  const last = S.L.alone && !S.armed && S.phase === 'walk' && S.L.len-S.road < 30 && S.L.len-S.road > 16;   // the last crate before The Last Bus is always a weapon
+  if ((last || (S.tick >= S.nesteDrop && !S.armed)) && S.phase === 'walk' && S.L.len-S.road > 16){
+    let t = last ? pick(['hagle','flare','rifle','tazer','skilt','mini']) : liv() < 3 && S.folk.nurse === 'ok' && !S.healed && R() < .5 ? (S.healed = S.lv !== 'night', 'liv') : loot();
+    const busy = new Set([...S.z.filter(z => z.d < .1), ...S.drop.filter(d => d.d < .15)].map(z => z.kol)), free = S.lanes.filter(k => !busy.has(k)); if (free.length){ lay(t, 123, pick(free)); if (last) S.armed = true; }
     S.nesteDrop = S.tick+DROP_GAP[S.diff]*(lap ? .62 : 1)+Math.floor(R()*48);
   }
   if (S.tick >= S.nesteZ){ spawnPair(); const [a,b] = S.L.next, cut = Math.floor(S.pressure*(S.L.night ? 7 : 5)), k = S.phase === 'boss' ? (S.boss?.kind === 'bellringer' ? 3.6 : S.boss?.kind === 'lastbus' ? S.L.press : 2.1) : S.phase === 'hold' ? .82 : 1; S.nesteZ = S.tick+Math.max(9, Math.round((a-cut+Math.floor(R()*(b-a)))*k*S.gap)); }
