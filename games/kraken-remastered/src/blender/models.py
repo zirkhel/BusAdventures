@@ -165,7 +165,14 @@ def oldhat():
     s.ell('bone',X,V(0,0,.09)+L@V(0,-.085,.01),(.062,.050,.072),.006); [s.cut(V(0,0,.09)+L@V(x*.024,-.135,.018),(.017,.02,.019),.004) for x in (-1,1)]; s.torus('brass',X,V(0,0,.10)+L@V(0,.0,-.165),(.150,.150,1),.024,.004,R=(20,28,0))
     return s, (-.30,-.32,-.14),(.30,.30,.36), .0060, 1800, 512, sea(dict(copper=('#a8643a','#3f7a68',.45,1,'copper'), brass=('#b08a48','#4f7a62',.4,1,'copper'), hole=('#050505','#020202',.9,0,'glass'), bone=('#d6caa6','#8a7a54',.7,0,'rock')), .5, .55)
 
-PROPS = dict(kraken=kraken, chest=chest, boat=boat, wreck=wreck, rockA=rockA, rockB=rockB, oldhat=oldhat)
+def anchor():
+    """Crown at the origin, ring at the top."""
+    s = Sculpt(); s.cone('iron',X,(0,0,.02),(0,0,.98),.052,.038,.02); s.cone('iron',X,(-.27,0,.86),(.27,0,.86),.026,.026,.01); [s.ell('iron',X,(x,0,.86),(.045,)*3,.006) for x in (-.28,.28)]; s.torus('iron',X,(0,0,1.06),(.080,.080,1),.022,.006,R=(90,0,0)); s.ell('iron',X,(0,0,.0),(.085,.060,.075),.03)
+    for sd in (-1,1):
+        p = [V(sd*.44*sin(a),0,.44-.46*cos(a)) for a in np.linspace(0,1.25,7)]; [s.cone('iron',X,p[i],p[i+1],.050-.003*i,.047-.003*i,.012) for i in range(6)]; t = p[-1]; s.cone('iron',X,t+V(-sd*.02,0,-.07),t+V(sd*.05,0,.16),.075,.008,.012,sq=(1,1,1)); s.box('iron',X,t+V(-sd*.035,0,.02),(.020,.085,.085),.012,R=(0,sd*22,0),r=.012)
+    [s.torus('rope',X,(0,0,.93+.03*k),(.050,.050,1),.017,.005) for k in range(3)]
+    return s, (-.62,-.20,-.14),(.62,.20,1.20), .0085, 1700, 512, sea(dict(iron=('#4c5256','#7a4024',.5,.6,'iron'), rope=('#b39a68','#6a5636',.95,0,'canvas')), .5, .12)
+PROPS = dict(anchor=anchor, kraken=kraken, chest=chest, boat=boat, wreck=wreck, rockA=rockA, rockB=rockB, oldhat=oldhat)
 def shrink(ob, tris):
     while len(ob.data.polygons) > tris*3: was = len(ob.data.polygons); m = ob.modifiers.new('e','DECIMATE'); m.ratio = max(.12, tris*1.5/was); activate(ob); bpy.ops.object.modifier_apply(modifier='e')
 def export(path): bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_animation_mode='NLA_TRACKS', export_image_format='WEBP', export_image_quality=84, export_optimize_animation_size=True, export_def_bones=False, export_yup=True, export_force_sampling=True)
