@@ -42,7 +42,7 @@ export const END = { name:'TERMINUS', theme:'terminus', song:'s9', len:84, lanes
 // The reward after Terminus: one long stand in the graveyard. Nobody walks anywhere, they come up out of the ground in waves, far more of them than anywhere else but none of them tough,
 // and whoever is hit takes the others along. waves: how long each one lasts in ms and how many there are in the street at any time: whoever falls is replaced at once. breath: the quiet in between.
 // The Ronin, The Ninja and The Prepper are always the ones on board, and here they hit back nearly every time: swing is him, cut is her when he misses. But they follow the driver: if he has not hit anybody for idle ms, so do they, and then it goes fast. Then the one who rings the bell.
-export const HORDE = { name:'RAMPAGE', theme:'graveyard', horde:true, song:'s8', len:1, lanes:[0,1,2,3,4], iv:[132,112], next:[6,8], party:true, fair:135, rush:.6, host:'bellringer', hp:44, breath:2600, crate:4200, crates:2, swing:.92, cut:.85, idle:3000, molotov:3600, mix:{ runner:.16, crawler:.20, brute:.06, couple:.05, inspector:.05, courier:.05, gasser:.07 },
+export const HORDE = { name:'RAMPAGE', theme:'graveyard', horde:true, song:'sa', len:1, lanes:[0,1,2,3,4], iv:[132,112], next:[6,8], party:true, fair:135, rush:.6, host:'bellringer', hp:44, breath:2600, crate:4200, crates:2, swing:.92, cut:.85, idle:3000, molotov:3600, mix:{ runner:.16, crawler:.20, brute:.06, couple:.05, inspector:.05, courier:.05, gasser:.07 },
   waves:[[20000,10],[22000,13],[24000,16],[26000,19],[28000,22]], bossing:9 };
 let most = 22; export const setMost = n => { most = n; };                    // the most of them a phone can draw at once
 export const HORDE_CREW = ['ronin','ninja','prepper'];
@@ -423,7 +423,7 @@ function advance(dt, scroll){
     const s = Math.min(left, 1000/120), f = s/S.interval, zf = f*(S.slow > 0 ? .48 : 1); left -= s; scroll(road(f));
     for (const d of S.drop){ d.d = (d.d+C0)*Math.exp(TICK*f*S.walk)-C0; if (d.life !== undefined) d.life -= s; } gather();
     for (const z of S.z){
-      if (z.daze > 0){ z.daze -= s; continue; } if (z.slått > 0){ z.slått = Math.max(0, z.slått-zf); continue; } z.d = fram(z.d, zf*(z.hold ?? 1), z.fart);
+      if (z.daze > 0){ z.daze -= s; continue; } if (z.blind > 0){ z.blind -= s; z.d = z.d > .60 ? z.d < z.to ? Math.min(z.to, z.d+s*.00030) : z.d : fram(z.d, zf*.7, z.fart); continue; } if (z.slått > 0){ z.slått = Math.max(0, z.slått-zf); continue; } z.d = fram(z.d, zf*(z.hold ?? 1), z.fart);
       if (z.swap && z.d > z.swap){ z.swap = 0; const at = depthZ(z.d), o = [z.kol-1, z.kol+1].filter(k => S.lanes.includes(k) && !wall(k, at-.3, at+2.2) && !S.z.some(q => q !== z && q.kol === k && Math.abs(q.d-z.d) < .14)), away = o.filter(k => k !== S.kol); const k = pick(away.length ? away : o); if (k !== undefined){ z.kol = k; z.home = undefined; emit('swap', z); } }
     }
     combat(); S.z = S.z.filter(z => { if (z.død) return false; if (z.d >= FORBI){ if (z.type !== 'tyre' && fending(z)){ push(z, .30, 11); return true; } slip(z); return false; } return true; });
@@ -441,9 +441,10 @@ function collect(f){
   const who = picker(); if (!who || S.phase === 'dawn' || (S.knifeT > 0 && S.knifeF === who)) return; const d = S.drop.find(d => d.d > DROP_B && d.life === undefined); if (d){ S.fetch = { d, who, ms:0 }; emit('fetch', d, who); }
 }
 // The tourist: when one gets close and the driver is somewhere else, the flash goes off and they all stand still for a moment.
-export const SNAP = { every:15000, wait:470, daze:1900 };
+// The tourist's flash blinds them: they stagger into the reach of the bat with their shields down, stop there, and one hit is enough for any of them. They used to freeze where they stood, out of reach.
+export const SNAP = { every:15000, wait:470, blind:3600, reach:.93 };
 function photo(f){
-  if (S.flash){ if (!S.hitStop && (S.flash.ms += f) >= SNAP.wait){ S.flash = null; const hit = S.z.filter(z => !z.død && z.type !== 'tyre' && z.d > .30); for (const z of hit) z.daze = SNAP.daze; emit('flashed', hit); if (S.boss && S.boss.state === 'charge') stunBoss(); } return; }
+  if (S.flash){ if (!S.hitStop && (S.flash.ms += f) >= SNAP.wait){ S.flash = null; const hit = S.z.filter(z => !z.død && z.type !== 'tyre' && z.d > .30); for (const z of hit){ z.blind = SNAP.blind; z.to = SNAP.reach+R()*.10; z.hp = 1; z.slått = 0; if (z.shield){ z.shield = false; emit('unshield', z); } } emit('flashed', hit); if (S.boss && S.boss.state === 'charge') stunBoss(); } return; }
   if (!aboard('tourist') || S.intro > 0 || S.phase === 'dawn' || (S.flashT -= f) > 0) return;
   if (S.z.some(z => !z.død && z.type !== 'tyre' && z.d > .66 && z.d < 1.02 && z.kol !== S.kol) || (S.boss && S.boss.state === 'charge')){ S.flashT = SNAP.every; S.flash = { ms:0 }; emit('snap'); } else S.flashT = 200;
 }

@@ -1,7 +1,7 @@
 // Music per stop in two synchronised layers (base + heat) and one sprite of effects.
 // Follows the shared Bus Adventures setting: music + effects → effects only → off.
 const SFXV = '?v=21';                       // raise when the sprite is rendered again: sound and index must be from the same run
-const PAD = .15, LEN = { s0:34.285714285714285, s1:99.3103448275862, s2:68.57142857142857, s3:55.65217391304348, s4:55.38461538461539, s5:63.1578947368421, s6:65.08474576271186, s7:55.81395348837209, s8:62.608695652173914, s9:68.57142857142857, music_menu:58.18181818181818, rain:7.5, wind:7.5 };
+const PAD = .15, LEN = { s0:34.285714285714285, s1:99.3103448275862, s2:68.57142857142857, s3:55.65217391304348, s4:55.38461538461539, s5:63.1578947368421, s6:65.08474576271186, s7:55.81395348837209, s8:62.608695652173914, s9:68.57142857142857, sa:66.97674418604652, music_menu:58.18181818181818, rain:7.5, wind:7.5 };
 let ac, master, mus, fx, idx = null, want = null, now = null, heat = -1, stopSting = null;
 const raw = {}, buf = {}, nodes = {};
 const mode = () => window.BASound ? BASound.mode() : 'all', ramp = (g, v, t) => g.gain.setTargetAtTime(v, ac.currentTime, t);
@@ -24,7 +24,7 @@ export function unlock(){
 }
 /** Is the browser letting us play yet? And does the player want music at all? */
 export const awake = () => !!ac && ac.state === 'running', wantsMusic = () => mode() === 'all';
-// At TERMINUS the music is the point: it lies on top of the effects, about 10 dB further forward than anywhere else. With the music off the effects are as loud as ever.
+// At TERMINUS and on RAMPAGE the music is the point: it lies on top of the effects, about 10 dB further forward than anywhere else. With the music off the effects are as loud as ever.
 let club = false, low = null;
 function apply(){ if (ac){ const all = mode() === 'all'; ramp(master, mode() === 'off' ? 0 : 1, .04); ramp(mus, all ? club ? 1.15 : .8 : 0, .06); ramp(fx, club && all ? .38 : .85, .1); low.gain.setTargetAtTime(club ? 4 : 0, ac.currentTime, .1); } }
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
@@ -34,15 +34,15 @@ function start(n, vol, at, bus){ const s = ac.createBufferSource(), g = ac.creat
 /** Where in the song we are, in seconds, as it is heard: for anything that has to land on the beat. null when nothing plays. */
 export const place = song => { const o = nodes[song+'_base']; return !o || ac.state !== 'running' || mode() !== 'all' ? null : Math.max(0, ac.currentTime-o.t0-(ac.outputLatency || ac.baseLatency || 0)) % len(song); };
 function stop(n, t){ const o = nodes[n]; if (o){ ramp(o.g, 0, t); o.s.stop(ac.currentTime+t*6); delete nodes[n]; } }
-const songs = keep => { for (const n of Object.keys(nodes)) if (/^s\d/.test(n) && n.slice(0,2) !== keep) stop(n, .25); };
+const songs = keep => { for (const n of Object.keys(nodes)) if (/^s[0-9a]_/.test(n) && n.slice(0,2) !== keep) stop(n, .25); };
 /** 'menu' | 'game' (with song) | 'pause' | 'quiet' | 'over' | 'stop' | 'dawn' */
 export function scene(s, song, retry){
-  want = { s, song }; if (!ac) return; const key = s+(song||''); if (key === now && !retry) return; const fresh = key !== now; now = key; if (club !== (song === 's9')){ club = song === 's9'; apply(); }
+  want = { s, song }; if (!ac) return; const key = s+(song||''); if (key === now && !retry) return; const fresh = key !== now; now = key; { const c = song === 's9' || song === 'sa'; if (club !== c){ club = c; apply(); } }
   if (fresh && stopSting && s !== 'quiet'){ stopSting(); stopSting = null; }
   if (s === 'menu'){ songs(); if (ok('music_menu') && !nodes.music_menu) start('music_menu', .9); } else stop('music_menu', .3);
-  if (s === 'game'){ songs(song); const b = song+'_base', h = song+'_heat'; for (const n of Object.keys(buf)) if (/^s\d_/.test(n) && n.slice(0,2) !== song && n.slice(0,2) !== 's0' && !nodes[n]) delete buf[n]; decode(b); decode(h);
+  if (s === 'game'){ songs(song); const b = song+'_base', h = song+'_heat'; for (const n of Object.keys(buf)) if (/^s[0-9a]_/.test(n) && n.slice(0,2) !== song && n.slice(0,2) !== 's0' && !nodes[n]) delete buf[n]; decode(b); decode(h);
     if (ok(b) && ok(h) && !nodes[b]){ const at = ac.currentTime+.06; start(b, .85, at); start(h, 0, at); heat = -1; } if (nodes[b]) ramp(nodes[b].g, .85, .15); }
-  if (s === 'pause') for (const n in nodes) if (/^s\d/.test(n)) ramp(nodes[n].g, n.endsWith('base') ? .25 : 0, .15);
+  if (s === 'pause') for (const n in nodes) if (/^s[0-9a]_/.test(n)) ramp(nodes[n].g, n.endsWith('base') ? .25 : 0, .15);
   if (s === 'quiet' || s === 'over' || s === 'stop' || s === 'dawn') songs();
   const st = { over:'music_over', stop:'music_stop', dawn:'music_dawn' }[s]; if (st){ if (ok(st)){ if (!stopSting) stopSting = once(st, .9); } else decode(st); }
 }
