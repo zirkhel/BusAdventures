@@ -668,7 +668,7 @@ function endOutro(){ A.cutFilm(.4); $('black').classList.remove('cut'); cap(); m
 function endIntro(){ if (mode !== 'intro') return; if (act === 'out') return endOutro(); A.cutFilm(it < ST.end ? .3 : .9); $('black').classList.remove('cut'); cap(); if (fig){ give(fig); fig = null; } const wait_ = mob.map(a => a), marks = decs.map(d => ({ ...d })); mob = []; document.body.classList.remove('film'); try { localStorage.setItem(KEY+'intro','1'); } catch (e) {} const skipped = it < ST.end; begin(0, null, 0, !skipped, wait_); wait_.forEach(give); if (!skipped) decs.push(...marks); deal(L.FOLK, 'On board tonight'); }
 
 // ── stops, scores and saves ────────────────────────────────────────────────
-const KEY = 'nis-', get = (k, d) => { try { const v = localStorage.getItem(KEY+k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set = (k, v) => { try { localStorage.setItem(KEY+k, JSON.stringify(v)); } catch (e) {} };
+let wiped = false; const KEY = 'nis-', get = (k, d) => { try { const v = localStorage.getItem(KEY+k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set = (k, v) => { if (!wiped) try { localStorage.setItem(KEY+k, JSON.stringify(v)); } catch (e) {} };
 const save = { run:get('run',{}) || {}, done:!!get('done',false), diff:clamp(get('diff',1)|0,0,2) }; if (get('pace',0) !== 3){ save.run = {}; set('run', {}); set('pace', 3); }   // raise the number to wipe the best scores once in every browser
 const lvl = get('lvl', {}) || {}; let runTotal = 0, folkNow = null, shown = false, joined = null;
 const STORY = ['Hold the line. Every zombie that gets past eats a passenger.', 'The replacement bus made it four hundred metres.', 'The next one ran out of road.', 'This driver took the scenic route. Once.', 'End of the line. Something is still on shift.'];
@@ -881,8 +881,19 @@ function openStars(){
     if (s.shut) tip = ''; else if (miss.length){ if (s.id === 'card') tip = Object.entries(SH).map(([k,[one,many]]) => { const m = miss.filter(x => x.shelf === k); return m.length ? `<button data-to="${k}">${m.length} ${m.length > 1 ? many.toLowerCase() : one}</button>` : ''; }).join(''); else tip = 'Missing: '+miss.map(x => x.name).join(', '); }
     else if (next < 3) tip = `Turns ${['','yellow','red'][next]} when ${up.length === n && n > 1 ? 'all of it is' : up.length > 5 ? up.length+' more cards are' : up.map(x => x.name.replace('The whole trip','the whole trip')).join(', ')+(up.length > 1 ? ' are' : ' is')} done on ${['','Normal','Hard'][next]}.`; else tip = 'Nothing left to do here.';
     return `<li class="row" style="--h:${h >= 0 ? HUE[h] : '#4a4238'}">${star(h)}<div><b>${s.name}</b><p>${s.what}</p>${s.shut || n < 2 ? '' : `<div class="how">${[2,1,0].map(q => `<i style="width:${100*list.filter(x => x.h === q).length/n}%;background:${HUE[q]}"></i>`).join('')}</div><em>${done.length} of ${n}</em>`}<div class="tip">${tip}</div></div></li>`; }).join('');
+  $('shelf').insertAdjacentHTML('beforeend', '<li class="key end"><button id="wipeB" class="lk">Reset everything</button></li>'); $('wipeB').addEventListener('click', () => askWipe(0));
   for (const b of $('shelf').querySelectorAll('[data-to]')) b.addEventListener('click', () => openLib(b.dataset.to)); starRow();
 }
+// ── start all over ── asks three times. The two answers change places every time, so nobody gets through by tapping in the same spot.
+const ASK = [['Are you sure?','YES, RESET'], ['Are you really sure?','YES, REALLY'], ['Are you really, really, really sure?','YES. ERASE IT ALL']];
+function askWipe(n){
+  const [q, yes] = ASK[n], no = '<button id="wipeN" class="ask no">NO, KEEP IT</button>', ok = `<button id="wipeY" class="ask yes">${yes}</button>`, trips = Object.keys(save.run).length, at = performance.now(); keepMet();
+  $('lib').scrollTop = 0; $('lib').querySelector('h2').textContent = 'Reset everything';
+  $('shelf').innerHTML = `<li class="key wipe"><b class="q">${q}</b><p>${n === 0 ? `This erases all of it: every star, ${everyCard().filter(c => met[c.key] !== undefined).length} cards, ${trips} best run${trips === 1 ? '' : 's'}, The Ninja, the crossbow, Terminus and Rampage. The other games are not touched.` : n === 1 ? 'There is no undo. Only a copy you have kept can bring it back.' : 'Last chance. After this the bus is empty and you start from stop 1.'}</p><div class="asks">${n%2 ? ok+no : no+ok}</div>${n < 2 ? '<button id="wipeC" class="lk">Keep a copy first</button>' : ''}</li>`;
+  $('wipeN').addEventListener('click', openStars); $('wipeY').addEventListener('click', () => { if (performance.now()-at < 500) return; A.play('click', { vol:.6 }); buzz(30); n < 2 ? askWipe(n+1) : wipe(); });
+  $('wipeC')?.addEventListener('click', async () => { await shareCopy(); $('wipeC') && ($('wipeC').textContent = $('copyB').textContent); });
+}
+function wipe(){ wiped = true; try { for (const k of Object.keys(localStorage)) if (k.startsWith(KEY) && k !== KEY+'diff' && k !== KEY+'pace') localStorage.removeItem(k); } catch (e) {} location.replace(location.pathname); }
 // ── a copy of the progress ── a link that holds all of it. Nothing is sent anywhere: whoever keeps the link keeps the copy.
 const RUNS = /^(trip|night|end|ram)[0-2]$/, int = v => Math.max(0, Math.min(1e7, parseInt(v,36) || 0)), b36 = n => Math.round(n || 0).toString(36);
 const pack = () => [...new Set([...Object.keys(met), ...Object.keys(hue)])].map(k => `${k}~${b36(met[k])}~${met[k] === undefined ? 'x' : ''}${hue[k] ?? ''}`).concat(Object.entries(save.run).filter(([k]) => RUNS.test(k)).map(([k,r]) => `R${k}~${b36(r.p)}~${b36(r.s)}~${r.w ? 1 : 0}`), Object.entries(lvl).map(([k,q]) => `V${k}~${b36(q.b)}~${b36(q.n)}~${b36(q.t)}`), 'D'+(save.done ? 1 : 0), 'S'+KEEP.map(h => h+1).join('')).join('_');
