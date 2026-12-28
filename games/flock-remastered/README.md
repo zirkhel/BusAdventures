@@ -68,6 +68,8 @@ The crossbow (`XBOW`, `bolt()` in logic.js; `?boost=xbow` for testing) is only a
 
 Terminus is the reward, not the exam: the player should feel like the hero of an action film. `pace()` slows whoever could not be reached in time, so nobody is lost to bad luck. `blow()` makes the driver's hits go off and take the neighbours along; `RAGE()` adds a rage at 25 and 60 in a row, and nothing gets past while it lasts. `film()` in main.js drops the camera behind the driver in slow motion when a rage starts and when The Last Bus goes up. `SHOW` is the fireworks (one draw), `rave()` the strobes, moving lights and red rain. The strobes follow the song (126 bpm, `A.place('s9')`): one white flash a beat, 2.1 a second. **Keep it under three a second and never flashing red** (photosensitive epilepsy); reduced motion turns strobes and film camera off. Without help the human-like test player wins roughly nine times in ten.
 
+In every boss fight `order()` says what to do right now, with an arrow and a lit button: a green lane is where to stand, a red lane is where not to.
+
 The Last Bus (`KINDS.lastbus`): it spits out curled-up passengers (`lb_curl`, a tyre in the rules) to be batted back, then from two thirds the horn that sets everyone running, and from one third the fists. It has no skeleton: `LastBus` in main.js moves a body and two arms of two parts by hand and answers to the same calls as an Actor. Sculpted in `lastbus.py`, the rest of the place in `terminus.py`; both end up in `end.glb`, which is only fetched when Terminus is open. Winning writes `hue['w:terminus']`, which puts the crossbow in the crates.
 
 ## Rampage
