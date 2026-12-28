@@ -657,6 +657,12 @@ def fx():
         d_ = T-c_; y += (d_ > 0)*(d_ < .26)*filt(r_.normal(size=len(T)), 'band', [900, 4200])*.10*np.abs(np.sin(2*np.pi*19*d_))                 # the cogwheel inside
     X['bikebell'] = pk(room(np.tanh(y*.32)*np.minimum(1, (2.0-T)*4), .4, .12), .75); T = t(1.5); X['bellding'] = pk(room(np.tanh(bell(T, 0., 1., 1680)*.5+bell(T, .21, .4, 1680)*.5)*np.minimum(1, (1.5-T)*4), .4, .12), .6)
     X['bigboom'] = blast(901, 3.0, 34, 5.5, 3.4, .75, 80)
+    # a record falls: four steps up, a chord that opens, and the crowd of cymbals on top
+    T = t(2.6); y = np.zeros(len(T)); saw = lambda f, d: sum(2*(((f*q)*np.maximum(T-d,0)) % 1)-1 for q in (.996,1,1.005))/3
+    for d, ks_, L_ in ((0,(50,57,62),.13),(.13,(53,60,65),.13),(.26,(55,62,67),.13),(.39,(50,57,62,66,69,74,78),2.2)):
+        for k in ks_: y += (T >= d)*(T < d+L_)*np.minimum(1,np.maximum(T-d,0)*180)*np.exp(-np.maximum(T-d,0)*(1.5 if L_ > 1 else 5))*saw(440*2**((k-69)/12), d)*.30
+    q_ = np.random.default_rng(733); d = np.maximum(T-.39, 0); y = filt(y, 'low', 5200)+(T > .39)*(filt(q_.normal(size=len(T)), 'high', 4500)*np.exp(-d*2.6)*.35+np.sin(2*np.pi*(46*d+22*(1-np.exp(-d*20))/3))*np.exp(-d*6)*1.3)
+    X['record'] = pk(room(np.tanh(y*1.3)*np.minimum(1, (2.6-T)*3), 1.1, .3), .9)
     # fireworks over the station: a thump far off, and then everything that crackles on the way down
     for v_ in (0, 1):
         q_ = np.random.default_rng(611+v_); T = t(2.2); y = np.sin(2*np.pi*(58*T+20*(1-np.exp(-T*22))/3))*np.exp(-T*9)*1.5+filt(q_.normal(size=len(T)), 'low', 900)*np.exp(-T*11)*1.3

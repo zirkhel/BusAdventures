@@ -62,6 +62,10 @@ The Ninja (`?crew=ninja` for testing): `STAR`, `SAVE` and `picker()` in logic.js
 
 The crossbow (`XBOW`, `bolt()` in logic.js; `?boost=xbow` for testing) is only among the crates on grades where Terminus is cleared (`hue['w:terminus']`). One bolt runs down one lane, takes everyone in it along on the shaft and has a small charge at the tip. Its card is hidden until then and is not part of the cards star.
 
+## Records
+
+`aimHigh()` notes what there is to beat when a run starts, `records()` watches the score. Passing the best on a stop gives gold letters, fireworks and a gold score. Passing the best whole run (trip, night, Terminus or Rampage) gives slow motion, more fireworks and 2.6 seconds where nothing gets past (`S.safe`). Nothing happens the first time, when there is nothing to beat.
+
 ## Terminus
 
 `END` in logic.js, level `'end'`, theme `terminus`, song s9. Opens on a grade when the trip home and both night bosses are done on it (`endOn()`), or with `?place=terminus` for testing. The Ninja is always along, he never misses two saves running there (`missed`) and starts at 80 per cent. Every loss adds 3 points until it is cleared (`fails`, `nis-fails`), so after six he misses a tenth as often, and every zombie the driver kills adds 0.04 (`nerve()`, `NERVE`), and the player is never told, at least one of the other two is rare or better (`endCrew()`), the last crate before the boss is always a weapon (`armed`), there is no BACKUP (`alone`), and a lost run starts Terminus again, not stop 1. `fast`, `press`, `next` and `iv` set how hard it is; a test player who reacts in an eighth of a second should win about half on Normal and Hard.

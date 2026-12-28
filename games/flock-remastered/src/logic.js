@@ -164,7 +164,7 @@ function kill(z, how){
 }
 const push = (z, n = RUTE, t = 7) => { z.d = Math.max(-.06, z.d-n); z.slått = t; emit('push', z); };
 const seat = f => FOLK.indexOf(f)+1, victim = z => FOLK.filter(f => S.folk[f] === 'ok').sort((a,b) => Math.abs(seat(a)-z.kol)-Math.abs(seat(b)-z.kol))[0];
-export const SAVE = .8; const KNIFE_MS = 2600, fending = z => (S.L.party && S.berserk > 0) || S.knifeT > 0 && (S.knifeF === 'ninja' || victim(z) === S.knifeF);   // still swinging: the next one is held off, not fed
+export const SAVE = .8; const KNIFE_MS = 2600, fending = z => (S.L.party && S.berserk > 0) || S.safe > S.elapsed || S.knifeT > 0 && (S.knifeF === 'ninja' || victim(z) === S.knifeF);   // still swinging: the next one is held off, not fed
 // At Terminus The Ninja gets surer for every time it has been lost: after six he misses a tenth as often. Every zombie the driver takes himself helps a tiny bit too, a perfect hit three times as much.
 export const NERVE = { perfect:3, from:SAVE, step:.0004, fail:.03, top:.98 }; let fails = 0; export const setFails = n => { fails = Math.min(6, n); }; export const nerve = () => Math.min(NERVE.top, NERVE.from+NERVE.fail*fails+NERVE.step*(S?.nerve || 0)); const MINE = ['bat','perfect','shotgun','rifle','mini','volt','blast'];
 function slip(z){
