@@ -51,6 +51,7 @@ export const HIDDEN = {
   funfair:   { name:'TUSENGRØSS', sub:'The rides never stopped', view:[1.5,6.2,-26], song:'s7', side:.20, boss:'ringmaster', mix:{ runner:.20, crawler:.05, brute:.10, courier:.13, gasser:.12, inspector:.10 } },
   graveyard: { name:'VÅR FRESSERS', sub:'They are getting up', view:[2.6,6.0,-30], song:'s8', side:.62, boss:'bellringer', mix:{ crawler:.20, brute:.09, couple:.14, runner:.08, inspector:.05 } },
 };
+export const BARE_P = .30;                                                   // and this much more for every time both places have been seen with nobody in, until one of them shows up
 export const BOSS_P = .30;                                                   // how often the one who runs the place is in
 // speed of the bell's wave in metres a second, how long it leaves you ringing, and what beating one of them is worth
 export const TOLL = { v:13, numb:750 }, PRIZE = 150; let sure = false; export const bossNow = () => { sure = true; };   // for testing
@@ -63,7 +64,7 @@ export const RANK = { oldman:'COMMON', raincoat:'COMMON', nurse:'COMMON', collec
 // What the player still lacks makes itself a little easier to find the longer he looks. need: names, dry: places since the last hidden one, miss: visits without the boss, legend: trips without a legendary passenger.
 // The victory lap: legends in every seat, the crossbow in hand from the first step and in every other crate, BACKUP in half the time.
 let lap = false; export const setLap = on => { lap = on; };
-export const LUCK = { need:new Set(), dry:0, miss:{}, legend:0 }; const wants = n => LUCK.need.has(n);
+export const LUCK = { need:new Set(), dry:0, miss:{}, bare:{}, legend:0 }; const wants = n => LUCK.need.has(n);
 export function draw(from, on = []){
   const p = from.filter(n => !on.includes(n) && (lap || !(RANK[n] === 'LEGENDARY' && on.some(q => RANK[q] === 'LEGENDARY')))), kinds = Object.keys(ODDS).filter(k => p.some(n => RANK[n] === k)), odds = k => ODDS[k]*(lap && k === 'LEGENDARY' ? 24 : 1)+(k === 'LEGENDARY' && p.some(n => RANK[n] === k && wants('f:'+n)) ? Math.min(14, LUCK.legend*2) : 0); let r = Math.random()*kinds.reduce((a,k) => a+odds(k), 0), kind = kinds[0];
   for (const k of kinds){ kind = k; if ((r -= odds(k)) < 0) break; } let q = p.filter(n => RANK[n] === kind); const w = q.filter(n => wants('f:'+n)); if (w.length && Math.random() < .5) q = w; return q[Math.random()*q.length|0] || null;
@@ -100,7 +101,8 @@ function clearOfCars(){
 }
 // Where the night goes after this: decided one place ahead, so that the music can be fetched in time.
 function ahead(){ const h = Object.keys(HIDDEN), here = HIDDEN[S.theme]; const want = h.filter(n => n !== lastHid && (wants('l:'+n) || wants('w:'+HIDDEN[n].boss))); S.next = ready && !here && Math.random() < HIDE_P+(want.length ? Math.min(.28, LUCK.dry*.04) : 0) ? (want.length && Math.random() < .75 ? want[Math.random()*want.length|0] : h.find(n => n !== lastHid && Math.random() < .5) || h.find(n => n !== lastHid)) : null; }
-const host = () => { const h = HIDDEN[S.theme]; S.host = h && (sure || Math.random() < BOSS_P+(wants('w:'+h.boss) ? Math.min(.55, (LUCK.miss[h.boss] || 0)*.15) : 0)) ? h.boss : null; };
+export const bossOdds = place => { const b = HIDDEN[place].boss; return BOSS_P+Math.max(BARE_P*Math.min(...Object.keys(HIDDEN).map(n => LUCK.bare[n] || 0)), wants('w:'+b) ? Math.min(.55, (LUCK.miss[b] || 0)*.15) : 0); };
+const host = () => { const h = HIDDEN[S.theme]; S.host = h && (sure || Math.random() < bossOdds(S.theme)) ? h.boss : null; };
 const R = Math.random, pick = a => a[Math.floor(R()*a.length)];
 
 export function reset(lv, folk, total = 0, diff = 0){
@@ -310,7 +312,7 @@ function road(f){
   if (S.phase !== 'walk') { S.walk = 0; return 0; }
   const left = S.L.len-S.road; S.walk = S.L.night ? 1 : Math.min(1, .12+left/2.2); const m = mPerTick*f*S.walk; S.road += m;
   if (left <= .02 || S.road >= S.L.len){
-    if (S.L.night && S.host){ S.phase = 'boss'; const hp = S.host === 'ringmaster' ? 24 : 16; S.boss = { kind:S.host, hp, max:hp, kol:2, d:-.1, state:'enter', t:0, n:0 }; S.host = null; emit('boss', S.boss, 'enter'); }
+    if (S.L.night && S.host){ S.phase = 'boss'; LUCK.bare = {}; const hp = S.host === 'ringmaster' ? 24 : 16; S.boss = { kind:S.host, hp, max:hp, kol:2, d:-.1, state:'enter', t:0, n:0 }; S.host = null; emit('boss', S.boss, 'enter'); }
     else if (S.L.night) nextPlace();
     else if (S.L.boss){ S.phase = 'boss'; S.boss = { kind:S.L.host, hp:S.L.hp || 32, max:S.L.hp || 32, kol:2, d:-.1, state:'enter', t:0, n:0 }; emit('boss', S.boss, 'enter'); }
     else { S.phase = 'hold'; S.holdT = 0; emit('hold'); }
