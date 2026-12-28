@@ -62,6 +62,10 @@ The Ninja (`?crew=ninja` for testing): `STAR`, `SAVE` and `picker()` in logic.js
 
 The crossbow (`XBOW`, `bolt()` in logic.js; `?boost=xbow` for testing) is only among the crates on grades where Terminus is cleared (`hue['w:terminus']`). One bolt runs down one lane, takes everyone in it along on the shaft and has a small charge at the tip. Its card is hidden until then and is not part of the cards star.
 
+## The stand
+
+From the moment the bus is in sight (`STAND.near` metres before the stop) until it pulls out, the music is `s0` (`stand()` in compose.py), a little faster for every stop. Not at Terminus and not on the night shift, which have their own. On the stops where `STAND.cam(lv)` says so, for now only the first, the camera also comes down behind the passengers (`standCam()`). It leans towards whoever is closest to getting past, and `edges()` lights the side of the screen and the button when somebody close is outside the picture. The rules are the same as before.
+
 ## Records
 
 `aimHigh()` notes what there is to beat when a run starts, `records()` watches the score. Passing the best on a stop gives gold letters, fireworks and a gold score. Passing the best whole run (trip, night, Terminus or Rampage) gives slow motion, more fireworks and 2.6 seconds where nothing gets past (`S.safe`). Nothing happens the first time, when there is nothing to beat.

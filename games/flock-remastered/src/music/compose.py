@@ -303,6 +303,36 @@ def terminus():
     base = lv(ks,.135) + lv(hs,.018)*pump + lv(cl,.026) + verb(lv(mt,.014), 1.8, .5) + lv(ac,.064)*pump + lv(np.tanh(sub*2.4),.092)*pump + lv(filt(np.tanh(sub*7), 'band', [95, 420]),.062)*pump + lv(rl,.016) + lv(rise,.010) + B.out('bell',.016,.3,4.5,.9) + B.out('cho',.022,0,3.2,.6)*pump + B.out('org',.016,-.2,3,.6) + lv(sr,.010)
     heat = verb(lv(np.tanh(ho*.5),.062), .9, .18)*pump + lv(verb(lead, .8, .2),.036)*pump + verb(lv(drive(ac, 2.5, 6500),.026), .7, .25)*pump + lv(sr,.016) + lv(cl,.030); finish('s9', base, heat, secs, .185, .118, 112)
 
+def stand():
+    """The stand at the bus stop: the doors are open and somebody has to stay outside. 140 bpm, E minor. Drums, strings in sixteenths, low brass, and a tune for horns that will not give in.
+    It is only heard for twenty seconds at a time, so it starts at full height, and the base layer has to manage alone."""
+    BPM, BARS = 140, 20; secs = BARS*4*60/BPM; B = Band(BPM, secs); CH.update({'Em':('E','G','B'),'C':('C','E','G'),'G':('G','B','D'),'D':('D','F#','A'),'Am':('A','C','E'),'F':('F','A','C'),'B7':('B','Eb','A')})
+    pr = ['Em']*4 + ['Em','C','G','D','Am','Em','F','B7'] + ['Em','C','Am','F','C','D','B7','B7']
+    for b, c in enumerate(pr):
+        t = b*4; r = N[CH[c][0]]; lo = 24+r+(12 if r < 4 else 0); v = voice(c, 59); s = 0 if b < 4 else 1 if b < 12 else 2; root = v[0]-12
+        o_ = (0,12,0,7,0,12,3 if c in ('Em','Am') else 4,7) if b%2 == 0 else (0,12,7,12,0,12,10 if c != 'F' else 9,7)   # the saw blade: strings, short and hard
+        for i in range(16): B('os', 48, human=.004).add(t+i*.25, 40+(r-4)%12+o_[i%8], .16, 122 if i%8 in (0,3,6) else 88); B('oc', 45, human=.004).add(t+i*.25, 28+(r-4)%12+(12 if i%8 in (1,5) else 0), .2, 118 if i%8 in (0,3,6) else 84)
+        if s: [B('oh', 48, human=.005).add(t+i*.25, sorted(v+[x+12 for x in v])[(0,2,1,3,2,4,3,5,4,3,5,4,3,2,4,1)[i]]+(12 if s == 2 else 0), .16, 104 if i%4 == 0 else 78) for i in range(16)]
+        k = B('tk', 0, True); [k.add(t+a, 41, .4, v_) for a, v_ in ((0,127),(.75,96),(1.5,118),(2,104),(2.75,92),(3,120),(3.5,100))]; [k.add(t+a, 43, .4, v_) for a, v_ in ((.5,84),(1.25,78),(2.25,88),(3.25,92),(3.75,96))]; k.add(t, 36, .5, 127); k.add(t+1.5, 36, .4, 116); k.add(t+3, 36, .4, 116)
+        B('tp', 47).add(t, lo+12, .8, 118); B('tp', 47).add(t+3.5, lo+12, .4, 96)
+        if s: k.add(t+1, 38, .4, 112); k.add(t+3, 38, .4, 122); [k.add(t+i*.5, 42, .1, 84 if i%2 else 100) for i in range(8)]
+        if b in (0,2,4,8,12,16): k.add(t, 49, 3, 124); k.add(t, 57, 3, 110)
+        if b%4 == 3: [k.add(t+2+i*.25, (50,50,48,48,45,45,41,41)[i], .3, 96+4*i) for i in range(8)]
+        B('br', 57).add(t, [lo, lo+7, lo+12], 3.4 if b%2 == 0 or s else 1.4, 122); B('tu', 58).add(t, lo, 3.6, 120)
+        if not s and b%2: B('br', 57).add(t+2, [lo+1, lo+8, lo+13], 1.8, 124)                                         # the half step that leans on the door
+        B('cb', 43).add(t, lo+12, 4, 92); B('cho', 52).add(t, v if s < 2 else [x+12 for x in v], 3.9, 84 if s else 70)
+        g = 28+(r-4)%12; g -= 0 if g < 36 else 12
+        for x in ('gl','gr'): [B(x, 30, human=.009).add(t+a, pw(g+(12 if g < 26 else 0)), d, 116) for a, d in ((0,.65),(.75,.65),(1.5,.45),(2,.65),(2.75,.2),(3,.45),(3.5,.45))]
+        [B('bg', 34).add(t+i*.5, g, .42, 110) for i in range(8)]; h = B('hk', 0, True); [h.add(t+a, 36, .2, 122) for a in ((0,.75,1.5,2,2.75,3.5) if s < 2 else [i*.25 for i in range(16) if i%4 != 3])]; [h.add(t+a, 40, .3, 126) for a in (1,3)]; [h.add(t+i*.5, 49 if s == 2 and i%4 == 0 else 46, .4, 92) for i in range(8)]
+    th = [(0,'E4',1.5),(1.5,'B4',.5),(2,'B4',2),(4,'C5',1.5),(5.5,'B4',.5),(6,'G4',2),(8,'D5',1.5),(9.5,'C5',.5),(10,'B4',2),(12,'A4',1),(13,'F#4',1),(14,'D4',2),(16,'C5',1.5),(17.5,'E5',.5),(18,'E5',2),(20,'D5',1),(21,'B4',1),(22,'G4',2),(24,'A4',1.5),(25.5,'C5',.5),(26,'F5',2),(28,'Eb5',2),(30,'F#5',2)]
+    hi = [(0,'E5',1),(1,'G5',1),(2,'B5',2),(4,'C6',1.5),(5.5,'B5',.5),(6,'G5',2),(8,'A5',1),(9,'C6',1),(10,'E6',2),(12,'F6',1.5),(13.5,'E6',.5),(14,'C6',2),(16,'E6',3),(19,'D6',1),(20,'F#6',2),(22,'D6',2),(24,'Eb6',2),(26,'F#6',2),(28,'B5',1),(29,'Eb6',1),(30,'F#6',2)]
+    for a, k, d in th: B('hn', 60).add(16+a, n(k), d*.96, 118); B('hn2', 61).add(16+a, n(k)-12, d*.96, 108); B('hld', 30).add(16+a, n(k), d, 100)
+    for a, k, d in hi: B('hn', 60).add(48+a, n(k)-12, d*.96, 124); B('hn2', 61).add(48+a, [n(k)-12, n(k)-24], d*.96, 118); B('vl', 48).add(48+a, [n(k), n(k)+12], d, 112); B('hch', 52).add(48+a, [n(k)-12, n(k)], d, 118); B('hld', 30).add(48+a, n(k), d, 104)
+    m_ = int(B.R*SR); q = 60/BPM; hit = np.zeros((m_, 2)); T = np.arange(int(2.4*SR))/SR; bo = np.sin(2*np.pi*(38*T+46*(1-np.exp(-T*16))/6.3))*np.exp(-T*2.6)                      # one great drum under the start of every phrase
+    for b in (0,2,4,8,12,16): i = int(b*4*q*SR); hit[i:i+len(bo)] += bo[:, None]*(1 if b in (0,4,12) else .7)
+    base = B.out('os',.046,-.25,1.2,.22) + B.out('oc',.026,.2,1.0,.2) + B.out('oh',.024,.35,1.5,.3) + B.out('tk',.062,0,2.2,.35) + B.out('tp',.024,-.1,2.4,.4) + B.out('br',.040,.12,2.4,.4) + B.out('tu',.026,0,2,.3) + B.out('cb',.018,.1,2,.3) + B.out('cho',.022,0,3.6,.7) + B.out('hn',.046,-.1,2.8,.5) + B.out('hn2',.028,.2,2.4,.4) + B.out('vl',.020,.3,2.6,.5) + norm(hit,.030)
+    heat = B.out('gl',.052,-.85,fx=lambda a: drive(a,11,3600)) + B.out('gr',.052,.85,fx=lambda a: drive(a,12,3400)) + B.out('bg',.040,fx=lambda a: filt(np.tanh(a*4),'low',1300)) + B.out('hk',.056,0,1.2,.3) + B.out('hch',.034,0,3.4,.7) + B.out('hld',.026,.1,2.4,.5,fx=lambda a: drive(a,5,4600)); finish('s0', base, heat, secs, .135, .118, 112)
+
 def graveyard():
     """Hidden place on the night shift. 92 bpm, D minor: a church organ that will not stop, bells, a choir, and underneath it doom."""
     BPM, BARS = 92, 24; secs = BARS*4*60/BPM; B = Band(BPM, secs); CH.update({'Dm':('D','F','A'),'Gm':('G','Bb','D'),'A7':('A','C#','G'),'Bb':('Bb','D','F'),'Eb':('Eb','G','Bb'),'C#o':('C#','E','Bb'),'F':('F','A','C'),'C':('C','E','G'),'E7':('E','G#','D')})
@@ -693,4 +723,4 @@ def fx():
     for _ in range(500): j = rng.integers(0, m-900); q = np.arange(800)/SR; r2[j:j+800, rng.integers(0,2)] += np.sin(2*np.pi*rng.uniform(1200,4200)*q)*np.exp(-q*260)*rng.uniform(.2,1.4)
     f = int(.5*SR); w = np.linspace(0,1,f)[:, None]; r3 = r2[f:].copy(); r3[-f:] = r3[-f:]*np.sqrt(1-w) + r2[:f]*np.sqrt(w); save(wrap(r3/np.abs(r3).max()*.5), 'rain', 80); print('LOOP', len(r3)/SR); T2 = np.arange(m)/SR; w2 = np.stack([bp(rng.normal(size=m), 180, 900, 1)*(1+.6*np.sin(2*np.pi*T2/8*k+k)) for k in (1,2)], 1); w3 = w2[f:].copy(); w3[-f:] = w3[-f:]*np.sqrt(1-w)+w2[:f]*np.sqrt(w); save(wrap(w3/np.abs(w3).max()*.5), 'wind', 80)
 if __name__ == '__main__':
-    for w in sys.argv[1:] or ['game','tunnel','bridge','suburb','depot','night','funfair','graveyard','terminus','menu','over','stings','intro','outro','fx']: globals()[w]()
+    for w in sys.argv[1:] or ['game','tunnel','bridge','suburb','depot','night','funfair','graveyard','terminus','stand','menu','over','stings','intro','outro','fx']: globals()[w]()

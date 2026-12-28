@@ -1,7 +1,7 @@
 // Music per stop in two synchronised layers (base + heat) and one sprite of effects.
 // Follows the shared Bus Adventures setting: music + effects → effects only → off.
 const SFXV = '?v=21';                       // raise when the sprite is rendered again: sound and index must be from the same run
-const PAD = .15, LEN = { s1:99.3103448275862, s2:68.57142857142857, s3:55.65217391304348, s4:55.38461538461539, s5:63.1578947368421, s6:65.08474576271186, s7:55.81395348837209, s8:62.608695652173914, s9:68.57142857142857, music_menu:58.18181818181818, rain:7.5, wind:7.5 };
+const PAD = .15, LEN = { s0:34.285714285714285, s1:99.3103448275862, s2:68.57142857142857, s3:55.65217391304348, s4:55.38461538461539, s5:63.1578947368421, s6:65.08474576271186, s7:55.81395348837209, s8:62.608695652173914, s9:68.57142857142857, music_menu:58.18181818181818, rain:7.5, wind:7.5 };
 let ac, master, mus, fx, idx = null, want = null, now = null, heat = -1, stopSting = null;
 const raw = {}, buf = {}, nodes = {};
 const mode = () => window.BASound ? BASound.mode() : 'all', ramp = (g, v, t) => g.gain.setTargetAtTime(v, ac.currentTime, t);
@@ -28,7 +28,9 @@ export const awake = () => !!ac && ac.state === 'running', wantsMusic = () => mo
 let club = false, low = null;
 function apply(){ if (ac){ const all = mode() === 'all'; ramp(master, mode() === 'off' ? 0 : 1, .04); ramp(mus, all ? club ? 1.15 : .8 : 0, .06); ramp(fx, club && all ? .38 : .85, .1); low.gain.setTargetAtTime(club ? 4 : 0, ac.currentTime, .1); } }
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-function start(n, vol, at, bus){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD+len(n); g.gain.value = 0; s.connect(g).connect(bus || mus); const t0 = at || ac.currentTime; s.start(t0, PAD); ramp(g, vol, .25); return nodes[n] = { s, g, t0 }; }
+// The music at the bus stops goes a little faster, and so a little higher, for every stop.
+let pace = 1; export const setPace = v => { pace = v; };
+function start(n, vol, at, bus){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; if (n.startsWith('s0')) s.playbackRate.value = pace; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD+len(n); g.gain.value = 0; s.connect(g).connect(bus || mus); const t0 = at || ac.currentTime; s.start(t0, PAD); ramp(g, vol, .25); return nodes[n] = { s, g, t0 }; }
 /** Where in the song we are, in seconds, as it is heard: for anything that has to land on the beat. null when nothing plays. */
 export const place = song => { const o = nodes[song+'_base']; return !o || ac.state !== 'running' || mode() !== 'all' ? null : Math.max(0, ac.currentTime-o.t0-(ac.outputLatency || ac.baseLatency || 0)) % len(song); };
 function stop(n, t){ const o = nodes[n]; if (o){ ramp(o.g, 0, t); o.s.stop(ac.currentTime+t*6); delete nodes[n]; } }
@@ -38,7 +40,7 @@ export function scene(s, song, retry){
   want = { s, song }; if (!ac) return; const key = s+(song||''); if (key === now && !retry) return; const fresh = key !== now; now = key; if (club !== (song === 's9')){ club = song === 's9'; apply(); }
   if (fresh && stopSting && s !== 'quiet'){ stopSting(); stopSting = null; }
   if (s === 'menu'){ songs(); if (ok('music_menu') && !nodes.music_menu) start('music_menu', .9); } else stop('music_menu', .3);
-  if (s === 'game'){ songs(song); const b = song+'_base', h = song+'_heat'; for (const n of Object.keys(buf)) if (/^s\d_/.test(n) && n.slice(0,2) !== song && !nodes[n]) delete buf[n]; decode(b); decode(h);
+  if (s === 'game'){ songs(song); const b = song+'_base', h = song+'_heat'; for (const n of Object.keys(buf)) if (/^s\d_/.test(n) && n.slice(0,2) !== song && n.slice(0,2) !== 's0' && !nodes[n]) delete buf[n]; decode(b); decode(h);
     if (ok(b) && ok(h) && !nodes[b]){ const at = ac.currentTime+.06; start(b, .85, at); start(h, 0, at); heat = -1; } if (nodes[b]) ramp(nodes[b].g, .85, .15); }
   if (s === 'pause') for (const n in nodes) if (/^s\d/.test(n)) ramp(nodes[n].g, n.endsWith('base') ? .25 : 0, .15);
   if (s === 'quiet' || s === 'over' || s === 'stop' || s === 'dawn') songs();
