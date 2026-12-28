@@ -1,12 +1,12 @@
 // Music per stop in two synchronised layers (base + heat) and one sprite of effects.
 // Follows the shared Bus Adventures setting: music + effects → effects only → off.
 const SFXV = '?v=21';                       // raise when the sprite is rendered again: sound and index must be from the same run
-const PAD = .15, LEN = { s0:34.285714285714285, s1:99.3103448275862, s2:68.57142857142857, s3:55.65217391304348, s4:55.38461538461539, s5:63.1578947368421, s6:65.08474576271186, s7:55.81395348837209, s8:62.608695652173914, s9:68.57142857142857, sa:72.72727272727272, music_menu:58.18181818181818, rain:7.5, wind:7.5 };
+const PAD = .15, LEN = { s0:34.285714285714285, s1:99.3103448275862, s2:68.57142857142857, s3:55.65217391304348, s4:55.38461538461539, s5:63.1578947368421, s6:65.08474576271186, s7:55.81395348837209, s8:62.608695652173914, s9:68.57142857142857, sa:65.75342465753425, music_menu:58.18181818181818, rain:7.5, wind:7.5 };
 let ac, master, mus, fx, idx = null, want = null, now = null, heat = -1, stopSting = null;
 const raw = {}, buf = {}, nodes = {};
 const mode = () => window.BASound ? BASound.mode() : 'all', ramp = (g, v, t) => g.gain.setTargetAtTime(v, ac.currentTime, t);
 const len = n => LEN[n] || LEN[n.slice(0,2)], ok = n => buf[n] && buf[n] !== 'loading';
-const grab = n => raw[n] ||= fetch('assets/'+n+'.mp3'+(n === 'sfx' ? SFXV : /^sa_/.test(n) ? '?v=2' : '')).then(r => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); });
+const grab = n => raw[n] ||= fetch('assets/'+n+'.mp3'+(n === 'sfx' ? SFXV : /^sa_/.test(n) ? '?v=3' : '')).then(r => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); });
 let early = null;                              // unpacks sound before the first touch, so the intro is never silent
 export function load(){ try { early = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 44100, 44100); ['sfx','music_intro','intro_amb','music_menu'].forEach(decode); } catch (e) { early = null; } ['sfx','music_menu','music_intro','intro_amb','s1_base','s1_heat','rain'].forEach(grab); fetch('assets/sfx.json'+SFXV).then(r => r.json()).then(j => { idx = j; }); }
 /** Only bring it home, without unpacking. */
