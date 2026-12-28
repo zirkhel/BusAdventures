@@ -24,7 +24,9 @@ export function unlock(){
 }
 /** Is the browser letting us play yet? And does the player want music at all? */
 export const awake = () => !!ac && ac.state === 'running', wantsMusic = () => mode() === 'all';
-function apply(){ if (ac){ ramp(master, mode() === 'off' ? 0 : 1, .04); ramp(mus, mode() === 'all' ? .8 : 0, .06); } }
+// At TERMINUS the music is the point: it lies on top of the effects, about 10 dB further forward than anywhere else. With the music off the effects are as loud as ever.
+let club = false;
+function apply(){ if (ac){ const all = mode() === 'all'; ramp(master, mode() === 'off' ? 0 : 1, .04); ramp(mus, all ? club ? 1.15 : .8 : 0, .06); ramp(fx, club && all ? .38 : .85, .1); } }
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 function start(n, vol, at, bus){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD+len(n); g.gain.value = 0; s.connect(g).connect(bus || mus); const t0 = at || ac.currentTime; s.start(t0, PAD); ramp(g, vol, .25); return nodes[n] = { s, g, t0 }; }
 /** Where in the song we are, in seconds, as it is heard: for anything that has to land on the beat. null when nothing plays. */
@@ -33,7 +35,7 @@ function stop(n, t){ const o = nodes[n]; if (o){ ramp(o.g, 0, t); o.s.stop(ac.cu
 const songs = keep => { for (const n of Object.keys(nodes)) if (/^s\d/.test(n) && n.slice(0,2) !== keep) stop(n, .25); };
 /** 'menu' | 'game' (with song) | 'pause' | 'quiet' | 'over' | 'stop' | 'dawn' */
 export function scene(s, song, retry){
-  want = { s, song }; if (!ac) return; const key = s+(song||''); if (key === now && !retry) return; const fresh = key !== now; now = key;
+  want = { s, song }; if (!ac) return; const key = s+(song||''); if (key === now && !retry) return; const fresh = key !== now; now = key; if (club !== (song === 's9')){ club = song === 's9'; apply(); }
   if (fresh && stopSting && s !== 'quiet'){ stopSting(); stopSting = null; }
   if (s === 'menu'){ songs(); if (ok('music_menu') && !nodes.music_menu) start('music_menu', .9); } else stop('music_menu', .3);
   if (s === 'game'){ songs(song); const b = song+'_base', h = song+'_heat'; for (const n of Object.keys(buf)) if (/^s\d_/.test(n) && n.slice(0,2) !== song && !nodes[n]) delete buf[n]; decode(b); decode(h);
