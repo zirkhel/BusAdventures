@@ -110,6 +110,7 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse
       </div>
       <nav class="category-nav" aria-label="Game categories">
         <a href="#dead-internet">DEAD INTERNET</a>
+        <a href="#remastered">REMASTERED</a>
         <a href="#text">TEXT</a>
         <a href="#game-watch">GAME &amp; WATCH</a>
         <a href="#arcade">ARCADE</a>
@@ -154,6 +155,51 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse
           </li>
         </ol>
       </section>
+      </details>
+      <details class="genre-section" id="remastered" open>
+        <summary class="genre-header">
+          <h2 class="genre-tag">// REMASTERED</h2>
+          <span class="genre-count">2 available</span>
+        </summary>
+        <div class="genre-note">Old favourites, rebuilt in 3D with new music. The originals are still where you left them.</div>
+        <div class="game-grid">
+          <a class="game-card" href="games/flock-remastered/index.html">
+            <div class="game-card-inner">
+              <div class="game-icon" aria-hidden="true">🚌</div>
+              <div class="game-info">
+                <h3 class="game-title">Flock Remastered</h3>
+                <div class="game-meta">
+                  <span>5 stops</span>
+                  · 3D · 90 seconds each · two buttons
+                </div>
+                <div class="game-desc">Line 13, last departure. A bus driver with a spiked bat, three passengers behind him, and five stops between them and sunrise. Build a combo and the bus comes to you. The big sequel to Flock.</div>
+                <div class="game-tags">
+                  <span class="tag">zombies</span>
+                  <span class="tag">3D</span>
+                  <span class="tag">boss</span>
+                </div>
+              </div>
+            </div>
+          </a>
+          <a class="game-card" href="games/kraken-remastered/index.html">
+            <div class="game-card-inner">
+              <div class="game-icon" aria-hidden="true">🦑</div>
+              <div class="game-info">
+                <h3 class="game-title">Kraken Remastered</h3>
+                <div class="game-meta">
+                  <span>3 tides</span>
+                  · 3D · endless · two buttons
+                </div>
+                <div class="game-desc">The same dive, the same arms, and now you can see what they belong to. Get the gold up to the boat before your air runs out. The arms strike on the beat, so listen.</div>
+                <div class="game-tags">
+                  <span class="tag">timing</span>
+                  <span class="tag">3D</span>
+                  <span class="tag">greed</span>
+                </div>
+              </div>
+            </div>
+          </a>
+        </div>
       </details>
       <details class="genre-section" id="text">
         <summary class="genre-header">
@@ -203,7 +249,7 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse
       <details class="genre-section" id="game-watch">
         <summary class="genre-header">
           <h2 class="genre-tag">// GAME &amp; WATCH</h2>
-          <span class="genre-count">8 available</span>
+          <span class="genre-count">7 available</span>
         </summary>
         <div class="genre-note">Two or three buttons, one screen. Play a round while the bus is at a light.</div>
         <div class="game-grid">
@@ -233,24 +279,6 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse
               </div>
             </div>
           </a>
-          <a class="game-card" href="games/kraken-remastered/index.html">
-            <div class="game-card-inner">
-              <div class="game-icon" aria-hidden="true">🦑</div>
-              <div class="game-info">
-                <h3 class="game-title">Kraken Remastered</h3>
-                <div class="game-meta">
-                  <span>3 tides</span>
-                  · 3D · endless · two buttons
-                </div>
-                <div class="game-desc">The same dive, the same arms, and now you can see what they belong to. Get the gold up to the boat before your air runs out. The arms strike on the beat, so listen.</div>
-                <div class="game-tags">
-                  <span class="tag">timing</span>
-                  <span class="tag">3D</span>
-                  <span class="tag">greed</span>
-                </div>
-              </div>
-            </div>
-          </a>
           <a class="game-card" href="games/kraken/index.html">
             <div class="game-card-inner">
               <div class="game-icon" aria-hidden="true">🦑</div>
@@ -265,24 +293,6 @@ body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse
                   <span class="tag">timing</span>
                   <span class="tag">greed</span>
                   <span class="tag">endless</span>
-                </div>
-              </div>
-            </div>
-          </a>
-          <a class="game-card" href="games/flock-remastered/index.html">
-            <div class="game-card-inner">
-              <div class="game-icon" aria-hidden="true">🚌</div>
-              <div class="game-info">
-                <h3 class="game-title">Flock Remastered</h3>
-                <div class="game-meta">
-                  <span>5 stops</span>
-                  · 3D · 90 seconds each · two buttons
-                </div>
-                <div class="game-desc">Line 13, last departure. A bus driver with a spiked bat, three passengers behind him, and five stops between them and sunrise. Build a combo and the bus comes to you. The big sequel to Flock.</div>
-                <div class="game-tags">
-                  <span class="tag">zombies</span>
-                  <span class="tag">3D</span>
-                  <span class="tag">boss</span>
                 </div>
               </div>
             </div>
@@ -722,7 +732,7 @@ updateAuthorityRecord();window.addEventListener('pageshow',updateAuthorityRecord
  const sections=[...document.querySelectorAll('details.genre-section')];
  // Sections the visitor has not seen before keep their default state.
  let saved=null,known=null;try{saved=JSON.parse(localStorage.getItem(KEY));known=JSON.parse(localStorage.getItem(KEY+'.known'))}catch(e){}
- if(Array.isArray(saved)){if(!Array.isArray(known))known=sections.map(d=>d.id).filter(id=>id!=='dead-internet');sections.forEach(d=>{if(known.includes(d.id))d.open=saved.includes(d.id)})}
+ if(Array.isArray(saved)){if(!Array.isArray(known))known=sections.map(d=>d.id).filter(id=>id!=='dead-internet'&&id!=='remastered');sections.forEach(d=>{if(known.includes(d.id))d.open=saved.includes(d.id)})}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(sections.filter(d=>d.open).map(d=>d.id)));localStorage.setItem(KEY+'.known',JSON.stringify(sections.map(d=>d.id)))}catch(e){}};
  sections.forEach(d=>d.addEventListener('toggle',()=>{save();syncTool()}));
  function openHash(){const d=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(d&&d.tagName==='DETAILS'&&!d.open)d.open=true}
