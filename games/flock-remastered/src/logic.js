@@ -33,7 +33,7 @@ export const LOOT = {
   'SUBURBIA':   { hagle:17, flare:14,  rifle:10,   kaffe:12,    spray:10,  kniv:8,   tazer:9,   skilt:9,       stopp:8,     mini:3 },
   'THE DEPOT':  { hagle:17, flare:19,  rifle:9,                 spray:12,  kniv:12,  tazer:9,   skilt:8,       stopp:10,    mini:4 },
   'TERMINUS':   { hagle:20, flare:18,  rifle:12,   kaffe:8,     spray:14,  kniv:7,   tazer:10,  skilt:6,                    mini:5 },
-  'RAMPAGE':    { hagle:16, flare:20,  rifle:16,                spray:8,              tazer:14,  skilt:7,                    mini:22 },
+  'RAMPAGE':    { hagle:16, flare:20,  rifle:16,                spray:8,              tazer:14,  skilt:22,                   mini:22 },
   'NIGHT BUS':  { hagle:19, flare:14,  rifle:9,    kaffe:11,    spray:11,  kniv:8,   tazer:10,  skilt:9,       stopp:6,     mini:3 },
 };
 export const NIGHT = { name:'NIGHT BUS', night:true, song:'s6', len:56, lanes:[0,1,2,3,4], iv:[150,52], next:[15,20], side:0, mix:{ runner:.15, crawler:.09, brute:.09, inspector:.08, guard:.08, couple:.08, courier:.08, gasser:.09 } };
@@ -42,7 +42,7 @@ export const END = { name:'TERMINUS', theme:'terminus', song:'s9', len:84, lanes
 // The reward after Terminus: one long stand in the graveyard. Nobody walks anywhere, they come up out of the ground in waves, far more of them than anywhere else but none of them tough,
 // and whoever is hit takes the others along. waves: how long each one lasts in ms and how many there are in the street at any time: whoever falls is replaced at once. breath: the quiet in between.
 // The Ronin, The Ninja and The Prepper are always the ones on board, and here they hit back nearly every time: swing is him, cut is her when he misses. But they follow the driver: if he has not hit anybody for idle ms, so do they, and then it goes fast. Then the one who rings the bell.
-export const HORDE = { name:'RAMPAGE', theme:'graveyard', horde:true, song:'sa', len:1, lanes:[0,1,2,3,4], iv:[132,112], next:[6,8], party:true, fair:135, rush:.6, host:'bellringer', hp:44, breath:2600, crate:4200, crates:1, sign:3, swing:.92, cut:.85, idle:3000, molotov:3600, mix:{ runner:.16, crawler:.20, brute:.06, couple:.05, inspector:.05, courier:.05, gasser:.07 },
+export const HORDE = { name:'RAMPAGE', theme:'graveyard', horde:true, song:'sa', len:1, lanes:[0,1,2,3,4], iv:[132,112], next:[6,8], party:true, fair:135, rush:.6, host:'bellringer', hp:44, breath:2600, crate:4200, crates:1, swing:.92, cut:.85, idle:3000, molotov:3600, mix:{ runner:.16, crawler:.20, brute:.06, couple:.05, inspector:.05, courier:.05, gasser:.07 },
   waves:[[20000,10],[22000,13],[24000,16],[26000,19],[28000,22]], bossing:9 };
 let most = 22; export const setMost = n => { most = n; };                    // the most of them a phone can draw at once
 export const HORDE_CREW = ['ronin','ninja','prepper'];
@@ -109,7 +109,7 @@ export function reset(lv, folk, total = 0, diff = 0){
         hitStop:0, killTimes:[], goreUntil:0, score:0, total, tick:0, meter:0, nesteZ:4, nesteDrop:44, hugg:0, rifleAmmo:0, rifleCd:0, shells:0, shotCd:0, flares:0, flareCd:0, volts:0, voltCd:0, signT:0, flung:null, wave:null, numb:0, host:null, prize:null, shot:null, guns:[], berserk:0, intro:4, pressure:0,
         interval:L.iv[0], over:false, done:false, acc:0, road:0, walk:1, phase:'walk', holdT:0, folk:folk || Object.fromEntries(FOLK.map(f => [f,'ok'])), copT:7000, copShot:null, starT:3000, star:null, molT:5000, mol:null, fire:null, fetch:null, flashT:9000, flash:null, bolts:0, boltCd:0, bolt:null, mini:0, miniCd:0, miniZ:null, held:null, charge:0, bus:null, slow:0, pass:false,
         tossT:24000, boss:null, nextLightning:20000+R()*20000 };
-  if (L.horde){ S.phase = 'horde'; S.wv = 0; S.thrown = 0; S.wvT = -1500; S.crateT = 2500; S.hitAt = 0; S.said = -1; S.hordeT = 0; }
+  if (L.horde){ S.phase = 'horde'; S.wv = 0; S.wvT = -1500; S.crateT = 2500; S.hitAt = 0; S.said = -1; S.hordeT = 0; }
   S.lanes = L.lanes; if (lap){ S.guns = ['xbow']; S.bolts = XBOW.bolts; } if (aboard('butcher')) S.pass = true; if (L.night){ if (ready && first) S.theme = first; ahead(); host(); }
   return S;
 }
@@ -327,9 +327,9 @@ function dig(){                                                               //
   if (t === 'couple'){ const p = [0,1,2,3].filter(k => open_(k) && open_(k+1)); if (p.length){ const k = pick(p), a = arrive('groom', k, d), b = arrive('bride', k+1, d); b.fart = a.fart; a.mate = b.id; b.mate = a.id; return; } t = 'walker'; }
   const k = pick(free); arrive(t, k, d, up ? { side:k < 2 ? -1 : k > 2 ? 1 : R() < .5 ? -1 : 1, d0:0 } : undefined);
 }
-function crate(){                                                             // Only when his hands are empty, and a few seconds after: some of this is for the club. Every third gun or so is the bus stop sign.
+function crate(){                                                             // Only when his hands are empty, and a few seconds after: some of this is for the club.
                                                              // nobody walks, so the crates are thrown in: to the line itself, never more than two lanes away
-  if (S.drop.length >= S.L.crates) return false; const free = S.lanes.filter(k => k !== S.kol && Math.abs(k-S.kol) <= 2 && !S.drop.some(d => d.kol === k)); if (!free.length) return false; lay(liv() < 3 && S.folk.nurse === 'ok' && !S.healed ? (S.healed = true, 'liv') : S.thrown++ % S.L.sign === 0 ? (S.lastLoot = 'skilt') : loot(), 0, pick(free)); const d = S.drop[S.drop.length-1]; d.life = 9000; emit('thrown', d); return true;
+  if (S.drop.length >= S.L.crates) return false; const free = S.lanes.filter(k => k !== S.kol && Math.abs(k-S.kol) <= 2 && !S.drop.some(d => d.kol === k)); if (!free.length) return false; lay(liv() < 3 && S.folk.nurse === 'ok' && !S.healed ? (S.healed = true, 'liv') : loot(), 0, pick(free)); const d = S.drop[S.drop.length-1]; d.life = 9000; emit('thrown', d); return true;
 }
 function runHorde(dt){
   if (!S.L.horde || S.intro > 0 || S.hitStop > 0) return; if (S.phase === 'won'){ S.holdT += dt; return; } if (!gun() && (S.crateT -= dt) <= 0) S.crateT = crate() ? S.L.crate : 1500; if (S.phase === 'boss' && (S.digT -= dt) <= 0){ S.digT = 420; if (S.z.filter(z => !z.død).length < S.L.bossing) dig(); } if (S.phase !== 'horde') return;
