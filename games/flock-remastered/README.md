@@ -52,7 +52,7 @@ Night bus: `nightSong()` gives each place its own tune. The dead speak through `
 
 ## Stars, luck and the copy
 
-Five stars on the front page (`STARS` in main.js): home, the three bosses, all the cards, Terminus and Rampage. Everything counts per grade, and a harder grade covers the easier ones: beating both night bosses unlocks The Ninja (`ninjaOn()`) and opens Terminus, Terminus can be retried until cleared and gives the crossbow, and Rampage is the easy victory lap afterwards with all of it.
+Five stars on the front page (`STARS` in main.js): home, the three bosses, all the cards, Terminus and Rampage. Everything counts per grade, and a harder grade covers the easier ones: beating both night bosses unlocks The Ninja (`ninjaOn()`) and opens Terminus, Terminus can be retried until cleared and gives the crossbow, and Rampage is the reward afterwards, all of them at once in the graveyard.
 
 The Ninja (`?crew=ninja` for testing): `STAR`, `SAVE` and `picker()` in logic.js. He is only downloaded when he can be on board, and his card is not part of the cards star. `hue` (`nis-hue`) holds the hardest grade each card, boss and finished trip has been done on: 0 easy, 1 normal, 2 hard. A star takes the lowest of what is in it, so changing the grade never spoils anything. `KEEP` (`nis-star`) is the best each star has been and never goes down. Saves from before the stars count for the hardest grade that was played.
 
@@ -86,7 +86,7 @@ The Last Bus (`KINDS.lastbus`): it spits out curled-up passengers (`lb_curl`, a 
 
 ## Rampage
 
-The victory lap (`lap` in main.js and logic.js, `goLap()`, `?place=rampage` for testing). Opens on a grade when Terminus is cleared on it. All five stops from the start with The Ninja, mostly legendary company, the crossbow in hand at every stop and in many crates, and BACKUP at double speed. It is meant to be easy: the test player finishes every time. The scores are kept apart from the ordinary trips (`ram0` to `ram2`), cards and records are not reset, and finishing writes `hue['w:rampage']` for the last star.
+The reward (`goLap()`, level `'ram'`, `HORDE` in logic.js, `?place=rampage` for testing; the link counts). Opens on a grade when Terminus is cleared on it. One long stand in the graveyard with the low camera all the way, about three minutes: nobody walks, they come up out of the ground in five waves (`waves`: how long, and how many in the street at any time, whoever falls is replaced at once), and then The Bell Ringer. The Ronin, The Ninja and The Prepper are always the ones on board (`HORDE_CREW`), the crossbow is in hand from the start, and weapon crates are thrown in every four seconds. The three hit back nearly every time, but only while the driver fights himself (`idle`): the test player who plays wins every time, the one who stands still never does. `setMost()` caps how many there are at once, lower on phones. `lap` still marks that the run is on. Scores are kept as `horde0` to `horde2` (the old lap of the five stops was `ram0` to `ram2`), and winning writes `hue['w:rampage']` for the last star.
 
 ## Places only the night bus finds
 

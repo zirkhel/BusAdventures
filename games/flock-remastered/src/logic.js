@@ -33,11 +33,19 @@ export const LOOT = {
   'SUBURBIA':   { hagle:17, flare:14,  rifle:10,   kaffe:12,    spray:10,  kniv:8,   tazer:9,   skilt:9,       stopp:8,     mini:3 },
   'THE DEPOT':  { hagle:17, flare:19,  rifle:9,                 spray:12,  kniv:12,  tazer:9,   skilt:8,       stopp:10,    mini:4 },
   'TERMINUS':   { hagle:20, flare:18,  rifle:12,   kaffe:8,     spray:14,  kniv:7,   tazer:10,  skilt:6,                    mini:5 },
+  'RAMPAGE':    { hagle:16, flare:20,  rifle:16,                spray:8,              tazer:14,  skilt:7,                    mini:22 },
   'NIGHT BUS':  { hagle:19, flare:14,  rifle:9,    kaffe:11,    spray:11,  kniv:8,   tazer:10,  skilt:9,       stopp:6,     mini:3 },
 };
 export const NIGHT = { name:'NIGHT BUS', night:true, song:'s6', len:56, lanes:[0,1,2,3,4], iv:[150,52], next:[15,20], side:0, mix:{ runner:.15, crawler:.09, brute:.09, inspector:.08, guard:.08, couple:.08, courier:.08, gasser:.09 } };
 // The last stop of all. Every kind of them at once, no BACKUP, and at the end of it the bus everyone was waiting for.
 export const END = { name:'TERMINUS', theme:'terminus', song:'s9', len:84, lanes:[0,1,2,3,4], iv:[128,96], next:[5,9], boss:true, host:'lastbus', hp:96, press:1.4, fast:[1.35,1.6,1.7], fair:150, rush:.6, party:true, alone:true, side:.14, view:[0,6.5,-40], sub:'All lines end here', mix:{ runner:.17, crawler:.07, brute:.13, inspector:.09, guard:.09, couple:.07, courier:.12, gasser:.07 } };
+// The reward after Terminus: one long stand in the graveyard. Nobody walks anywhere, they come up out of the ground in waves, far more of them than anywhere else but none of them tough,
+// and whoever is hit takes the others along. waves: how long each one lasts in ms and how many there are in the street at any time: whoever falls is replaced at once. breath: the quiet in between.
+// The Ronin, The Ninja and The Prepper are always the ones on board, and here they hit back nearly every time: swing is him, cut is her when he misses. But they follow the driver: if he has not hit anybody for idle ms, so do they, and then it goes fast. Then the one who rings the bell.
+export const HORDE = { name:'RAMPAGE', theme:'graveyard', horde:true, song:'s8', len:1, lanes:[0,1,2,3,4], iv:[132,112], next:[6,8], party:true, fair:135, rush:.6, host:'bellringer', hp:44, breath:2600, crate:4200, crates:2, swing:.92, cut:.85, idle:3000, molotov:3600, mix:{ runner:.16, crawler:.20, brute:.06, couple:.05, inspector:.05, courier:.05, gasser:.07 },
+  waves:[[20000,10],[22000,13],[24000,16],[26000,19],[28000,22]], bossing:9 };
+let most = 22; export const setMost = n => { most = n; };                    // the most of them a phone can draw at once
+export const HORDE_CREW = ['ronin','ninja','prepper'];
 // Two places that are on no timetable. The night bus may turn into one of them instead of the next stop, never twice running, and never the same one twice in a row.
 export const HIDDEN = {
   funfair:   { name:'TUSENGRØSS', sub:'The rides never stopped', view:[1.5,6.2,-26], song:'s7', side:.20, boss:'ringmaster', mix:{ runner:.20, crawler:.05, brute:.10, courier:.13, gasser:.12, inspector:.10 } },
@@ -96,11 +104,12 @@ const host = () => { const h = HIDDEN[S.theme]; S.host = h && (sure || Math.rand
 const R = Math.random, pick = a => a[Math.floor(R()*a.length)];
 
 export function reset(lv, folk, total = 0, diff = 0){
-  const D = DIFF[diff], L0 = lv === 'night' ? NIGHT : lv === 'end' ? END : STOPS[lv], L = { ...L0, len:L0.len*D.sp**.8, iv:L0.iv.map(x => x/D.sp), fast:L0.fast?.[diff] };
+  const D = DIFF[diff], L0 = lv === 'night' ? NIGHT : lv === 'end' ? END : lv === 'ram' ? HORDE : STOPS[lv], L = { ...L0, len:L0.len*D.sp**.8, iv:L0.iv.map(x => x/D.sp), fast:L0.fast?.[diff] };
   S = { lv, L, diff, sp:D.sp, gap:D.gap, perfRow:0, quick:[], theme:L.theme || LEGS[0], leg:0, tour:0, kol:2, paused:false, z:[], drop:[], elapsed:0, combo:0, bestCombo:0, kills:0, perfects:0, movedAt:-9999, moveSerial:0, usedMove:-1,
         hitStop:0, killTimes:[], goreUntil:0, score:0, total, tick:0, meter:0, nesteZ:4, nesteDrop:44, hugg:0, rifleAmmo:0, rifleCd:0, shells:0, shotCd:0, flares:0, flareCd:0, volts:0, voltCd:0, signT:0, flung:null, wave:null, numb:0, host:null, prize:null, shot:null, guns:[], berserk:0, intro:4, pressure:0,
         interval:L.iv[0], over:false, done:false, acc:0, road:0, walk:1, phase:'walk', holdT:0, folk:folk || Object.fromEntries(FOLK.map(f => [f,'ok'])), copT:7000, copShot:null, starT:3000, star:null, molT:5000, mol:null, fire:null, fetch:null, flashT:9000, flash:null, bolts:0, boltCd:0, bolt:null, mini:0, miniCd:0, miniZ:null, held:null, charge:0, bus:null, slow:0, pass:false,
         tossT:24000, boss:null, nextLightning:20000+R()*20000 };
+  if (L.horde){ S.phase = 'horde'; S.wv = 0; S.wvT = -1500; S.crateT = 2500; S.hitAt = 0; S.said = -1; S.hordeT = 0; }
   S.lanes = L.lanes; if (lap){ S.guns = ['xbow']; S.bolts = XBOW.bolts; } if (aboard('butcher')) S.pass = true; if (L.night){ if (ready && first) S.theme = first; ahead(); host(); }
   return S;
 }
@@ -149,7 +158,7 @@ function blow(z, how){
   if (S.boss && S.boss.hp > 0 && how !== 'blast' && Math.abs(S.boss.kol-z.kol) <= 1 && Math.abs(S.boss.d-z.d) < .2) hurtBoss(1, 'blast');
 }
 function kill(z, how){
-  if (z.død) return; z.død = true; if (S.L.alone && z.type !== 'tyre' && MINE.includes(how)) S.nerve = (S.nerve || 0)+(how === 'perfect' ? NERVE.perfect : 1);
+  if (z.død) return; z.død = true; if (S.L.horde && MINE.includes(how)) S.hitAt = S.elapsed; if (S.L.alone && z.type !== 'tyre' && MINE.includes(how)) S.nerve = (S.nerve || 0)+(how === 'perfect' ? NERVE.perfect : 1);
   S.killTimes = S.killTimes.filter(t => S.elapsed-t <= 5000); const end = S.boss && S.boss.hp <= 0; if (!end) S.killTimes.push(S.elapsed);   // the bus counts like any other weapon, except that it does not fill its own BACKUP
   const feast = !end && S.killTimes.length >= 4; if (feast){ if (S.goreUntil <= S.elapsed) emit('gorefeast'); S.goreUntil = S.elapsed+3000; }
   S.score += how === 'shotgun' ? 5 : how === 'rifle' || how === 'mini' ? 3 : TYPE[z.type][3]; if (how !== 'bus' && how !== 'mini' && z.type !== 'tyre') charge(how === 'perfect' ? 2 : 1);
@@ -164,16 +173,16 @@ function kill(z, how){
 }
 const push = (z, n = RUTE, t = 7) => { z.d = Math.max(-.06, z.d-n); z.slått = t; emit('push', z); };
 const seat = f => FOLK.indexOf(f)+1, victim = z => FOLK.filter(f => S.folk[f] === 'ok').sort((a,b) => Math.abs(seat(a)-z.kol)-Math.abs(seat(b)-z.kol))[0];
-export const SAVE = .8; const KNIFE_MS = 2600, fending = z => (S.L.party && S.berserk > 0) || S.safe > S.elapsed || S.knifeT > 0 && (S.knifeF === 'ninja' || victim(z) === S.knifeF);   // still swinging: the next one is held off, not fed
+export const SAVE = .8; const KNIFE_MS = 2600, fending = z => (S.L.party && S.berserk > 0) || S.safe > S.elapsed || S.knifeT > 0 && (S.knifeF === 'ninja' || (S.L.horde && S.knifeF === 'ronin') || victim(z) === S.knifeF);   // still swinging: the next one is held off, not fed
 // At Terminus The Ninja gets surer for every time it has been lost: after six he misses a tenth as often. Every zombie the driver takes himself helps a tiny bit too, a perfect hit three times as much.
 export const NERVE = { perfect:3, from:SAVE, step:.0004, fail:.03, top:.98 }; let fails = 0; export const setFails = n => { fails = Math.min(6, n); }; export const nerve = () => Math.min(NERVE.top, NERVE.from+NERVE.fail*fails+NERVE.step*(S?.nerve || 0)); const MINE = ['bat','perfect','shotgun','rifle','mini','volt','blast'];
 function slip(z){
   if (S.over || S.done) return;
   const v = victim(z);
   if (v && fending(z)) return emit('slip', z);   // a tyre or the Dispatcher, right behind the first
-  const luck_ = !S.L.alone ? SAVE : S.missed ? 1 : nerve(), guard = v && aboard('ninja') && R() < luck_, who = guard ? 'ninja' : v;   // he gets there first, eight times in ten, whoever it is. At Terminus he never misses twice running
+  const luck_ = S.L.horde ? S.elapsed-S.hitAt < S.L.idle ? S.L.swing : .45 : !S.L.alone ? SAVE : S.missed ? 1 : nerve(), guard = v && aboard('ninja') && R() < luck_, her = !guard && v && S.L.horde && aboard('ronin') && R() < (S.elapsed-S.hitAt < S.L.idle ? S.L.cut : .3), who = guard ? 'ninja' : her ? 'ronin' : v;   // he gets there first, eight times in ten, whoever it is. At Terminus he never misses twice running
   if (v && aboard('ninja')) S.missed = !guard;
-  const club = guard || R() < (v === 'bouncer' ? .2 : v === 'ronin' ? .6 : 0);         // these two do not need the knife: him one time in five, her six in ten
+  const club = guard || her || R() < (v === 'bouncer' ? .2 : v === 'ronin' ? .6 : 0);         // these two do not need the knife: him one time in five, her six in ten
   if ((S.pass || club) && v){   // the knife: whoever was about to be eaten uses it, and it counts as a kill like any other
     if (!club) S.pass = false; S.knifeT = guard ? 1050 : KNIFE_MS; S.knifeF = who; S.hitStop = guard ? 70 : 110; emit('stab', z, who, club, v); if (z.type === 'boss') hurtBoss(4, 'knife'); else kill(z, 'knife'); return; }
   S.combo = 0; S.killTimes = []; S.goreUntil = 0;
@@ -186,7 +195,7 @@ const DROP_GAP = [104, 128, 146];
 function loot(){
   if (S.prize){ const p = S.prize; S.prize = null; return p; }
   if (wish && !S.wished){ S.wished = true; return wish; }
-  const t = [...Object.entries(LOOT[S.L.name]), ...(xbow || lap ? [['xbow', XBOW.odds*(lap ? 2 : 1)]] : [])].filter(([k]) => k !== S.lastLoot && !(k === 'rifle' && S.rifled === S.leg+1) && !(k === 'kniv' && S.pass) && !(k === 'stopp' && S.charge >= FULL)); const w_ = (n, p) => wants('p:'+n) ? p*(p < 6 ? 3 : 1.7) : p; let r = R()*t.reduce((a,[n,p]) => a+w_(n,p), 0), k = t[0][0];
+  const t = [...Object.entries(LOOT[S.L.name]), ...(xbow || lap ? [['xbow', XBOW.odds*(lap && !S.L.horde ? 2 : 1)]] : [])].filter(([k]) => k !== S.lastLoot && !(k === 'rifle' && S.rifled === S.leg+1) && !(k === 'kniv' && S.pass) && !(k === 'stopp' && S.charge >= FULL)); const w_ = (n, p) => wants('p:'+n) ? p*(p < 6 ? 3 : 1.7) : p; let r = R()*t.reduce((a,[n,p]) => a+w_(n,p), 0), k = t[0][0];
   for (const [n,p] of t){ k = n; if ((r -= w_(n,p)) < 0) break; } S.lastLoot = k; if (k === 'rifle') S.rifled = S.leg+1; return k;
 }
 // One gun at a time: the one in his hands is emptied before the next comes out, in the order they were picked up.
@@ -235,7 +244,8 @@ function stunBoss(){ S.boss.state = 'stun'; S.boss.t = 0; }
 function hurtBoss(n, how){
   const b = S.boss; if (!b || b.hp <= 0) return; b.hp -= n; charge(1); emit('bosshit', b, how);
   if (how === 'bat' || how === 'perfect' || how === 'bus' || how === 'blast' || how === 'volt') stunBoss();
-  if (b.hp <= 0 && S.L.night){ b.hp = 0; for (const z of S.z) kill(z, 'bus'); S.boss = null; S.wave = null; S.score += PRIZE; S.phase = 'after'; S.holdT = 0; S.prize = 'mini'; charge(FULL); emit('bossdead', b); }
+  if (b.hp <= 0 && S.L.horde){ b.hp = 0; for (const z of S.z) kill(z, 'bus'); S.boss = null; S.wave = null; S.score += PRIZE; S.phase = 'won'; S.holdT = 0; emit('bossdead', b); }
+  else if (b.hp <= 0 && S.L.night){ b.hp = 0; for (const z of S.z) kill(z, 'bus'); S.boss = null; S.wave = null; S.score += PRIZE; S.phase = 'after'; S.holdT = 0; S.prize = 'mini'; charge(FULL); emit('bossdead', b); }
   else if (b.hp <= 0){ b.hp = 0; for (const z of S.z) kill(z, 'bus'); S.boss = null; S.score += 100; S.phase = 'dawn'; S.holdT = 0; S.lanes = S.lanes.filter(k => k > 1); if (S.kol < 2) S.kol = 2; emit('bossdead', b); }
 }
 // ── the two on the night shift. They charge like the Dispatcher; what comes in between is their own. ──
@@ -287,7 +297,7 @@ function runBoss(dt){
 function step(){
   S.tick++; S.meter++; S.pressure = S.elapsed/(S.elapsed+(S.L.night ? 150000 : 60000)); S.interval = S.L.iv[0]-(S.L.iv[0]-S.L.iv[1])*S.pressure*(S.L.night ? 1 : 1.4);
   if (S.meter % 6 === 0 && S.phase !== 'dawn') S.score++;
-  if (S.intro > 0 || S.phase === 'dawn' || S.phase === 'after') return;
+  if (S.intro > 0 || S.phase === 'dawn' || S.phase === 'after' || S.phase === 'won' || S.L.horde) return;
   const last = S.L.alone && !S.armed && S.phase === 'walk' && S.L.len-S.road < 30 && S.L.len-S.road > 16;   // the last crate before The Last Bus is always a weapon
   if ((last || (S.tick >= S.nesteDrop && !S.armed)) && S.phase === 'walk' && S.L.len-S.road > 16){
     let t = last ? pick(['hagle','flare','rifle','tazer','skilt','mini']) : liv() < 3 && S.folk.nurse === 'ok' && !S.healed && R() < .5 ? (S.healed = S.lv !== 'night', 'liv') : loot();
@@ -309,7 +319,25 @@ function road(f){
 }
 // They get on one at a time, and the bus leaves a moment after the last one: nobody waits for an empty seat.
 export const SAVED = 25, HOME = 100;                                         // points for each passenger who gets on, and for each one who makes it all the way home
+// The horde. Counts in milliseconds, not in steps, so that every wave lasts as long as it says.
+const TOTAL = () => S.L.waves.reduce((a, w) => a+w[0]+S.L.breath, 0);
+export const hordeAt = () => S.phase === 'horde' ? Math.min(1, S.hordeT/TOTAL()) : 1;
+function dig(){                                                               // one more of them, out of the ground or down the road, never on top of another
+  let t = pickType(); const near_ = S.z.filter(z => !z.død && z.d < .52), up = R() < .72 && t !== 'courier' && t !== 'couple', d = up ? .08+R()*.36 : -.04-R()*.10, open_ = k => !near_.some(z => z.kol === k && Math.abs(z.d-d) < .06), free = S.lanes.filter(open_); if (!free.length) return;
+  if (t === 'couple'){ const p = [0,1,2,3].filter(k => open_(k) && open_(k+1)); if (p.length){ const k = pick(p), a = arrive('groom', k, d), b = arrive('bride', k+1, d); b.fart = a.fart; a.mate = b.id; b.mate = a.id; return; } t = 'walker'; }
+  const k = pick(free); arrive(t, k, d, up ? { side:k < 2 ? -1 : k > 2 ? 1 : R() < .5 ? -1 : 1, d0:0 } : undefined);
+}
+function crate(){                                                             // nobody walks, so the crates are thrown in: to the line itself, never more than two lanes away
+  if (S.drop.length >= S.L.crates) return false; const free = S.lanes.filter(k => k !== S.kol && Math.abs(k-S.kol) <= 2 && !S.drop.some(d => d.kol === k)); if (!free.length) return false; lay(liv() < 3 && S.folk.nurse === 'ok' && !S.healed ? (S.healed = true, 'liv') : loot(), 0, pick(free)); const d = S.drop[S.drop.length-1]; d.life = 9000; emit('thrown', d); return true;
+}
+function runHorde(dt){
+  if (!S.L.horde || S.intro > 0 || S.hitStop > 0) return; if (S.phase === 'won'){ S.holdT += dt; return; } if ((S.crateT -= dt) <= 0) S.crateT = crate() ? S.L.crate : 1500; if (S.phase === 'boss' && (S.digT -= dt) <= 0){ S.digT = 420; if (S.z.filter(z => !z.død).length < S.L.bossing) dig(); } if (S.phase !== 'horde') return;
+  const W = S.L.waves, [ms, n] = W[S.wv]; S.wvT += dt; S.hordeT += dt; if (S.wvT >= 0 && S.said < S.wv){ S.said = S.wv; S.digT = 0; emit('wave', S.wv+1, W.length); }
+  if (S.wvT >= 0 && S.wvT < ms && (S.digT -= dt) <= 0){ S.digT = 230; const few = Math.min(n, most)-S.z.filter(z => !z.død).length; for (let i=0;i<Math.min(few, few > 7 ? 3 : 2);i++) dig(); }
+  if (S.wvT >= ms+S.L.breath || (S.wvT >= ms && !S.z.some(z => !z.død))){ S.hordeT += Math.max(0, ms+S.L.breath-S.wvT); S.wvT = -900; if (++S.wv >= W.length){ S.phase = 'boss'; S.boss = { kind:S.L.host, hp:S.L.hp, max:S.L.hp, kol:2, d:-.1, state:'enter', t:0, n:0 }; emit('boss', S.boss, 'enter'); } }
+}
 function holdOn(dt){
+  runHorde(dt);
   if (S.phase === 'after' && (S.holdT += dt) > 3600) return nextPlace();
   if (S.phase !== 'hold' && S.phase !== 'dawn') return; S.holdT += dt; const [first, gap] = S.phase === 'dawn' ? [4500,1100] : [3800,3800], left = FOLK.filter(aboard), n = FOLK.filter(f => S.folk[f] === 'aboard').length;
   if (left.length && S.holdT >= first+gap*n){ const f = left.shift(); S.folk[f] = 'aboard'; const p = S.L.boss ? HOME : SAVED; S.score += p; S.saved = (S.saved || 0)+p; emit('board', f, p); }
@@ -447,7 +475,7 @@ function molotov(f){
   if (!aboard('prepper') || S.intro > 0 || S.phase === 'dawn' || S.fire || S.hitStop || (S.molT -= f) > 0) return;
   const c = S.z.filter(z => !z.død && z.type !== 'tyre' && z.d > .30 && z.d < .84), worth = z => c.filter(q => Math.abs(q.kol-z.kol) <= 1 && Math.abs(depthZ(q.d)-depthZ(z.d)) < 3).length*2+z.hp+3*z.d-(z.kol === S.kol ? 2 : 0),   // many together, close, and not where the driver already stands
      t = c.sort((a,b) => worth(b)-worth(a) || b.d-a.d)[0], b = !t && S.boss && S.boss.state !== 'enter';
-  if (!t && !b){ S.molT = 700; return; } S.molT = MOL.every; S.mol = { ms:0, t, boss:!!b, kol:t ? t.kol : S.boss.kol, z:depthZ(t ? t.d : S.boss.d) }; emit('molotov', S.mol);
+  if (!t && !b){ S.molT = 700; return; } S.molT = S.L.molotov || MOL.every; S.mol = { ms:0, t, boss:!!b, kol:t ? t.kol : S.boss.kol, z:depthZ(t ? t.d : S.boss.d) }; emit('molotov', S.mol);
 }
 /** One frame, dt in ms. scroll(metres) moves the scenery. */
 export function tick(dt, scroll){
