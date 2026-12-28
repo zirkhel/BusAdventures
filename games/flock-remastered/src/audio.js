@@ -26,7 +26,9 @@ export function unlock(){
 export const awake = () => !!ac && ac.state === 'running', wantsMusic = () => mode() === 'all';
 function apply(){ if (ac){ ramp(master, mode() === 'off' ? 0 : 1, .04); ramp(mus, mode() === 'all' ? .8 : 0, .06); } }
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
-function start(n, vol, at, bus){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD+len(n); g.gain.value = 0; s.connect(g).connect(bus || mus); s.start(at || ac.currentTime, PAD); ramp(g, vol, .25); return nodes[n] = { s, g }; }
+function start(n, vol, at, bus){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD+len(n); g.gain.value = 0; s.connect(g).connect(bus || mus); const t0 = at || ac.currentTime; s.start(t0, PAD); ramp(g, vol, .25); return nodes[n] = { s, g, t0 }; }
+/** Where in the song we are, in seconds, as it is heard: for anything that has to land on the beat. null when nothing plays. */
+export const place = song => { const o = nodes[song+'_base']; return !o || ac.state !== 'running' || mode() !== 'all' ? null : Math.max(0, ac.currentTime-o.t0-(ac.outputLatency || ac.baseLatency || 0)) % len(song); };
 function stop(n, t){ const o = nodes[n]; if (o){ ramp(o.g, 0, t); o.s.stop(ac.currentTime+t*6); delete nodes[n]; } }
 const songs = keep => { for (const n of Object.keys(nodes)) if (/^s\d/.test(n) && n.slice(0,2) !== keep) stop(n, .25); };
 /** 'menu' | 'game' (with song) | 'pause' | 'quiet' | 'over' | 'stop' | 'dawn' */

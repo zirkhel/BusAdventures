@@ -37,7 +37,7 @@ export const LOOT = {
 };
 export const NIGHT = { name:'NIGHT BUS', night:true, song:'s6', len:56, lanes:[0,1,2,3,4], iv:[150,52], next:[15,20], side:0, mix:{ runner:.15, crawler:.09, brute:.09, inspector:.08, guard:.08, couple:.08, courier:.08, gasser:.09 } };
 // The last stop of all. Every kind of them at once, no BACKUP, and at the end of it the bus everyone was waiting for.
-export const END = { name:'TERMINUS', theme:'terminus', song:'s9', len:84, lanes:[0,1,2,3,4], iv:[128,96], next:[7,11], boss:true, host:'lastbus', hp:78, press:1.4, fast:1.3, alone:true, side:.14, view:[0,6.5,-40], sub:'All lines end here', mix:{ runner:.17, crawler:.07, brute:.13, inspector:.09, guard:.09, couple:.07, courier:.12, gasser:.07 } };
+export const END = { name:'TERMINUS', theme:'terminus', song:'s9', len:84, lanes:[0,1,2,3,4], iv:[128,96], next:[6,10], boss:true, host:'lastbus', hp:84, press:1.4, fast:[1.35,1.7,1.8], fair:140, rush:.65, alone:true, side:.14, view:[0,6.5,-40], sub:'All lines end here', mix:{ runner:.17, crawler:.07, brute:.13, inspector:.09, guard:.09, couple:.07, courier:.12, gasser:.07 } };
 // Two places that are on no timetable. The night bus may turn into one of them instead of the next stop, never twice running, and never the same one twice in a row.
 export const HIDDEN = {
   funfair:   { name:'TUSENGRØSS', sub:'The rides never stopped', view:[1.5,6.2,-26], song:'s7', side:.20, boss:'ringmaster', mix:{ runner:.20, crawler:.05, brute:.10, courier:.13, gasser:.12, inspector:.10 } },
@@ -96,7 +96,7 @@ const host = () => { const h = HIDDEN[S.theme]; S.host = h && (sure || Math.rand
 const R = Math.random, pick = a => a[Math.floor(R()*a.length)];
 
 export function reset(lv, folk, total = 0, diff = 0){
-  const D = DIFF[diff], L0 = lv === 'night' ? NIGHT : lv === 'end' ? END : STOPS[lv], L = { ...L0, len:L0.len*D.sp**.8, iv:L0.iv.map(x => x/D.sp), fast:L0.fast && [1.12,1.25,1.3][diff] };
+  const D = DIFF[diff], L0 = lv === 'night' ? NIGHT : lv === 'end' ? END : STOPS[lv], L = { ...L0, len:L0.len*D.sp**.8, iv:L0.iv.map(x => x/D.sp), fast:L0.fast?.[diff] };
   S = { lv, L, diff, sp:D.sp, gap:D.gap, perfRow:0, quick:[], theme:L.theme || LEGS[0], leg:0, tour:0, kol:2, paused:false, z:[], drop:[], elapsed:0, combo:0, bestCombo:0, kills:0, perfects:0, movedAt:-9999, moveSerial:0, usedMove:-1,
         hitStop:0, killTimes:[], goreUntil:0, score:0, total, tick:0, meter:0, nesteZ:4, nesteDrop:44, hugg:0, rifleAmmo:0, rifleCd:0, shells:0, shotCd:0, flares:0, flareCd:0, volts:0, voltCd:0, signT:0, flung:null, wave:null, numb:0, host:null, prize:null, shot:null, guns:[], berserk:0, intro:4, pressure:0,
         interval:L.iv[0], over:false, done:false, acc:0, road:0, walk:1, phase:'walk', holdT:0, folk:folk || Object.fromEntries(FOLK.map(f => [f,'ok'])), copT:7000, copShot:null, starT:3000, star:null, molT:5000, mol:null, fire:null, fetch:null, flashT:9000, flash:null, bolts:0, boltCd:0, bolt:null, mini:0, miniCd:0, miniZ:null, held:null, charge:0, bus:null, slow:0, pass:false,
@@ -140,7 +140,7 @@ function spawnPair(){
 // ── consequences ───────────────────────────────────────────────────────────
 function charge(n){ if (S.L.alone) return; if (lap) n *= 2; const was = S.charge; if (aboard('punk')) n *= 1.5; S.charge = Math.min(FULL, S.charge+n); if (was < FULL && S.charge >= FULL) emit('charged'); }
 function kill(z, how){
-  if (z.død) return; z.død = true; if (S.L.alone && z.type !== 'tyre' && MINE.includes(how)) S.nerve = (S.nerve || 0)+1;
+  if (z.død) return; z.død = true; if (S.L.alone && z.type !== 'tyre' && MINE.includes(how)) S.nerve = (S.nerve || 0)+(how === 'perfect' ? NERVE.perfect : 1);
   S.killTimes = S.killTimes.filter(t => S.elapsed-t <= 5000); const end = S.boss && S.boss.hp <= 0; if (!end) S.killTimes.push(S.elapsed);   // the bus counts like any other weapon, except that it does not fill its own BACKUP
   const feast = !end && S.killTimes.length >= 4; if (feast){ if (S.goreUntil <= S.elapsed) emit('gorefeast'); S.goreUntil = S.elapsed+3000; }
   S.score += how === 'shotgun' ? 5 : how === 'rifle' || how === 'mini' ? 3 : TYPE[z.type][3]; if (how !== 'bus' && how !== 'mini' && z.type !== 'tyre') charge(how === 'perfect' ? 2 : 1);
@@ -155,8 +155,8 @@ function kill(z, how){
 const push = (z, n = RUTE, t = 7) => { z.d = Math.max(-.06, z.d-n); z.slått = t; emit('push', z); };
 const seat = f => FOLK.indexOf(f)+1, victim = z => FOLK.filter(f => S.folk[f] === 'ok').sort((a,b) => Math.abs(seat(a)-z.kol)-Math.abs(seat(b)-z.kol))[0];
 export const SAVE = .8; const KNIFE_MS = 2600, fending = z => S.knifeT > 0 && (S.knifeF === 'ninja' || victim(z) === S.knifeF);   // still swinging: the next one is held off, not fed
-// At Terminus The Ninja gets surer for every time it has been lost: after six he misses a tenth as often. Every zombie the driver takes himself helps a tiny bit too.
-export const NERVE = { from:SAVE, step:.0004, fail:.03, top:.98 }; let fails = 0; export const setFails = n => { fails = Math.min(6, n); }; export const nerve = () => Math.min(NERVE.top, NERVE.from+NERVE.fail*fails+NERVE.step*(S?.nerve || 0)); const MINE = ['bat','perfect','shotgun','rifle','mini','volt','blast'];
+// At Terminus The Ninja gets surer for every time it has been lost: after six he misses a tenth as often. Every zombie the driver takes himself helps a tiny bit too, a perfect hit three times as much.
+export const NERVE = { perfect:3, from:SAVE, step:.0004, fail:.03, top:.98 }; let fails = 0; export const setFails = n => { fails = Math.min(6, n); }; export const nerve = () => Math.min(NERVE.top, NERVE.from+NERVE.fail*fails+NERVE.step*(S?.nerve || 0)); const MINE = ['bat','perfect','shotgun','rifle','mini','volt','blast'];
 function slip(z){
   if (S.over || S.done) return;
   const v = victim(z);
@@ -372,13 +372,20 @@ function combat(){
   if (S.berserk > 0){ S.hugg = 4; for (const q of [...S.z]) if (!q.død && q.type !== 'tyre' && Math.abs(q.kol-S.kol) === 1 && q.d >= A-.16 && q.d <= FORBI){ q.shield = false; q.hp -= 2; if (q.hp <= 0) kill(q, 'bat'); else push(q); } }   // both neighbours too
   S.z = S.z.filter(z => !z.død);
 }
+// At Terminus nobody is ever out of reach. A driver who goes straight from one to the next, `fair` ms a lane, must be able to meet every single one:
+// whoever would get there too early for that walks a little slower until it fits. It is still a lot of them, and one wrong step is still one wrong step.
+function pace(){
+  const L = S.L; if (!L.fair) return; const eta = (z, to) => Math.log((to+C0)/(z.d+C0))/Math.log(1+G*(z.fart||1)*.55)*S.interval+(z.slått||0)*S.interval, b = S.boss, rush = b && (b.state === 'windup' || b.state === 'charge');
+  const q = S.z.filter(z => !z.død && !z.pin && z.d > .25).map(z => ({ z, a:eta(z, A), e:eta(z, FORBI) })).sort((x,y) => x.e-y.e); let t = 0, k = S.kol;
+  for (const { z, a, e } of q){ const there = t+L.fair*Math.abs(z.kol-k), late = there+110-e; z.hold = late > 0 ? Math.max(.25, 1-late/Math.max(260, there+110)) : 1; if (rush && z.d < A) z.hold = Math.min(z.hold, L.rush || .35); t = Math.max(there, late > 0 ? there : a)+190*(1+1.6*(z.hp-1+(z.shield ? 1 : 0))); k = z.kol; }
+}
 function advance(dt, scroll){
-  if (S.hitStop > 0) return; let left = Math.min(dt, 250);
+  if (S.hitStop > 0) return; let left = Math.min(dt, 250); pace();
   while (left > 0 && !S.over && S.hitStop === 0){
     const s = Math.min(left, 1000/120), f = s/S.interval, zf = f*(S.slow > 0 ? .48 : 1); left -= s; scroll(road(f));
     for (const d of S.drop){ d.d = (d.d+C0)*Math.exp(TICK*f*S.walk)-C0; if (d.life !== undefined) d.life -= s; } gather();
     for (const z of S.z){
-      if (z.daze > 0){ z.daze -= s; continue; } if (z.slått > 0){ z.slått = Math.max(0, z.slått-zf); continue; } z.d = fram(z.d, zf, z.fart);
+      if (z.daze > 0){ z.daze -= s; continue; } if (z.slått > 0){ z.slått = Math.max(0, z.slått-zf); continue; } z.d = fram(z.d, zf*(z.hold ?? 1), z.fart);
       if (z.swap && z.d > z.swap){ z.swap = 0; const at = depthZ(z.d), o = [z.kol-1, z.kol+1].filter(k => S.lanes.includes(k) && !wall(k, at-.3, at+2.2) && !S.z.some(q => q !== z && q.kol === k && Math.abs(q.d-z.d) < .14)), away = o.filter(k => k !== S.kol); const k = pick(away.length ? away : o); if (k !== undefined){ z.kol = k; z.home = undefined; emit('swap', z); } }
     }
     combat(); S.z = S.z.filter(z => { if (z.død) return false; if (z.d >= FORBI){ if (z.type !== 'tyre' && fending(z)){ push(z, .30, 11); return true; } slip(z); return false; } return true; });
