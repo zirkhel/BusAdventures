@@ -64,7 +64,7 @@ The crossbow (`XBOW`, `bolt()` in logic.js; `?boost=xbow` for testing) is only a
 
 ## The stand
 
-From the moment the bus is in sight (`STAND.near` metres before the stop) until it pulls out, the music is `s0` (`stand()` in compose.py), a little faster for every stop. Not at Terminus and not on the night shift, which have their own. On the stops where `STAND.cam(lv)` says so, for now only the first, the camera also comes down behind the passengers (`standCam()`). It leans towards whoever is closest to getting past, and `edges()` lights the side of the screen and the button when somebody close is outside the picture. The rules are the same as before.
+From the moment the bus is in sight (`STAND.near` metres before the stop) until it pulls out, the music is `s0` (`stand()` in compose.py), a little faster for every stop. Not at Terminus and not on the night shift, which have their own. On the stops where `STAND.cam(lv)` says so, for now only the first, the camera also comes down behind the passengers (`standCam()`), and goes back to normal when the driver gets on. It leans towards whoever is closest to getting past, and `edges()` lights the side of the screen and the button when somebody close is outside the picture. The rules are the same as before.
 
 ## Records
 

@@ -339,14 +339,13 @@ let vista = 0, shake = 0, camX = 0, mode = 'load', mt = 0, snap = true, quality 
 const wideSky = () => { if (!world) return; const k = innerWidth/innerHeight > 1.2 && world.name !== 'base' ? 1.6 : 1; world.sky.repeat.x = k; world.sky.offset.x = (1-k)/2; };   // more sky for a wide screen, not a stretched one
 function resize(){ const w = innerWidth, h = innerHeight, a = w/h; R.setPixelRatio(Math.min(devicePixelRatio||1, low ? 1.75 : 2)*quality); R.setSize(w, h, false); sky.scale.x = skyB.scale.x = a > 1.2 ? 1.6 : 1; wideSky(); cam.aspect = a; fitFov = a < .8 ? 58 : 46; fitD = Math.max(3.25/(Math.tan(fitFov*Math.PI/360)*a), 8.6); cam.updateProjectionMatrix(); drawLogo(); signWas = ''; }
 addEventListener('resize', resize);
-// ── the stand ── from the moment the bus is in sight until it drives off. The music changes at every stop. On the first one the camera also comes down behind the passengers, to where the fight is.
-const VT = new T.Vector3(), STAND = { near:13, q:0, lean:0, side:'', on:false, song:false, cam:lv => lv === 0 };
+// ── the stand ── from the moment the bus is in sight until it drives off. The music changes at every stop. On the first one the camera also comes down behind the passengers, to where the fight is, and goes back up when the driver gets on.
+const STAND = { near:13, q:0, lean:0, side:'', on:false, song:false, cam:lv => lv === 0 };
 const standing = () => { const S = L.S; if (!S || S.L.night || S.L.alone) return false; return S.phase !== 'walk' || (S.intro <= 0 && S.L.len-S.road < STAND.near); };
 function standCam(por, dt){
-  const S = L.S, t = S.z.filter(z => !z.død && z.d > .3 && z.d < 1.1).sort((a,b) => b.d-a.d)[0], x = heroX, out = mode === 'leave';
-  STAND.lean = damp(STAND.lean, t && !out ? laneX(t.kol) : x, 3.2, dt); const m = STAND.lean;                                     // it leans towards whoever is closest to getting past
+  const S = L.S, t = S.z.filter(z => !z.død && z.d > .3 && z.d < 1.1).sort((a,b) => b.d-a.d)[0], x = heroX;
+  STAND.lean = damp(STAND.lean, t ? laneX(t.kol) : x, 3.2, dt); const m = STAND.lean;                                     // it leans towards whoever is closest to getting past
   V1.set(x*.42+m*.20, por ? 2.75 : 2.2, por ? 6.0 : 4.8); V3.set(x*.26+m*.30, por ? .75 : .9, -5.5);
-  if (out){ const b = stopBus.o.position, g = ease((mt-1)/1.6); V1.lerp(VT.set(1.5, 1.25, 3.6), ease(mt/2)); V3.lerp(VT.set(b.x*.6, 1.4, Math.min(-6, b.z)), g); }
   return por ? 63 : 52;
 }
 // Whoever is close and outside the picture: the edge of the screen on that side glows, and so does the button.
@@ -366,7 +365,7 @@ function camera(dt){
   else if (vista > 0 && mode === 'play'){ fov = playCam(0); vista -= dt; const q = ease(Math.min(1, vista/1.7)), h = (L.HIDDEN[world.name] || (world.name === 'terminus' && L.END))?.view || [0,6,-30]; e2.lerp(V1.set(h[0]*.03,por ? 1.7 : 2.0,por ? 9.6 : 8.2), q); l2.lerp(V1.set(...h), q); fov += (por ? 6 : 2)*q; k = 40; }
   else if (mode === 'title'){ fov = playCam(0); const q = 1-ease(mt/1.9); e2.lerp(V1.set(2.2,.9,-3.6), q*.9); l2.lerp(V1.set(0,1.35,2), q*.9); k = 30; }
   else fov = playCam(mode === 'over' ? ease(mt/2.2) : 0);
-  { const S = L.S, on = STAND.cam(S?.lv) && (mode === 'play' || mode === 'leave' || mode === 'pause') && standing(); STAND.q = on ? Math.min(1, STAND.q+dt/1.5) : mode === 'play' ? Math.max(0, STAND.q-dt/1.2) : mode === 'over' ? STAND.q : 0; if (STAND.q > 0){ const q = ease(STAND.q), f = standCam(por, dt); e2.lerp(V1, q); l2.lerp(V3, q); fov = lerp(fov, f, q); k = Math.max(k, 5); } }
+  { const S = L.S, on = STAND.cam(S?.lv) && (mode === 'play' || mode === 'pause') && standing(); STAND.q = on ? Math.min(1, STAND.q+dt/1.5) : mode === 'play' || mode === 'leave' ? Math.max(0, STAND.q-dt/1.3) : mode === 'over' ? STAND.q : 0; if (STAND.q > 0){ const q = ease(STAND.q), f = standCam(por, dt); e2.lerp(V1, q); l2.lerp(V3, q); fov = lerp(fov, f, q); k = Math.max(k, 5); } }
   if (FILM.t > 0 && mode === 'play'){ const p = 1-FILM.t/FILM.len, q = ease(Math.min(1, p*7))*ease(Math.min(1, (1-p)*5)), s = FILM.side, to = FILM.big && boss ? boss.o.position : V3.set(heroX*.5, 0, -7); e2.lerp(V1.set(heroX+s*(1.05-.5*p), .62+.25*p, HZ+(por ? 3.0 : 2.5)-.5*p), q); l2.lerp(V1.set((heroX+to.x)/2, FILM.big ? 1.75 : 1.3, Math.max(-6, to.z*.6)), q); fov += (por ? 6 : 8)*q; k = 26;
     for (const n of L.FOLK){ const f = flock[n]; if (f?.o.visible && f.o.position.z > HZ+.5 && Math.abs(f.o.position.x-eye.x) < 1.7){ f.o.visible = false; FILM.hid.push(f); } } }   // nobody stands in the shot
   if (snap && mode !== 'intro'){ eye.copy(e2); lookAt.copy(l2); cam.fov = fov; snap = false; } if (mode !== 'intro'){ eye.lerp(e2, 1-Math.exp(-k*dt)); lookAt.lerp(l2, 1-Math.exp(-k*dt)); cam.fov = damp(cam.fov, fov, 5, dt); }
