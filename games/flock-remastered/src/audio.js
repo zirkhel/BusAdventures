@@ -49,7 +49,7 @@ export function scene(s, song, retry){
 function once(n, v){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; g.gain.value = v; s.connect(g).connect(mus); s.start(); return () => { try { ramp(g, 0, .2); s.stop(ac.currentTime+1.4); } catch (e) {} }; }
 /** The intro film: score and ambience follow the picture. t is the film's own clock, so a late start or a stall falls into place. */
 let reel = null;
-const REELS = { in:['music_intro','intro_amb'], out:['music_outro','outro_amb'] };
+const REELS = { in:['music_intro','intro_amb'], out:['music_outro','outro_amb'], ride:['music_ride','ride_amb'] };
 export const readyReel = act => { REELS[act].forEach(grab); if (ac) REELS[act].forEach(n => decode(n)); };
 export function film(t, act = 'in'){
   const [score, amb] = REELS[act];
