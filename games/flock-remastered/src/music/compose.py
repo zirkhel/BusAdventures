@@ -334,64 +334,66 @@ def stand():
     heat = B.out('gl',.052,-.85,fx=lambda a: drive(a,11,3600)) + B.out('gr',.052,.85,fx=lambda a: drive(a,12,3400)) + B.out('bg',.040,fx=lambda a: filt(np.tanh(a*4),'low',1300)) + B.out('hk',.056,0,1.2,.3) + B.out('hch',.034,0,3.4,.7) + B.out('hld',.026,.1,2.4,.5,fx=lambda a: drive(a,5,4600)); finish('s0', base, heat, secs, .135, .118, 112)
 
 def rampage():
-    """Rampage: the horde in the graveyard. 172 bpm, D minor with a flat second and a flat fifth. Breakbeats, a down-tuned riff that never lands where you expect it, a growling bass, and a break in the middle to breathe in."""
-    BPM, BARS = 172, 48; q = 60/BPM; secs = BARS*4*q; R = secs+7; m = int(R*SR); TT = lambda x: np.arange(int(x*SR))/SR; B = Band(BPM, secs)
-    half = lambda b: 16 <= b < 20; build = lambda b: 20 <= b < 24; full = lambda b: b >= 24
+    """Rampage: the horde in the graveyard, as a house party. 132 bpm, G minor with nines on top. Four on the floor, a donk that skips, a bass that talks back, a piano that has been at it all night."""
+    BPM, BARS = 132, 40; q = 60/BPM; secs = BARS*4*q; R = secs+7; m = int(R*SR); TT = lambda x: np.arange(int(x*SR))/SR; B = Band(BPM, secs)
+    brk = lambda b: 16 <= b < 20; drop = lambda b: b >= 20; SW = .035                       # the off sixteenths come a hair late: that is the swing
+    sw = lambda x: x+(SW if round(x*4)%2 else 0)
     def lay(events):
         o = np.zeros((m, 2))
         for b, x, v, p_ in events:
             i = int(b*q*SR); w = min(len(x), m-i)
             if w > 0: o[i:i+w] += pan(np.stack([x, x], 1) if x.ndim == 1 else x, p_)[:w]*v
         return o
-    nz = lambda s_: rng.normal(size=int(s_*SR)); one = lambda a, k, f: filt(a[:, None], k, f)[:, 0]
-    T = TT(.30); kick = np.tanh((np.sin(2*np.pi*(50*T+40*(1-np.exp(-T*46))/7))*np.exp(-T*10)*1.6+one(nz(.30), 'high', 2200)*np.exp(-T*300)*.7)*2.8)*np.minimum(1, (.30-T)*50)
-    T = TT(.34); snare = np.tanh((one(nz(.34), 'band', [1100, 8500])*np.exp(-T*17)*1.1+np.sin(2*np.pi*(196*T+3*(1-np.exp(-T*60))))*np.exp(-T*19)*1.2)*1.7); ghost = one(nz(.09), 'band', [1500, 7000])*np.exp(-TT(.09)*55)
-    T = TT(.05); hat = one(nz(.05), 'high', 8600)*np.exp(-T*85); T = TT(.30); ride = one(nz(.30), 'high', 6800)*np.exp(-T*11); T = TT(2.2); crash = one(nz(2.2), 'high', 3800)*np.exp(-T*2.3)
-    T = TT(.6); anvil = np.tanh((sum(np.sin(2*np.pi*f*T)*np.exp(-T*d) for f, d in ((331,14),(547,19),(912,25),(1483,31),(2417,44)))*.4+one(nz(.6), 'high', 2600)*np.exp(-T*70)*.8)*1.6); T = TT(1.6); drop_ = np.sin(2*np.pi*(34*T+70*(1-np.exp(-T*7))/4))*np.exp(-T*2.2)
-    K = []; S_ = []; G_ = []; H_ = []
-    for b in range(BARS):
-        t = b*4
-        if half(b): K += [(t,kick,1.1,0),(t+.75,kick,.9,0),(t+2.75,kick,.9,0)]; S_ += [(t+2,snare,1.2,0)]; H_ += [(t+i,ride,.7,.2) for i in range(4)]; continue
-        if build(b): K += [(t+i*.5,kick,.8,0) for i in range(8)]; d = {20:1, 21:.5, 22:.25, 23:.125}[b]; S_ += [(t+i*d,snare,.45+.5*(b-20)/3+.3*i*d/4,0) for i in range(int(4/d))]; continue
-        K += [(t+x,kick,1,0) for x in ((0,1.25,2.5,2.75) if b%2 == 0 else (0,.75,2.25,3.5))]; S_ += [(t+1,snare,1,0),(t+3,snare,1,0)] + ([(t+3.75,snare,.7,0)] if b%4 == 3 else [])
-        G_ += [(t+x,ghost,.7,.15) for x in ((.75,1.75,2.25,3.5) if b%2 == 0 else (.5,1.5,1.75,2.75))]; H_ += [(t+i*.5,hat,.9 if i%2 else .6,.3) for i in range(8)] + [(t+i,ride,.55,-.3) for i in range(4) if full(b)]
-        if b >= 40: K += [(t+i*.25,kick,.62,0) for i in range(16) if i%2]                       # both feet
-        if b%8 == 7: S_ += [(t+2+i*.25,snare,.6+.06*i,(-.3,.3)[i%2]) for i in range(8)]
-    ks, sn = lay(K), lay(S_); hs = lay(H_)+lay(G_)*1.3; cr = lay([(b*4,crash,1,(-.4,.4)[b//4%2]) for b in (0,4,8,12,16,24,28,32,36,40,44)]); mt = lay([(b*4+x,anvil,v,p_) for b in range(BARS) for x, v, p_ in ((1.5,.8,-.5),(3.25,1,.5)) if (b < 16 or b >= 24) and b%2 == 1] + [(b*4+i*2,anvil,1,0) for b in range(16,20) for i in range(2)]); dr = lay([(b*4,drop_,1,0) for b in (0,8,16,24,32,40)])
-    pump = np.ones(m); T = TT(.22); dip = 1-.62*np.exp(-T*15)
+    nz = lambda s_: rng.normal(size=int(s_*SR)); one = lambda a, k, f: filt(a[:, None], k, f)[:, 0]; hz = lambda k: 440*2**((k-69)/12)
+    T = TT(.40); kick = np.tanh((np.sin(2*np.pi*(49*T+42*(1-np.exp(-T*42))/6.4))*np.exp(-T*8)*1.6+one(nz(.40), 'high', 1800)*np.exp(-T*280)*.6)*2.7)*np.minimum(1, (.40-T)*40)
+    T = TT(.32); clap = sum(np.where(T >= d, one(nz(.32), 'band', [850, 6500])*np.exp(-np.maximum(T-d, 0)*(15 if d > .02 else 190)), 0) for d in (0, .010, .022)); T = TT(.20); snare = np.tanh((one(nz(.20), 'band', [900, 8000])*np.exp(-T*24)+np.sin(2*np.pi*205*T)*np.exp(-T*28))*1.5)
+    T = TT(.05); hat = one(nz(.05), 'high', 8400)*np.exp(-T*90); T = TT(.22); open_ = one(nz(.22), 'high', 7000)*np.exp(-T*13); T = TT(.07); shk = one(nz(.07), 'band', [4500, 10000])*np.sin(np.pi*T/T[-1])**2; T = TT(2.2); crash = one(nz(2.2), 'high', 3800)*np.exp(-T*2.3)
+    T = TT(.12); conga = lambda f: np.sin(2*np.pi*(f*TT(.16)+f*.04*(1-np.exp(-TT(.16)*60))))*np.exp(-TT(.16)*30); T = TT(1.8); boom = np.sin(2*np.pi*(41*T+90*(1-np.exp(-T*6))/4))*np.exp(-T*2.4)
+    K = [(b*4+i,kick,1,0) for b in range(BARS) for i in range(4) if not brk(b) or b == 16 and i == 0] + [(b*4+3.5,kick,.8,0) for b in range(BARS) if b%4 == 3 and not brk(b)] + [(b*4+1.75,kick,.7,0) for b in range(28, BARS) if b%2]
+    cl = lay([(b*4+i,clap,1,0) for b in range(BARS) if not brk(b) for i in (1,3)]+[(b*4+3.75,clap,.5,.3) for b in range(BARS) if b%2 and not brk(b)])
+    hs = lay([(b*4+i+.5,open_,1,.1) for b in range(BARS) if not brk(b) for i in range(4)]+[(sw(b*4+i*.25),hat,(.75,.4,.3,.6)[i%4],-.3 if i%2 else .25) for b in range(BARS) for i in range(16)]+[(sw(b*4+i*.25),shk,.9 if i%4 == 3 else .5,.5) for b in range(BARS) if drop(b) or b >= 8 for i in range(16)])
+    cg = lay([(sw(b*4+x),conga(f),v,p_) for b in range(BARS) if not brk(b) for x, f, v, p_ in ((.75,310,.8,-.5),(1.25,235,.6,.4),(1.75,310,.9,-.5),(2.5,390,.7,.5),(2.75,235,.8,.4),(3.75,310,.7,-.5))])
+    rl = lay([(18*4+i*.5,snare,.35+.03*i,0) for i in range(8)]+[(19*4+i*.25,snare,.6+.03*i,0) for i in range(8)]+[(19*4+2+i*.125,snare,.8+.03*i,0) for i in range(12)]+[(b*4+2+i*.25,snare,.45+.07*i,(-.3,.3)[i%2]) for b in (7,15,27,35,39) for i in range(8)])
+    cr = lay([(b*4,crash,1,(-.4,.4)[b//4%2]) for b in (0,8,16,20,28,36)]); ks = lay(K); bm = lay([(b*4,boom,1,0) for b in (0,8,16,20,28,36)])
+    pump = np.ones(m); T = TT(.42); dip = 1-.80*np.exp(-T*9)
     for b, *_ in K: i = int(b*q*SR); w = min(len(dip), m-i); pump[i:i+w] = np.minimum(pump[i:i+w], dip[:w]) if w > 0 else pump[i:i+w]
     pump = pump[:, None]
-    # the riff: sixteenths, counted in threes against the four of the drums. (step, semitones over D, length in steps)
-    r1 = [[(0,0,2),(3,0,2),(6,0,1),(7,0,1),(9,1,2),(12,0,1),(13,0,1),(14,6,2)],[(0,0,2),(3,0,2),(6,3,2),(8,0,1),(10,1,2),(12,6,1),(13,5,1),(14,3,2)]]
-    r2 = [[(0,0,1),(1,0,1),(2,0,1),(3,3,1),(4,0,1),(5,0,1),(6,0,1),(7,5,1),(8,0,1),(9,0,1),(10,6,2),(12,5,2),(14,3,2)],[(0,0,1),(1,0,1),(2,0,1),(3,8,1),(4,0,1),(5,0,1),(6,0,1),(7,7,1),(8,1,3),(11,1,1),(12,0,3),(15,-1,1)]]
-    r3 = [[(0,0,6),(6,1,5),(11,0,5)],[(0,-2,6),(6,-1,5),(11,6,5)]]; tr = lambda b: 0 if b < 24 else (0,0,-2,-2,3,3,1,1)[(b-24)%8] if b < 40 else 0; D1 = 26; bs = []
+    # the changes: Gm9, Cm9, Ebmaj9, D7 with the sharp nine. (bass, voicing for the piano)
+    ch = [(31, ['F4','A4','Bb4','D5']), (36, ['Eb4','G4','Bb4','D5']), (39, ['D4','G4','Bb4','F5']), (38, ['F#4','C5','F5','A5'])]; at = lambda b: ch[b%4]
+    # donk: short, round and hollow, never on the beat. Under it a sine that is felt more than heard
+    def donk(k, d, v):
+        T = TT(d*q); f = hz(k); return np.tanh((np.sin(2*np.pi*f*T+2.6*np.exp(-T*26)*np.sin(2*np.pi*f*2*T))+.55*np.sin(2*np.pi*f*2*T+1.6*np.exp(-T*20)*np.sin(2*np.pi*f*3*T))+.30*np.sin(2*np.pi*f*4*T)*np.exp(-T*9))*1.9)*np.minimum(1, T*500)*np.minimum(1, (T[-1]-T)*140)*np.exp(-T*1.6)*v
+    def growl(k, d, rate, v):                                                                # the one that talks back: FM, and the mouth opens in time
+        T = TT(d*q); f = hz(k); w = .5-.5*np.cos(2*np.pi*rate*T/q); I = .6+5.2*w**1.4; ph = 2*np.pi*f*T; return np.tanh((np.sin(ph+I*np.sin(ph)+.5*I*np.sin(2*ph+.7))+.7*np.sin(ph))*(1.2+1.6*w))*np.minimum(1, T*300)*np.minimum(1, (T[-1]-T)*120)*v
+    D = []; S = []; W_ = []
+    P1 = [(.5,0,.3),(.75,12,.2),(1.5,0,.3),(2.25,0,.2),(2.5,12,.3),(3.25,10,.2),(3.5,0,.3),(3.75,12,.2)]; P2 = [(.5,0,.3),(.75,0,.2),(1.25,12,.2),(1.5,0,.3),(2.5,0,.3),(2.75,7,.2),(3.25,12,.2),(3.5,10,.3),(3.75,7,.2)]
     for b in range(BARS):
-        t = b*4
-        if build(b): 
-            for i in range(8): bs.append((t+i*.5, D1+12+(b-20), .4, i%2 == 0, False)); [B(x, 30, human=.006).add(t+i*.5, pw(D1+(b-20)), .32, 104) for x in ('gl','gr')]
-            continue
-        pt = r3 if half(b) else r1 if b < 8 or 24 <= b < 32 else r2 if b >= 40 or 8 <= b < 12 else (r1 if b%4 < 2 else r2)
-        for st, k, ln in pt[b%2]:
-            key = D1+k+tr(b); [B(x, 30, human=.006).add(t+st*.25, pw(key) if ln > 1 or half(b) else [key, key+7], ln*.25*(.92 if ln > 1 else .7), 122 if ln > 1 else 106) for x in ('gl','gr')]
-            bs.append((t+st*.25, key+12, ln*.25*.95, ln > 1, k in (1,6)))
-        B('bg', 34, human=.005).add(t, D1+tr(b), 3.8, 104)
-    knob = lambda t: (lambda b: 260+520*abs(np.sin(np.pi*b*(1.5 if b < 24 else 2)))+(240 if b >= 24 else 0) if not 20 <= b < 24 else 200+900*((b-20)/4)**2)((t/q/4)%BARS); gr = acid(bs, BPM, R, knob, .80, 5.0)
-    # above it: strings that saw, a choir that has had enough, and a lead that starts to scream when the riff comes back
+        t = b*4; r = at(b)[0]
+        if brk(b): S.append((t, donk(r, 3.8, .5), 1, 0)); continue
+        for x, k, d in (P2 if b%2 else P1):
+            if drop(b) and b%4 >= 2 and x >= 2: continue
+            D.append((sw(t+x), donk(r+12+k, d, 1), 1, 0)); S.append((sw(t+x), np.sin(2*np.pi*hz(r)*TT(d*1.5*q))*np.minimum(1, TT(d*1.5*q)*200)*np.minimum(1, (d*1.5*q-TT(d*1.5*q))*60), 1, 0))
+        if drop(b):
+            for x, d, rate, k in ([(.5,.45,2,0),(1.5,.45,2,0),(2.5,.45,3,12),(3.25,.7,4,0)] if b%4 < 2 else [(.5,.45,2,0),(1.5,.45,2,12),(2,.95,3,0),(3,.95,(4,6)[b%2],(0,-2)[b%2])]): W_.append((t+x, growl(r+k, d, rate, 1), 1, 0)); S.append((t+x, np.sin(2*np.pi*hz(r)*TT(d*q))*np.minimum(1, TT(d*q)*200)*np.minimum(1, (d*q-TT(d*q))*60), .9, 0))
+        elif b >= 8 and b%2: W_.append((t+3, growl(r, .9, 3, .8), 1, 0))
+    dk, sb, gw = lay(D), lay(S), lay(W_)
+    # house piano, both hands, and an organ behind it that has soul
     for b in range(BARS):
-        t = b*4; r = tr(b); v = [n('D4')+r, n('F4')+r, n('A4')+r]
-        if b >= 8 and not half(b): [B('os', 48, human=.004).add(t+i*.25, n('D4')+r+(0,1,0,3,0,1,6,5)[i%8]+(12 if full(b) else 0), .15, 116 if i%4 == 0 else 84) for i in range(16)]
-        if half(b) or full(b): B('cho', 52).add(t, [x+(0,1,-2,-1)[b-16] if half(b) else x+12 for x in v], 3.9, 112 if half(b) else 88)
-        if half(b): B('br', 57).add(t, [n('D2')+(0,1,-2,-1)[b-16], n('A2')+(0,1,-2,-1)[b-16], n('D3')+(0,1,-2,-1)[b-16]], 3.6, 124)
-        if b%8 in (0,4) and b >= 24: B('br', 57).add(t, [n('D2')+r, n('D3')+r], 2, 120)
-    ld = [(0,'D5',1.5),(1.5,'F5',.5),(2,'E5',1),(3,'Eb5',1),(4,'D5',2),(6,'A5',2),(8,'C5',1.5),(9.5,'D5',.5),(10,'F5',1),(11,'G5',1),(12,'G#5',2),(14,'A5',2),(16,'F5',1.5),(17.5,'G#5',.5),(18,'C6',2),(20,'Bb5',1),(21,'A5',1),(22,'F5',2),(24,'Eb5',1),(25,'F#5',1),(26,'Bb5',2),(28,'A5',1),(29,'G5',1),(30,'Eb5',2)]
-    for o0, tp in ((96,0),(128,12)):
-        for a, k, d in ld: B('ld', 30, human=.004).add(o0+a, n(k)+tp, d*.96, 116); B('lh', 30, human=.004).add(o0+a, n(k)+tp-5, d*.96, 100); B('hn', 60).add(o0+a, n(k)-12, d*.96, 112)
-    for a, k, d in [(160+x+8*w_, y, z) for w_ in range(4) for x, y, z in ((0,'D6',.5),(.5,'Eb6',.5),(1,'D6',.5),(1.5,'A5',.5),(2,'G#5',1),(3,'A5',1),(4,'F6',.5),(4.5,'Eb6',.5),(5,'D6',.5),(5.5,'C6',.5),(6,'G#5',2))]: B('ld', 30).add(a, n(k), d*.96, 122); B('lh', 30).add(a, n(k)-12, d*.96, 112)
-    sr = np.zeros(m); T = TT(8*q); w = np.sin(np.pi*T/T[-1])
-    for b in (6,14,22,30,38,46): i = int(b*4*q*SR); ph = np.cumsum(440+780*w**2+18*np.sin(2*np.pi*7*T))/SR; sr[i:i+len(T)] += (np.sin(2*np.pi*ph)+.5*np.sign(np.sin(2*np.pi*ph)))*w
-    sr = verb(np.stack([sr, sr], 1), 2.2, .6); lv = lambda a, rms, p_=0: pan(norm(a, rms), p_)
-    base = lv(ks,.105) + lv(sn,.060) + verb(lv(sn,.020), 1.0, .6) + lv(hs,.018) + lv(cr,.016) + verb(lv(mt,.018), 1.4, .4) + lv(dr,.050) + lv(filt(gr,'high',60),.062)*pump + (B.out('gl',.044,-.85,fx=lambda a: drive(a,14,3600)) + B.out('gr',.044,.85,fx=lambda a: drive(a,15,3400)))*pump + B.out('bg',.046,fx=lambda a: filt(np.tanh(a*6),'low',900))*pump + B.out('cho',.024,0,3.2,.6) + B.out('br',.026,.1,2.2,.4) + lv(sr,.008)
-    heat = B.out('os',.034,.2,1.2,.25) + B.out('ld',.052,.12,1.8,.4,fx=lambda a: drive(a,8,4800)) + B.out('lh',.034,-.3,1.8,.4,fx=lambda a: drive(a,8,4200)) + B.out('hn',.026,-.1,2.4,.4) + lv(drive(gr, 3, 6000),.036)*pump + lv(sn,.034) + lv(hs,.016) + lv(sr,.014); finish('sa', base, heat, secs, .165, .118, 112)
+        t = b*4; r, v = at(b); hits = [(0,.4),(.75,.4),(1.5,.6),(2.5,.4),(3.25,.6)] if b%2 == 0 else [(0,.4),(.75,.4),(1.5,.4),(2.25,.4),(3,.4),(3.5,.5)]
+        if brk(b) or b >= 4:
+            for x, d in hits: B('pn', 1, human=.004).add(sw(t+x), v+[v[0] if isinstance(v[0], int) else n(v[0])-12], d, 122 if x in (0,1.5) else 106); B('st', 62, human=.003).add(sw(t+x), v, d*.7, 116) if drop(b) else None
+        B('og', 17).add(t, v, 3.8, 84); B('str', 48).add(t, [n(v[-1])+12], 3.9, 92) if b >= 8 else None
+        if brk(b): B('ch', 52).add(t, v, 3.9, 104)
+    rf = [(0,'D6',.5),(.75,'F6',.5),(1.5,'G6',.75),(2.5,'F6',.25),(2.75,'D6',.5),(3.5,'C6',.5),(4.5,'Bb5',.5),(5.25,'C6',.5),(6,'D6',1),(7.25,'Eb6',.25),(7.5,'D6',.5),(8,'Bb5',.5),(8.75,'D6',.5),(9.5,'F6',.75),(10.5,'G6',.25),(10.75,'F6',.5),(11.5,'D6',.5),(12,'F6',.5),(12.75,'Eb6',.5),(13.5,'C6',.5),(14,'A5',.5),(14.5,'F#5',.5),(15,'A5',.25),(15.25,'C6',.25),(15.5,'Eb6',.5)]
+    ld = synth([(sw(b0*4+x), n(k)-o_, d, v_) for b0 in (20,24,28,32,36) for x, k, d in rf for o_, v_ in ((0,.8),(12,1))], BPM, R, 2400, .7, .010); ld = verb(ld+.35*np.roll(ld, int(.75*q*SR), 0)[:, ::-1], 1.0, .2)
+    for b0 in (12,28,36): [B('sx', 61).add(sw(b0*4+x), [n(k)-12, n(k)-24], d, 118) for x, k, d in rf]
+    for b in range(20, BARS): [B(x, 30, human=.005).add(b*4+a, pw(at(b)[0]-(12 if at(b)[0] > 37 else 0)), d, 112) for x in ('gl','gr') for a, d in ((0,.4),(1.5,.4),(2.5,.9))]
+    T = np.arange(int(8*q*SR))/SR; up = rng.normal(size=(len(T), 2)); rise = np.zeros((m, 2)); hi, lo_ = filt(up, 'high', 5000), filt(up, 'band', [500, 2500]); g = (T/T[-1])[:, None]
+    for b in (6,14,18,26,34,38): i = int(b*4*q*SR); rise[i:i+len(T)] += (lo_*(1-g)+hi*g)*g**2
+    lv = lambda a, rms, p_=0: pan(norm(a, rms), p_)
+    base = lv(ks,.135) + lv(cl,.034) + verb(lv(cl,.010), .9, .5) + lv(hs,.022)*pump + verb(lv(cg,.014), .7, .25) + lv(rl,.018) + lv(cr,.012) + lv(rise,.010) + lv(bm,.030) + lv(sb,.095)*pump + lv(dk,.075)*pump + lv(filt(np.tanh(dk*2.5), 'band', [110, 520]),.055)*pump + B.out('pn',.044,-.12,1.1,.22)*pump + B.out('og',.018,.2,1.4,.3)*pump + B.out('ch',.012,0,2.8,.6)
+    heat = lv(gw,.080)*pump + lv(filt(gw, 'band', [120, 700]),.045)*pump + lv(ld,.034)*pump + B.out('sx',.034,.18,1.3,.3) + B.out('st',.024,.25,.9,.25)*pump + B.out('str',.018,-.2,2.2,.5)*pump + (B.out('gl',.020,-.85,fx=lambda a: drive(a,10,3400)) + B.out('gr',.020,.85,fx=lambda a: drive(a,11,3200)))*pump + lv(cl,.022) + lv(hs,.012)*pump
+    finish('sa', base, heat, secs, .195, .125, 112)
 
 def graveyard():
     """Hidden place on the night shift. 92 bpm, D minor: a church organ that will not stop, bells, a choir, and underneath it doom."""
