@@ -37,7 +37,7 @@ export const LOOT = {
 };
 export const NIGHT = { name:'NIGHT BUS', night:true, song:'s6', len:56, lanes:[0,1,2,3,4], iv:[150,52], next:[15,20], side:0, mix:{ runner:.15, crawler:.09, brute:.09, inspector:.08, guard:.08, couple:.08, courier:.08, gasser:.09 } };
 // The last stop of all. Every kind of them at once, no BACKUP, and at the end of it the bus everyone was waiting for.
-export const END = { name:'TERMINUS', theme:'terminus', song:'s9', len:84, lanes:[0,1,2,3,4], iv:[128,96], next:[6,10], boss:true, host:'lastbus', hp:84, press:1.4, fast:[1.35,1.7,1.8], fair:140, rush:.65, alone:true, side:.14, view:[0,6.5,-40], sub:'All lines end here', mix:{ runner:.17, crawler:.07, brute:.13, inspector:.09, guard:.09, couple:.07, courier:.12, gasser:.07 } };
+export const END = { name:'TERMINUS', theme:'terminus', song:'s9', len:84, lanes:[0,1,2,3,4], iv:[128,96], next:[5,9], boss:true, host:'lastbus', hp:96, press:1.4, fast:[1.35,1.6,1.7], fair:150, rush:.6, party:true, alone:true, side:.14, view:[0,6.5,-40], sub:'All lines end here', mix:{ runner:.17, crawler:.07, brute:.13, inspector:.09, guard:.09, couple:.07, courier:.12, gasser:.07 } };
 // Two places that are on no timetable. The night bus may turn into one of them instead of the next stop, never twice running, and never the same one twice in a row.
 export const HIDDEN = {
   funfair:   { name:'TUSENGRØSS', sub:'The rides never stopped', view:[1.5,6.2,-26], song:'s7', side:.20, boss:'ringmaster', mix:{ runner:.20, crawler:.05, brute:.10, courier:.13, gasser:.12, inspector:.10 } },
@@ -139,6 +139,15 @@ function spawnPair(){
 
 // ── consequences ───────────────────────────────────────────────────────────
 function charge(n){ if (S.L.alone) return; if (lap) n *= 2; const was = S.charge; if (aboard('punk')) n *= 1.5; S.charge = Math.min(FULL, S.charge+n); if (was < FULL && S.charge >= FULL) emit('charged'); }
+// TERMINUS is the reward for having come this far. Whoever the driver hits there goes off like a firework and takes the ones beside him along, one after the other,
+// and the great rage comes at 25 and 60 in a row as well. While it lasts nothing gets past at all.
+export const RAGE = n => (S.L.party && (n === 25 || n === 60)) || (n >= 100 && n%50 === 0);
+const BLOW = { bat:.45, perfect:1, shotgun:.5, rifle:.22, mini:.12, blast:.30 };
+function blow(z, how){
+  if (!S.L.party || z.type === 'tyre' || z.type === 'gasser' || R() >= (BLOW[how] || 0)) return; emit('blow', z, how);
+  for (const q of S.z) if (!q.død && q.type !== 'tyre' && q.d > .12 && Math.abs(q.kol-z.kol) <= 1 && Math.abs(q.d-z.d) < .17){ q.shield = false; if ((q.hp -= 2) <= 0) kill(q, 'blast'); else push(q, .12, 5); }
+  if (S.boss && S.boss.hp > 0 && how !== 'blast' && Math.abs(S.boss.kol-z.kol) <= 1 && Math.abs(S.boss.d-z.d) < .2) hurtBoss(1, 'blast');
+}
 function kill(z, how){
   if (z.død) return; z.død = true; if (S.L.alone && z.type !== 'tyre' && MINE.includes(how)) S.nerve = (S.nerve || 0)+(how === 'perfect' ? NERVE.perfect : 1);
   S.killTimes = S.killTimes.filter(t => S.elapsed-t <= 5000); const end = S.boss && S.boss.hp <= 0; if (!end) S.killTimes.push(S.elapsed);   // the bus counts like any other weapon, except that it does not fill its own BACKUP
@@ -146,15 +155,16 @@ function kill(z, how){
   S.score += how === 'shotgun' ? 5 : how === 'rifle' || how === 'mini' ? 3 : TYPE[z.type][3]; if (how !== 'bus' && how !== 'mini' && z.type !== 'tyre') charge(how === 'perfect' ? 2 : 1);
   if (z.type === 'tyre' && S.boss && (how === 'bat' || how === 'perfect')) S.back = { t:420, n:how === 'perfect' ? 3 : 2 };   // batted back at him
   emit('kill', z, how, feast);
-  if (z.type !== 'tyre'){ S.kills++; S.combo++; S.bestCombo = Math.max(S.bestCombo, S.combo); if (S.combo >= 100 && S.combo%50 === 0){ S.berserk = S.combo === 100 ? 8000 : 10000; for (const q of S.z) if (!q.død && q !== z && q.type !== 'tyre') push(q, .34, 11); } if ([5,10,20,30,50,75].includes(S.combo) || (S.combo >= 100 && S.combo%50 === 0)) emit('combo', S.combo);
+  if (z.type !== 'tyre'){ S.kills++; S.combo++; S.bestCombo = Math.max(S.bestCombo, S.combo); if (RAGE(S.combo)){ S.berserk = S.combo < 100 ? 7000 : S.combo === 100 ? 8000 : 10000; for (const q of S.z) if (!q.død && q !== z && q.type !== 'tyre') push(q, .34, 11); } if ([5,10,20,30,50,75].includes(S.combo) || RAGE(S.combo)) emit('combo', S.combo);
     S.quick = S.quick.filter(t => S.elapsed-t < 420); S.quick.push(S.elapsed); if (how !== 'bus' && S.quick.length === 4) emit('multi', 4); if (how !== 'bus' && S.quick.length === 5) emit('multi', 5); if (how === 'bus' && S.bus && ++S.bus.n === 6) emit('multi', 6);
     if (how === 'perfect'){ S.perfRow++; if ([3,5,8,12].includes(S.perfRow)) emit('perfects', S.perfRow); } else if (how === 'bat') S.perfRow = 0; }
   if (z.mate){ const m = S.z.find(q => q.id === z.mate && !q.død); if (m && !m.mad){ m.mad = true; m.fart = 1.45; emit('mad', m); } }
   if (z.type === 'gasser' && how !== 'knife' && how !== 'bus'){ emit('boom', z); for (const q of S.z) if (!q.død && Math.abs(q.kol-z.kol) <= 1 && Math.abs(q.d-z.d) < .30) kill(q, 'blast'); if (S.boss && Math.abs(S.boss.kol-z.kol) <= 1 && Math.abs(S.boss.d-z.d) < .3) hurtBoss(4, 'blast'); }
+  blow(z, how);
 }
 const push = (z, n = RUTE, t = 7) => { z.d = Math.max(-.06, z.d-n); z.slått = t; emit('push', z); };
 const seat = f => FOLK.indexOf(f)+1, victim = z => FOLK.filter(f => S.folk[f] === 'ok').sort((a,b) => Math.abs(seat(a)-z.kol)-Math.abs(seat(b)-z.kol))[0];
-export const SAVE = .8; const KNIFE_MS = 2600, fending = z => S.knifeT > 0 && (S.knifeF === 'ninja' || victim(z) === S.knifeF);   // still swinging: the next one is held off, not fed
+export const SAVE = .8; const KNIFE_MS = 2600, fending = z => (S.L.party && S.berserk > 0) || S.knifeT > 0 && (S.knifeF === 'ninja' || victim(z) === S.knifeF);   // still swinging: the next one is held off, not fed
 // At Terminus The Ninja gets surer for every time it has been lost: after six he misses a tenth as often. Every zombie the driver takes himself helps a tiny bit too, a perfect hit three times as much.
 export const NERVE = { perfect:3, from:SAVE, step:.0004, fail:.03, top:.98 }; let fails = 0; export const setFails = n => { fails = Math.min(6, n); }; export const nerve = () => Math.min(NERVE.top, NERVE.from+NERVE.fail*fails+NERVE.step*(S?.nerve || 0)); const MINE = ['bat','perfect','shotgun','rifle','mini','volt','blast'];
 function slip(z){
@@ -282,7 +292,7 @@ function step(){
   if ((last || (S.tick >= S.nesteDrop && !S.armed)) && S.phase === 'walk' && S.L.len-S.road > 16){
     let t = last ? pick(['hagle','flare','rifle','tazer','skilt','mini']) : liv() < 3 && S.folk.nurse === 'ok' && !S.healed && R() < .5 ? (S.healed = S.lv !== 'night', 'liv') : loot();
     const busy = new Set([...S.z.filter(z => z.d < .1), ...S.drop.filter(d => d.d < .15)].map(z => z.kol)), free = S.lanes.filter(k => !busy.has(k)); if (free.length){ lay(t, 123, pick(free)); if (last) S.armed = true; }
-    S.nesteDrop = S.tick+DROP_GAP[S.diff]*(lap ? .62 : 1)+Math.floor(R()*48);
+    S.nesteDrop = S.tick+DROP_GAP[S.diff]*(lap || S.L.party ? .62 : 1)+Math.floor(R()*48);
   }
   if (S.tick >= S.nesteZ){ spawnPair(); const [a,b] = S.L.next, cut = Math.floor(S.pressure*(S.L.night ? 7 : 5)), k = S.phase === 'boss' ? (S.boss?.kind === 'bellringer' ? 3.6 : S.boss?.kind === 'lastbus' ? S.L.press : 2.1) : S.phase === 'hold' ? .82 : 1; S.nesteZ = S.tick+Math.max(9, Math.round((a-cut+Math.floor(R()*(b-a)))*k*S.gap)); }
 }

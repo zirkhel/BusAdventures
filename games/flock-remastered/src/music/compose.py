@@ -657,6 +657,11 @@ def fx():
         d_ = T-c_; y += (d_ > 0)*(d_ < .26)*filt(r_.normal(size=len(T)), 'band', [900, 4200])*.10*np.abs(np.sin(2*np.pi*19*d_))                 # the cogwheel inside
     X['bikebell'] = pk(room(np.tanh(y*.32)*np.minimum(1, (2.0-T)*4), .4, .12), .75); T = t(1.5); X['bellding'] = pk(room(np.tanh(bell(T, 0., 1., 1680)*.5+bell(T, .21, .4, 1680)*.5)*np.minimum(1, (1.5-T)*4), .4, .12), .6)
     X['bigboom'] = blast(901, 3.0, 34, 5.5, 3.4, .75, 80)
+    # fireworks over the station: a thump far off, and then everything that crackles on the way down
+    for v_ in (0, 1):
+        q_ = np.random.default_rng(611+v_); T = t(2.2); y = np.sin(2*np.pi*(58*T+20*(1-np.exp(-T*22))/3))*np.exp(-T*9)*1.5+filt(q_.normal(size=len(T)), 'low', 900)*np.exp(-T*11)*1.3
+        for c_ in .16+1.5*q_.beta(1.5, 2.6, size=(70, 150)[v_]): i_ = int(c_*SR); w_ = min(260, len(T)-i_); y[i_:i_+w_] += filt(q_.normal(size=260), 'high', 2200)[:w_]*np.exp(-np.arange(w_)/38)*q_.uniform(.15, .75)
+        X[f'fwork{v_}'] = pk(room(np.tanh(y*1.2)*np.minimum(1, (2.2-T)*4), .9, .3), .8)
     T = t(2.6); m_ = len(T); q_ = np.random.default_rng(31); gz = q_.normal(size=m_); lfo = np.interp(T, np.linspace(0, 2.6, 60), q_.uniform(.4, 1, 60)); X['metalgate'] = pk(room((filt(gz, 'band', [90, 420])*2.4*lfo + filt(gz, 'band', [700, 2600])*.55*lfo**3 + sum(np.sin(2*np.pi*np.cumsum(f*(1+.05*lfo))/SR)*a for f, a in ((213,.10),(347,.08),(561,.05)))*lfo**2)*np.minimum(1, T*7)*np.minimum(1, (2.6-T)*4), .9, .3), .8)
     T = t(1.1); X['hiss'] = pk(hp(wn(1.1),2400)*(np.exp(-T*5)+.5*np.exp(-((T-.45)/.09)**2))*np.minimum(1,T*60)+.6*np.sin(2*np.pi*70*T)*np.exp(-np.maximum(T-.75,0)*40)*(T>.75), .6)
     # the two on the night shift: a church bell with a crack in it, dropped on gravel; a whip; and a man who thinks this is funny
