@@ -300,7 +300,7 @@ def terminus():
     T = np.arange(int(8*q*SR))/SR; up = rng.normal(size=(len(T), 2)); rise = np.zeros((m, 2)); hi, lo_ = filt(up, 'high', 5000), filt(up, 'band', [500, 2500]); g = (T/T[-1])[:, None]
     for b in (6,14,18,26,34): i = int(b*4*q*SR); rise[i:i+len(T)] += (lo_*(1-g)+hi*g)*g**2
     lv = lambda a, rms, p=0: pan(norm(a, rms), p)
-    base = lv(ks,.128) + lv(hs,.018)*pump + lv(cl,.026) + verb(lv(mt,.014), 1.8, .5) + lv(ac,.064)*pump + lv(np.tanh(sub*2.4),.092)*pump + lv(filt(np.tanh(sub*7), 'band', [95, 420]),.030)*pump + lv(rl,.016) + lv(rise,.010) + B.out('bell',.016,.3,4.5,.9) + B.out('cho',.022,0,3.2,.6)*pump + B.out('org',.016,-.2,3,.6) + lv(sr,.010)
+    base = lv(ks,.135) + lv(hs,.018)*pump + lv(cl,.026) + verb(lv(mt,.014), 1.8, .5) + lv(ac,.064)*pump + lv(np.tanh(sub*2.4),.092)*pump + lv(filt(np.tanh(sub*7), 'band', [95, 420]),.062)*pump + lv(rl,.016) + lv(rise,.010) + B.out('bell',.016,.3,4.5,.9) + B.out('cho',.022,0,3.2,.6)*pump + B.out('org',.016,-.2,3,.6) + lv(sr,.010)
     heat = verb(lv(np.tanh(ho*.5),.062), .9, .18)*pump + lv(verb(lead, .8, .2),.036)*pump + verb(lv(drive(ac, 2.5, 6500),.026), .7, .25)*pump + lv(sr,.016) + lv(cl,.030); finish('s9', base, heat, secs, .185, .118, 112)
 
 def graveyard():

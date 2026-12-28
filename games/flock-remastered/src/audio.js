@@ -17,7 +17,7 @@ function decode(n){ if (buf[n]) return; buf[n] = 'loading'; grab(n).then(b => ne
 export function unlock(){
   if (!ac){
     ac = new (window.AudioContext || window.webkitAudioContext)(); const c = ac.createDynamicsCompressor(); c.threshold.value = -9; c.ratio.value = 5; c.release.value = .18; c.connect(ac.destination);
-    master = ac.createGain(); master.connect(c); mus = ac.createGain(); mus.connect(master); fx = ac.createGain(); fx.gain.value = .85; fx.connect(master); apply(); if (window.BASound) BASound.onChange(apply);
+    master = ac.createGain(); master.connect(c); mus = ac.createGain(); low = ac.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 160; low.gain.value = 0; mus.connect(low).connect(master); fx = ac.createGain(); fx.gain.value = .85; fx.connect(master); apply(); if (window.BASound) BASound.onChange(apply);
     ['sfx','music_intro','intro_amb','music_menu','rain','s1_base','s1_heat','music_over','music_stop','wind'].forEach(decode);
   }
   if (ac.state !== 'running' && !document.hidden) return ac.resume();
@@ -25,8 +25,8 @@ export function unlock(){
 /** Is the browser letting us play yet? And does the player want music at all? */
 export const awake = () => !!ac && ac.state === 'running', wantsMusic = () => mode() === 'all';
 // At TERMINUS the music is the point: it lies on top of the effects, about 10 dB further forward than anywhere else. With the music off the effects are as loud as ever.
-let club = false;
-function apply(){ if (ac){ const all = mode() === 'all'; ramp(master, mode() === 'off' ? 0 : 1, .04); ramp(mus, all ? club ? 1.15 : .8 : 0, .06); ramp(fx, club && all ? .38 : .85, .1); } }
+let club = false, low = null;
+function apply(){ if (ac){ const all = mode() === 'all'; ramp(master, mode() === 'off' ? 0 : 1, .04); ramp(mus, all ? club ? 1.15 : .8 : 0, .06); ramp(fx, club && all ? .38 : .85, .1); low.gain.setTargetAtTime(club ? 4 : 0, ac.currentTime, .1); } }
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 function start(n, vol, at, bus){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD+len(n); g.gain.value = 0; s.connect(g).connect(bus || mus); const t0 = at || ac.currentTime; s.start(t0, PAD); ramp(g, vol, .25); return nodes[n] = { s, g, t0 }; }
 /** Where in the song we are, in seconds, as it is heard: for anything that has to land on the beat. null when nothing plays. */
