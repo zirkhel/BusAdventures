@@ -339,8 +339,8 @@ let vista = 0, shake = 0, camX = 0, mode = 'load', mt = 0, snap = true, quality 
 const wideSky = () => { if (!world) return; const k = innerWidth/innerHeight > 1.2 && world.name !== 'base' ? 1.6 : 1; world.sky.repeat.x = k; world.sky.offset.x = (1-k)/2; };   // more sky for a wide screen, not a stretched one
 function resize(){ const w = innerWidth, h = innerHeight, a = w/h; R.setPixelRatio(Math.min(devicePixelRatio||1, low ? 1.75 : 2)*quality); R.setSize(w, h, false); sky.scale.x = skyB.scale.x = a > 1.2 ? 1.6 : 1; wideSky(); cam.aspect = a; fitFov = a < .8 ? 58 : 46; fitD = Math.max(3.25/(Math.tan(fitFov*Math.PI/360)*a), 8.6); cam.updateProjectionMatrix(); drawLogo(); signWas = ''; }
 addEventListener('resize', resize);
-// ── the stand ── from the moment the bus is in sight until it drives off. The music changes at every stop. On the first one the camera also comes down behind the passengers, to where the fight is, and goes back up when the driver gets on.
-const STAND = { near:13, q:0, lean:0, side:'', on:false, song:false, cam:lv => lv === 0 };
+// ── the stand ── from the moment the bus is in sight until it drives off. The music changes at every stop. The camera also comes down behind the passengers, to where the fight is, and goes back up when the driver gets on.
+const STAND = { near:13, q:0, lean:0, side:'', on:false, song:false, cam:() => true };
 const standing = () => { const S = L.S; if (!S || S.L.night || S.L.alone) return false; return S.phase !== 'walk' || (S.intro <= 0 && S.L.len-S.road < STAND.near); };
 function standCam(por, dt){
   const S = L.S, t = S.z.filter(z => !z.død && z.d > .3 && z.d < 1.1).sort((a,b) => b.d-a.d)[0], x = heroX;
