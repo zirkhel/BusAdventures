@@ -42,7 +42,7 @@ export const END = { name:'TERMINUS', theme:'terminus', song:'s9', len:84, lanes
 // The reward after Terminus: one long stand in the graveyard. Nobody walks anywhere, they come up out of the ground in waves, far more of them than anywhere else but none of them tough,
 // and whoever is hit takes the others along. waves: how long each one lasts in ms and how many there are in the street at any time: whoever falls is replaced at once. breath: the quiet in between.
 // The Ronin, The Ninja and The Prepper are always the ones on board, and here they hit back nearly every time: swing is him, cut is her when he misses. But they follow the driver: if he has not hit anybody for idle ms, so do they, and then it goes fast. Then the one who rings the bell.
-export const HORDE = { name:'RAMPAGE', theme:'graveyard', horde:true, song:'sa', len:1, lanes:[0,1,2,3,4], iv:[132,112], next:[6,8], party:true, fair:135, rush:.6, host:'bellringer', hp:44, breath:2600, crate:4200, crates:1, swing:.92, cut:.85, idle:3000, molotov:3600, mix:{ runner:.16, crawler:.20, brute:.06, couple:.05, inspector:.05, courier:.05, gasser:.07 },
+export const HORDE = { name:'RAMPAGE', theme:'graveyard', horde:true, song:'sa', len:1, lanes:[0,1,2,3,4], iv:[132,112], next:[6,8], party:true, fair:135, rush:.6, host:'bellringer', hp:44, breath:2600, crate:4200, crates:1, swing:.92, cut:.85, idle:3000, molotov:3600, mix:{ runner:.16, crawler:.20, brute:.06, couple:.05, inspector:.05, guard:.07, courier:.05, gasser:.07 },
   waves:[[20000,10],[22000,13],[24000,16],[26000,19],[28000,22]], bossing:9 };
 let most = 22; export const setMost = n => { most = n; };                    // the most of them a phone can draw at once
 export const HORDE_CREW = ['ronin','ninja','prepper'];
@@ -195,15 +195,15 @@ const DROP_GAP = [104, 128, 146];
 function loot(){
   if (S.prize){ const p = S.prize; S.prize = null; return p; }
   if (wish && !S.wished){ S.wished = true; return wish; }
-  const t = [...Object.entries(LOOT[S.L.name]), ...(xbow || lap ? [['xbow', XBOW.odds*(lap && !S.L.horde ? 2 : 1)]] : [])].filter(([k]) => k !== S.lastLoot && !(k === 'rifle' && S.rifled === S.leg+1) && !(k === 'kniv' && S.pass) && !(k === 'stopp' && S.charge >= FULL)); const w_ = (n, p) => wants('p:'+n) ? p*(p < 6 ? 3 : 1.7) : p; let r = R()*t.reduce((a,[n,p]) => a+w_(n,p), 0), k = t[0][0];
-  for (const [n,p] of t){ k = n; if ((r -= w_(n,p)) < 0) break; } S.lastLoot = k; if (k === 'rifle') S.rifled = S.leg+1; return k;
+  const t = [...Object.entries(LOOT[S.L.name]), ...(xbow || lap ? [['xbow', S.L.horde ? XBOW.horde : XBOW.odds]] : [])].filter(([k]) => k !== S.lastLoot && !(k === 'rifle' && S.rifled === S.leg+1) && !(k === 'xbow' && !S.L.horde && S.bolted === S.leg+1) && !(k === 'kniv' && S.pass) && !(k === 'stopp' && S.charge >= FULL)); const w_ = (n, p) => wants('p:'+n) ? p*(p < 6 ? 3 : 1.7) : p; let r = R()*t.reduce((a,[n,p]) => a+w_(n,p), 0), k = t[0][0];
+  for (const [n,p] of t){ k = n; if ((r -= w_(n,p)) < 0) break; } S.lastLoot = k; if (k === 'rifle') S.rifled = S.leg+1; if (k === 'xbow') S.bolted = S.leg+1; return k;
 }
 // One gun at a time: the one in his hands is emptied before the next comes out, in the order they were picked up.
 const left = g => g === 'xbow' ? S.bolts : g === 'mini' ? S.mini : g === 'rifle' ? S.rifleAmmo : g === 'shotgun' ? S.shells : g === 'tazer' ? S.volts : g === 'sign' ? S.signT : S.flares;
 export const guns = () => S.guns.filter(g => left(g) > 0), gun = () => guns()[0] || null;
 const GUN = { rifle:'rifle', hagle:'shotgun', flare:'flare', mini:'mini', tazer:'tazer', skilt:'sign', xbow:'xbow' };
-// The crossbow is only among the crates for those who have cleared the last stop, and then it is there often.
-export const XBOW = { bolts:10, gap:430, v:.031, blast:1.7, odds:42 }; let xbow = false; export const setXbow = on => { xbow = on; };
+// The crossbow is only among the crates for those who have cleared the last stop, and then it is one of many: about as common as the rifle, and at most one a stop.
+export const XBOW = { bolts:10, gap:430, v:.031, blast:1.7, odds:11, horde:18 }; let xbow = false; export const setXbow = on => { xbow = on; };
 export const MINI = { rounds:180, gap:50, per:7, spin:420 };
 // The bus stop sign: runs on time, not on charges. It clears his own lane and the one on either side, from one square further up the street than the club.
 export const SIGN = { ms:12000, reach:A-RUTE };
