@@ -34,7 +34,7 @@ A hit picks one of eight kinds of spray (`SPLASH`, `KINDS` in main.js) and an am
 Before a trip `deal()` shows a card for each passenger (`CARD`, `card_*.webp`) and waits for a press; a new face at a stop gets a card too. In the intro they get off the bus and gather round the driver (`OFF`, `getOff()`).
 Every card shows its rarity (`RARE`): grey common, green uncommon, blue rare, gold legendary.
 
-Monster library (`MON`, `openLib()` in main.js, `mon_*.webp`): a card per enemy with rarity and stats, a shadow until the player has met it (`nis-met` counts kills). Rarity follows the mixes in logic.js; change both together. The films have no buttons in the menu: the intro runs before a new game, the ending after stop 5.
+Monster library (`MON`, `openLib()` in main.js, `mon_*.webp`): a card per enemy with rarity and stats, a shadow until the player has met it (`nis-met` counts kills). Everything that can be found has a shadow, on every shelf, with a hint about where: the player should know there is more. Nothing is left out of the library. Rarity follows the mixes in logic.js; change both together. The films have no buttons in the menu: the intro runs before a new game, the ending after stop 5.
 The result board compares a stop with earlier runs of the same stop on the same difficulty (`nis-lvl`: best, count, sum; only cleared stops count, every night run does), then the trip with the best trip (`nis-run`).
 After `characters.py`, run `slim.py` on the finished files: it shrinks the normal and occlusion textures. Wounds are made with `bite()`.
 The extinguisher (`spray`) pushes everyone back, then flies off and bursts where they stand closest (`launch()`, `CAN`, `CAN_R` in logic.js; `moveCan()` in main.js).
@@ -60,7 +60,7 @@ The Ninja (`?crew=ninja` for testing): `STAR`, `SAVE` and `picker()` in logic.js
 
 "Keep a copy" makes a link with the progress after `#save=`. Opening it asks first, then `merge()` keeps the better of the two. Nothing is sent to a server.
 
-The crossbow (`XBOW`, `bolt()` in logic.js; `?boost=xbow` for testing) is only among the crates where Terminus is cleared (`hue['w:terminus']`), and one grade up. It is one of many there: `odds` like the auto rifle, never more than one a stop (`horde` is the odds in Rampage). One bolt runs down one lane, takes everyone in it along on the shaft and has a small charge at the tip. Its card is hidden until then and is not part of the cards star.
+The crossbow (`XBOW`, `bolt()` in logic.js; `?boost=xbow` for testing) is only among the crates where Terminus is cleared (`hue['w:terminus']`), and one grade up. It is one of many there: `odds` like the auto rifle, never more than one a stop (`horde` is the odds in Rampage). One bolt runs down one lane, takes everyone in it along on the shaft and has a small charge at the tip. Its card is not part of the cards star.
 
 ## The stand
 
