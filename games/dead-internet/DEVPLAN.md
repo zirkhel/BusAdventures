@@ -92,3 +92,5 @@ Oppdatert etter Anders sin instruks 26. november 2026: **Ingen tester skal kjør
 ## Case 2 — manusforslag 1. desember
 
 [Everyone Says So](docs/CASE2-EVERYONE-SAYS-SO.md) er skrevet til designgjennomgang. Selvstendig kildekjedemysterium med Salty’s som foreslått utgangspunkt; fem aktive kontakter (inkludert Dana og Owen), full dialog, 28 artefaktgrupper, tre undersøkelsesveier og fem utfallsrammer med en offentlig/privat konsekvensakse. Nye personer, hendelser og innsendingsmekanikk er forslag, ikke godkjent kanon. Ingen spillkode endret eller tester kjørt.
+
+Bilder og manusgjennomgang i PR #101. 18 felles bilder på eksisterende sider og innlegg, fire bilder i manus. Åpne designvalg står i manusets del 14. Connect viser brukernavnet fra tittelen som ren tekst når innlegget mangler en konto.

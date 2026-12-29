@@ -43,8 +43,8 @@ export function connectApp(phone) {
   function feedCard(id) {
     const v = g.view(id), a = w.accounts.get(v.author);
     return h("article.connect-feed-card",
-      h("button.feed-author", { onclick: () => phone.openAccount(v.author) }, avatar(w, v.author, 44),
-        h("div", h("b", a?.displayName || a?.handle || "Account"), h("div.muted", `${a?.handle || ""} · ${fmtDate(v.date, false)}`))),
+      h(a ? "button.feed-author" : "div.feed-author", a ? { onclick: () => phone.openAccount(v.author) } : {}, avatar(w, v.author, 44),
+        h("div", h("b", a?.displayName || a?.handle || v.title?.match(/^@[^:]+/)?.[0] || "Account"), h("div.muted", `${a?.handle || ""} · ${fmtDate(v.date, false)}`))),
       h("button.feed-content", { onclick: () => phone.openArtifact(id, undefined, "connect") },
         h("p", String(v.body || "")), (v.images || []).slice(0, 1).map(id => img(id, { cls: "feed-image" }))),
       h("button.bar-link", { onclick: () => phone.openArtifact(id, undefined, "connect") }, "Open post"));

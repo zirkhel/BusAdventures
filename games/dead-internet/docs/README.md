@@ -19,7 +19,7 @@ Oppdatert 25. november 2026. PR #90 og #89 er godkjent og merget til main (`6a98
 
 ## Manus til godkjenning
 
-- [Everyone Says So — case 2](CASE2-EVERYONE-SAYS-SO.md): manusforslag med skjult kanon, karakterer, dialog, 20 artefakter og avslutninger. Ikke implementert eller vedtatt universkanon.
+- [Everyone Says So — case 2](CASE2-EVERYONE-SAYS-SO.md): manusforslag med skjult kanon, karakterer, dialog, 28 artefaktgrupper og avslutninger. Ikke implementert eller vedtatt universkanon.
 
 ## Bevarte spesialreferanser
 

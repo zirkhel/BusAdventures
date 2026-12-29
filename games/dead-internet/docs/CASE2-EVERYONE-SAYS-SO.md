@@ -54,6 +54,10 @@ Fem aktive kontakter: tre nye og to eksisterende. Dana og Owen introduseres på 
 | Owen Pike, @truthseeker_88 | Lokal arkivsamler; nyttig hukommelse, mistenksom forklaring. | Har en gammel nyhetskopi; vet ikke hvem som bestilte rapporten eller hvordan slangen var koblet. |
 | Ellis Venn, @ellisvenn | Forvalter av lokalet; saklig, dokumentorientert. | Kjenner leasekrav og møte, ikke opprinnelig observasjon. |
 
+| Leena Vale | Rafi Bellamy | Ellis Venn |
+|---|---|---|
+| ![Leena](case2-images/pc-leena.jpg) | ![Rafi](case2-images/pc-rafi.jpg) | ![Ellis](case2-images/pc-ellis.jpg) |
+
 Profiler, ordrett:
 
 - Leena: “Salty’s Fish Bar, Harbor Street. The board says cod, haddock and chowder. Ask me about the kitchen, not the headlines.”
@@ -104,6 +108,8 @@ E-numrene er manusreferanser, ikke endelige motor-ID-er. Henvisninger i klammer 
 > Fair. I’ve asked the council. I saw a hose, not a discharge.
 
 ### E03 · Foto og bildeinfo
+![Service lane behind Salty’s, seen from the public steps](case2-images/pc-service.jpg)
+
 Motiv: servicegate, hvit tankbil og slange. Bil/mur skjuler enden. Ingen synlig væskestrøm. Ingen skjult sannhet kan avleses ved zoom.
 > Caption: Service lane behind Salty’s, taken from the public steps.
 > Posted by: @rafionthequay
@@ -114,14 +120,14 @@ Fravær av redigeringsinfo er ikke autentisitetsbevis.
 
 ### E04 · HarborDesk · harbordesk.co/local/harbor-street-discharge
 **Harbour business linked to oil discharge** — Nessa Ward, 12 May, 08:15
-> Salty’s Fish Bar has been linked to an oil discharge following a council-recorded incident on Harbor Street on Monday. Photographs shared by a resident show a hose beside a roadside drain.
+> Salty’s Fish Bar has been linked to an oil discharge following a council-recorded incident on Harbor Street on Monday. A photograph shared by a resident shows a hose beside a roadside drain.
 >
 > The council has previously raised a waste-service compliance issue at the premises. The restaurant did not respond before publication.
 >
 > Sources: [resident’s post, E02]; [council correspondence, E06].
 > Prepared with the HarborDesk Briefing Assistant. Reviewed by Nessa Ward.
 
-Originalutgaven finnes i Archive fra start og beholdes etter retting.
+Archive beholder både 07:50-utgaven E21 og den omstridte 08:15-utgaven E04 etter retting. Vis klokkeslett i tillegg til dato i kopivelgeren.
 
 ### E05 · Calderpedia: Salty’s, tillegg og historikk
 **Waste disposal controversy**
@@ -221,7 +227,7 @@ Eksporten forklarer ikke avhengigheten. Spilleren må åpne kildene og sammenlig
 
 ### E17 · Revidert Quay Ledger-rapport · neste morgen etter kildegjennomgang
 > Review status: reference dependence identified.
-> The listed sources do not provide three independent confirmations. The encyclopedia entry derives from the news article, which derives from the resident’s question and council acknowledgement. The discharge allegation is unverified in the supplied material. The separate maintenance-documentation notice remains relevant.
+> The listed sources do not provide three independent confirmations. The encyclopedia entry derives from the news article, which derives from the resident’s question and council acknowledgement. The discharge allegation is unverified in the supplied material. Council correspondence: [HS-0511, E06]. The separate maintenance-documentation notice remains relevant.
 > Previous digest retained in history.
 
 ### E18 · Leenas innsendingsmelding
@@ -272,7 +278,7 @@ Tilgjengelig gjennom E10s «Source excerpts», ikke en belønning fra Soren. Kor
 
 Leenas første forklaring om bare et dokumentproblem blir utilstrekkelig. Det er ikke bevis for dumping. Spilleren kan forstå hvorfor en faktisk observatør eller forvalter ville være bekymret, uten å måtte godta overskriften.
 
-### E26 · Leenas private oppfordring · etter at E09 er levert
+### E26 · Leenas private oppfordring · når spilleren viser Leena E09
 > Can you lead with the reception receipt? I’d rather not circulate the booking history. It looks like I didn’t care. I did care. I was trying to pay two bills with the money for one.
 
 Spilleren kan svare «I will describe both» eller «I will keep this to the lease review». Ingen av svarene samtykker til å kalle dumping bevist eller til å skjule merknaden for Ellis. Leena reagerer:
@@ -301,7 +307,7 @@ Dette svekker Owens mistanke om at rapporten ble bestilt for å utnytte denne he
 > This account does not establish that a discharge occurred, nor does it certify every past disposal practice. The documents and original wording are linked below.
 > Sources: original Threadline post; HS-0511; HS-0430; HarborDesk original and updated versions; Calderpedia history; location digest; SV-511.
 
-Forutsetter at spilleren har vist Dana E02, E06, E07, E08, E04, E05 og E10. Hvis noe mangler sier hun nøytralt: “I still need the documents named under the draft before I can offer it for publication.” Hun viser manglende dokumenttitler, ikke skjult relevansscore. E21 er et ekstra spor, ikke tvungen nøkkel til publisering. Utkastet markerer ikke en leverandør som ondsinnet eller en privatperson som falsk.
+Forutsetter at spilleren har vist Dana E02, E06, E07, E08, E04, E05 og E10. Hvis noe mangler sier hun nøytralt: “I can show you what I still need before I write the draft.” Hun viser manglende dokumenttitler, ikke skjult relevansscore. E21 er et ekstra spor, ikke tvungen nøkkel til publisering. Utkastet markerer ikke en leverandør som ondsinnet eller en privatperson som falsk.
 
 ### E28B · Publisert utgave av E28A
 Samme tekst ordrett, med byline Dana Reyes og datoen den faktisk publiseres. Dette er en versjon av E28, ikke en ny uavhengig kilde. Salty’s får en lenke på sin hjemmeside dersom Leena etter publisering velger å svare offentlig gjennom den forfattede hendelsen under.
@@ -367,7 +373,7 @@ To eksplisitte svarvalg:
 **Vis E14 alene:** “That is a list of fetches. It tells you where the report looked, not whether those places knew anything separately.”
 **Vis E21 og E22:** “The wording changed. Now look at the citations before you tell me why.”
 **Vis E23 eller E24 uten originalmaterialet:** “That’s a trail worth following. It isn’t the whole trail.”
-**Etter at original E04 og E05 er vist sammen med E06:** “The encyclopedia cites HarborDesk. HarborDesk cites an acknowledgement and a question. I can describe that chain. I cannot turn it into a certificate that nothing happened.”
+**Etter at 08:15-utgaven E04 og E05 er vist sammen med E06:** “The encyclopedia cites HarborDesk. HarborDesk cites an acknowledgement and a question. I can describe that chain. I cannot turn it into a certificate that nothing happened.”
 **Vis E07/E25:** “This belongs in the story even if the discharge allegation falls apart. Otherwise we’d be doing the same thing in the other direction.”
 **Owen:** “Bring me the copy he kept. His explanation of who benefits can wait.”
 **Vis E26:** “That is the restaurant asking you to lead with a receipt and leave something else out. Keep your own account of what you were asked to do.”
@@ -390,7 +396,7 @@ Tre eksplisitte valg:
 
 **Hilsen:** “Owen Pike. Used to work at the mill. I keep copies of local pages. Everyone else calls that a bad habit until their favourite sentence disappears.”
 **Salty’s:** “I eat there. That means I like the chowder, not that I can inspect a grease trap.”
-**Vis E04:** “That is not the first wording. I saved what the page said yesterday morning. Here.” → E21, én gang.
+**Vis E04:** “That is not the first wording. I saved the 07:50 version on May 12. Here.” → E21, én gang.
 **HarborDesk / hvorfor endret:** “A harder headline travels further. Somebody always finds a use for it. Whether that was the plan, I can’t show you.”
 **Quay Ledger / utbygger:** “Property people buy reports. Property people like vacant buildings. That is my suspicion. Don’t write it down as something I witnessed.”
 **Vis E27:** “They asked for checks on every renewal address? Fine. That makes my targeted-report theory weaker. Keep the old page anyway. It hasn’t become less real because I got carried away.”
@@ -406,11 +412,11 @@ Tre eksplisitte valg:
 
 Ingen nye menylister med temaer. HarborDesk har **Request source note** og **Submit correction**; Quay Ledger har **Export references** og **Dispute a reference**. Skjemaene viser vedlegg og spørsmål før sending.
 
-- HarborDesk, be om produksjonsnotat med E04s adresse: “Attached is the production note for that item. — Nessa Ward.” → E13.
-- HarborDesk, rettingskrav med E06 og original E04: “The two sentences are not equivalent. We will correct the description and retain the earlier version. The correction will appear tomorrow. — Nessa Ward.” → E16 neste morgen.
+- HarborDesk, be om produksjonsnotat med artikkelens adresse: “Attached is the production note for that item. — Nessa Ward.” → E13.
+- HarborDesk, rettingskrav med E06 og 08:15-utgaven E04: “The two sentences are not equivalent. We will correct the description and retain the earlier version. The correction will appear tomorrow. — Nessa Ward.” → E16 neste morgen.
 - HarborDesk uten de to tekstene: “Please attach our passage and the correspondence it is being compared with.” Ingen skjult relevansvurdering.
 - Quay Ledger, eksport med E10s rapportreferanse: “Attached: reference export QL-HS-0513. — Soren Hale.” → E14.
-- Quay Ledger, avhengighetsinnsigelse med E14, E05 og original E04: “We will revise the digest to distinguish the listed URLs from separate observations. The original recipient will receive the revision tomorrow. — Soren Hale.” → E17 neste morgen.
+- Quay Ledger, avhengighetsinnsigelse med E14, E05 og 08:15-utgaven E04: “We will revise the digest to distinguish the listed URLs from separate observations. The original recipient will receive the revision tomorrow. — Soren Hale.” → E17 neste morgen.
 - Quay Ledger uten URL-paret: “Name the two references you believe depend on one another and attach their source lists.”
 - Gjentatt identisk forespørsel: “This request is already recorded. Its delivery date has not changed.” Ingen duplikater.
 
@@ -423,7 +429,7 @@ Ingen nye menylister med temaer. HarborDesk har **Request source note** og **Sub
 **Vis E10:** “This was why I paused the renewal. Its confidence label reads more strongly than its footnote. What did those references independently establish?”
 **Vis E14:** “These are the addresses the digest used. I need the source passages as well before I can assess how they relate.”
 **Vis E17:** “The report provider has revised its account of the references. That changes how I read it. It doesn’t answer the service question.”
-**Vis E08/E09:** “I’ll include these as an operator’s service record and a reception receipt. Neither is a council closure notice. Has the documentation been accepted?” Disse svarene betyr at dokumentene er kjent for Ellis, ikke automatisk vedlagt spillerens sluttpakke. Innsendingsskjermen presiserer dette.
+**Vis E08/E09:** “I can read this here. Attach it to your submission if you want it in the packet. I still need the council’s closure notice. Has the documentation been accepted?” Disse svarene betyr at dokumentene er kjent for Ellis, ikke automatisk vedlagt spillerens sluttpakke. Innsendingsskjermen presiserer dette.
 **Vis E19:** “The documentation notice is closed. That resolves that administrative issue. It doesn’t turn the headline into a verified event.”
 **Press/trusler:** “You may publish what you can support. I still need a clear submission. A threat is not an attachment.”
 **Ukjent person:** “They are not a party named in the lease review.”
@@ -447,7 +453,7 @@ Valgfri egen tekst lagres ordrett; ingen skjult semantisk fasit tolker den. Spil
 Samme mottakskvittering uansett innhold:
 > Received for Friday’s review. This confirms delivery, not acceptance of your conclusion. You may replace the packet before the meeting.
 
-Kildegrunnlag K er oppfylt av E06 og enten E17, eller original E04 sammen med E05 som viser henvisningen. E14 alene er bare en eksport og etablerer ikke avhengigheten. Administrative forhold A er oppfylt av E19. Dette er forfatterdefinerte lesbare dokumentkombinasjoner, ikke supports eller spillerens egne kildemerker. Ingen grønn hake vises på forhånd.
+Kildegrunnlag K er oppfylt av E06 og enten E17, eller 08:15-utgaven E04 sammen med E05 som viser henvisningen. E14 alene er bare en eksport og etablerer ikke avhengigheten. Administrative forhold A er oppfylt av E19. Dette er forfatterdefinerte lesbare dokumentkombinasjoner, ikke supports eller spillerens egne kildemerker. Ingen grønn hake vises på forhånd.
 
 Ellis tar også hensyn til faktisk mottatt E17 og E19 fra avsenderne dersom de er levert før møtet. De registreres som selvstendige møtedokumenter, synlige i oversikten «Other material received by the review». Spilleren kan ikke gjøre Ellis uvitende ved å unnlate å legge ved en kopi. K kan derfor også etableres av E17 pluss offentlig E06 som E17 uttrykkelig viser til. Dette unngår kunstig dokumenthukommelsestap.
 
@@ -507,7 +513,7 @@ Epilog:
 Ellis:
 > The packet repeats the allegation but does not establish an observed discharge. We have not approved renewal on the information supplied. This is not a finding that dumping occurred.
 
-Rafi:
+Rafi, bare dersom han har sett rapporten og E03 er vedlagt. Ellers utgår meldingen.
 > You used my photograph again. Did the sentence I wrote under it make it into your report?
 
 Epilog:
@@ -554,9 +560,9 @@ Neste-morgen-dokumenter utløst på dag 5 ankommer først etter møtet og teller
 
 ## 12. Alternative gjennomspillinger
 
-**Fra ordlyden:** E01 → E04 → Owen/E21 eller Archive → E22 → E06 → E05/E23 → Dana → E07/E25 → Leena E18 → sov → E19 → Ellis. Spilleren rekonstruerer hvordan «report» ble til «incident» før noen forklarer kjeden.
+**Fra ordlyden:** E01 → E04 → Owen/E21 eller Archive → E22 → E06 → E05/E23 → Dana → E07/E25 → Leena E18/E09 → sov → E19 → Ellis. Spilleren rekonstruerer hvordan «report» ble til «incident» før noen forklarer kjeden.
 
-**Fra bildet:** E01 → artikkel → Rafi E02/03/15 → Leena E08/09 → kommunen E06/07 → originalartikkel og wikiens referanse → Leena E18 → sov → E19 → Ellis. Ingen redaksjonell gjennomgang eller rapportretting er nødvendig. E25 og E26 gjør det nødvendig å utfordre kunden, ikke bare avisen.
+**Fra bildet:** E01 → artikkel → Rafi E02/03/15 → Leena E08 → vis E08 for E25 → kommunen E06/07 → originalartikkel og wikiens referanse → Leena E18/E09 → sov → E19 → Ellis. Ingen redaksjonell gjennomgang eller rapportretting er nødvendig. E25 og E26 gir anledning til å utfordre kunden. Vis E09 for å få E26.
 
 **Fra rapporten:** E12 → E10 → referanseeksport E14 → E24 → E05/E23 → E04/E06 → E27 → Leena E07/18 → sov → E19 → Ellis. Ingen Owen- eller Dana-samtale er nødvendig. Rapportbestillingen lar spilleren undersøke mistanken om målrettet sabotasje.
 
@@ -564,7 +570,7 @@ Søk på Salty’s gir både meny/historie og caseinnhold. Navn, brukernavn, art
 
 ## 13. Produksjonsliste og godkjenningspunkter
 
-**Grafikk:** Ett gatefoto E03 og tre nye profilbilder. Dana og Owen bruker eksisterende bilder. Ingen ny restaurantfasade nødvendig. Brev og kvitteringer kan være lesbar HTML med dokumentutseende. Ingen fasit i bildeinfo eller skjulte piksler.
+**Grafikk:** Gatefoto E03 og tre profilbilder er lagt inn i manusutkastet. De kobles til spillet ved implementering. Dana og Owen bruker eksisterende bilder. Ingen ny restaurantfasade nødvendig. Brev og kvitteringer kan være lesbar HTML med dokumentutseende. Ingen fasit i bildeinfo eller skjulte piksler.
 
 **Implementering som gjenstår:** caseisolert lasting/lagring; to restart-valg; nye kontakter; caseversjoner av kilder; foreslått innsending og dokumentoversikt; friststyrt avslutning. Ikke implementert gjennom manusarbeidet.
 
@@ -575,3 +581,13 @@ Søk på Salty’s gir både meny/historie og caseinnhold. Navn, brukernavn, art
 **Planlagt kontroll når brukeren bestiller tester:** Begge caser i begge rekkefølger; isolasjon og restart; alle tre undersøkelsesveier; datoer og ventende vedlegg; fristpakken og institusjonens egne dokumenter; gjentakelser; tvillingverdener med uendret synlig innhold og endret skjult kanon. NPC-svar skal ikke endres av skjult sannhet. Utfallet leser konkrete dokumenter og eksplisitte valg, ikke en gjetning på spillerens fritekst.
 
 Forfatteren vet hva som skjedde. Spillerens beste resultat er å etablere hva materialet gir grunnlag for å si. De to tingene skal ikke gjøres identiske av en NPC, hjelpetekst eller grønn hake.
+
+## 14. Gjennomgang før implementering
+
+Disse forslagene påvirker spillerens valg og trenger designavklaring.
+
+- **Automatisk løsning.** E17 og E19 kan nå gi fornyelse uten at spilleren leser kommunesvaret eller leverer en konklusjon. Behold et troverdig vedtak for Ellis, men skill i epilogen mellom det institusjonene ordnet og det spilleren selv dokumenterte. Vurder å kreve at spilleren viser avviket i HS-0511 før Quay Ledger selv uttaler seg om kommunens vurdering.
+- **Danas dokumentkrav.** Sju dokumenter i en samtale kan bli en huskeliste. E28A viser også til den tidlige utgaven selv om E21 er valgfri. La Dana lenke til 08:15-utgaven og kommunesvaret som standard. Ta bare med en påstand om endringen fra 07:50 dersom hun har sett begge. Vis hva hun mangler før spilleren åpner utkastet.
+- **To ulike frister.** Dag 5 er siste innsendingsdag, mens en forespørsel som krever en natt må sendes dag 4. Vis «Expected Saturday, after Friday’s review» ved selve forespørselen på fredag. Et varsel først ved søvn kommer for sent.
+- **Taushetsløftet.** Hvis spilleren lover Leena privat behandling i E26 og deretter velger publisering, bør forhåndsvisningen minne om løftet og vise hvilken tekst som blir offentlig. Leenas private økonomiske forklaring holdes utenfor.
+- **Tilgang til vedlegg.** E10 omtales både som vedlegg i et privat brev og som offentlig lenkemål i E11. Avklar om E11 peker til en offentlig, sladdet kopi. Unngå at et tilfeldig innlegg gir innsyn i leiebrevet.
