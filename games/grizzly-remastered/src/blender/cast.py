@@ -27,52 +27,85 @@ def muscle(sc, J, r=1.0, m='skin', pec=None):
 def boots(sc, J, S, m, r=1.2, top=.55):
     a, k, n = J['kn'+S], J['an'+S], J['an'+S]; e = n+(J['kn'+S]-n)*top; sc.cone(m, 'shin'+S, n+V(0,.005,.0), e, .058*r, .070*r, .012); [sc.box('lace', 'shin'+S, n+(e-n)*t+V(0,-(.060+.012*t)*r-.004,0), (.026,.006,.005), .002, r=.003) for t in np.linspace(.18,.92,7)]
 
+HEAD, HS = 1.04, 1.06
 def grizzly():
-    """A big man who knows it, stands on it and uses it. Short hair, goatee, dress waistcoat, and stars and stripes for the place where show wrestling was born."""
-    J = joints(1.10, 1.66, 1.10); sc = Sculpt(); hd = J['head']; c = J['chest']; h = J['hips']; J['neck'] += V(0,-.02,.0); torso(sc, J, 'vest', 1.58, belly=1.75, chest=1.16, k=.09); muscle(sc, J, 1.52, pec='vest'); sc.ell('vest', [('spine',.7),('hips',.3)], J['spine']+V(0,-.075,-.03), (.300,.305,.235), .08)
-    head(sc, J, s=1.18, jaw=1.42, brow=.72, nose=1.08, hairy=None); [(sc.cone('hair', 'head', hd+V(x*.0150,-.0945,.1215)*1.18, hd+V(x*.0370,-.0915,.1310)*1.18, .0038, .0042, .002), sc.cone('hair', 'head', hd+V(x*.0370,-.0915,.1310)*1.18, hd+V(x*.0560,-.0725,.1235)*1.18, .0042, .0022, .002)) for x in (-1,1)]; sc.cone('skin', [('neck',.6),('chest',.4)], c+V(0,.03,.24), hd+V(0,.03,.03), .135, .112, .04); q = lambda x,y,z: hd+V(x,y,z)*1.18
-    for x in (-1,1): sc.ell('skin', 'head', q(x*.050,-.040,.036), (.040,.046,.046), .03)
+    """As he stands in the ring: tall and broad, long legs, a tuxedo printed on a shirt with the sleeves off, gloves with studs, and a flag for trousers, for the place where show wrestling was born."""
+    J = joints(1.16, 1.40, 1.04); sc = Sculpt(); hd = J['head']; c = J['chest']; h = J['hips']; sp = J['spine']; J['head'] += V(0,0,.034); J['top'] += V(0,0,.034); hd = J['head']; torso(sc, J, 'vest', 1.40, belly=.85, chest=1.08, k=.09); muscle(sc, J, 1.26, pec='vest')
+    sc.ell('vest', [('spine',.7),('hips',.3)], sp+V(0,-.045,.0), (.272,.232,.290), .08); sc.cone('vest', [('hips',.7),('spine',.3)], h+V(0,-.012,.10), h+V(0,-.012,-.035), .262, .268, .05, sq=(1,.84,1)); sc.cut(h+V(0,0,-.20), (.5,.5,.115), .008, kind='box')
+    for S, x in (('L',1),('R',-1)): sc.cone('vest', [('chest',.6),('neck',.4)], c+V(x*.155,.030,.225), J['neck']+V(x*.052,.024,.014), .096, .072, .05); sc.ell('vest', [('chest',.65),('uarm'+S,.35)], J['sh'+S]+V(-x*.040,.004,.030), (.098,.114,.106), .04)
+    sc.torus('vest', [('neck',.5),('chest',.5)], J['neck']+V(0,.004,.026), (.106,.108,1), .020, .012, R=(12,0,0))
+    head(sc, J, s=HS, jaw=1.24, brow=.86, nose=1.10, hairy=None); sc.cone('skin', [('neck',.7),('chest',.3)], c+V(0,.02,.20), hd+V(0,.022,.035), .104, .094, .03); q = lambda x,y,z: hd+V(x,y,z)*HS
+    for x in (-1,1): sc.ell('skin', 'head', q(x*.050,-.036,.036), (.034,.040,.042), .03)
     for S, x in (('L',1),('R',-1)):
-        arm(sc, J, S, 'skin', 'skin', 1.86, k=.05, rl=1.74); hand(sc, J, S, s=1.42); leg(sc, J, S, 'pants', 'boot', 1.86); boots(sc, J, S, 'boot', 1.62, .34); sc.ell('pants', 'thigh'+S, J['hp'+S]*.62+J['kn'+S]*.38+V(x*.012,0,0), (.172,.172,.215), .06)
-        d = J['wr'+S]-J['el'+S]; u = d/np.linalg.norm(d); sc.cone('glove', [('hand'+S,.7),('farm'+S,.3)], J['wr'+S]-u*.035, J['wr'+S]+u*.075, .050, .058, .008, sq=(1,1,1)); sc.torus('glove', 'farm'+S, J['wr'+S]-u*.030, (.050,.050,1), .013, .004, R=(0,x*45,0))
-    sc.ell('pants', 'hips', h+V(0,.012,-.035), (.290,.262,.150), .05); 
-    for x in (-1,1): sc.cone('tie', 'chest', c+V(0,-.170,.232), c+V(x*.074,-.176,.236), .012, .034, .003, sq=(1,.6,1))
-    sc.ell('tie', 'chest', c+V(0,-.182,.234), (.017,.014,.018), .003)
-    sc.ell('hair', 'head', q(0,.027,.143), (.0955,.1120,.1130), .004); sc.ell('hair', 'head', q(0,-.004,.172), (.0925,.0960,.0760), .016); [sc.ell('hair', 'head', q(x*.0765,-.004,.128), (.0110,.0290,.0400), .006) for x in (-1,1)]                     # cropped close
-    for x in (-1,1): sc.cone('beard', 'head', q(x*.004,-.1000,.0470), q(x*.033,-.0855,.0445), .0070, .0062, .005); sc.cone('beard', 'head', q(x*.0385,-.0790,.0400), q(x*.0300,-.0810,.0000), .0060, .0080, .006); sc.ell('skin', 'head', q(x*.0470,-.0640,.0590), (.020,.017,.016), .02)
-    sm = lambda t, z0, z1, dy=0: q(.0310*t, -.0915+.0170*t*t+dy, z0+z1*t*t); T_ = np.linspace(-1, 1, 9)                     # and a smile, which is most of him
-    for a, b in zip(T_[:-1], T_[1:]): sc.cone('teeth', 'head', sm(a,.0215,.0150), sm(b,.0215,.0150), .0090*(1-.72*a*a), .0090*(1-.72*b*b), .001); sc.cone('lip', 'head', sm(a,.0305,.0075,-.0035), sm(b,.0305,.0075,-.0035), .0032, .0032, .002); sc.cone('lip', 'head', sm(a,.0105,.0265,-.0035), sm(b,.0105,.0265,-.0035), .0046*(1-.4*a*a), .0046*(1-.4*b*b), .002)
-    sc.ell('beard', 'head', q(0,-.0830,-.0070), (.026,.016,.014), .008); sc.ell('beard', 'head', q(0,-.0860,-.0190), (.016,.011,.010), .008)
-    sc.torus('mawashi', [('hips',.6),('spine',.4)], h+V(0,-.028,.018), (.300,.300,1), .058, .03); sc.torus('mawashi', [('hips',.6),('spine',.4)], h+V(0,-.028,.075), (.292,.292,1), .040, .02); sc.box('gold', [('hips',.6),('spine',.4)], h+V(0,-.352,.048), (.056,.014,.038), .004, r=.012)
-    sc.folds = {'vest': cloth(.0035,8), 'skin': fleshy(.0016), 'beard': lambda p,d: .0026*noise(p*V(1,1,.35),110,2), 'hair': lambda p,d: .0016*noise(p*V(1,1,.5),160,4), 'pants': cloth(.0055,9), 'mawashi': lambda p,d: .004*np.sin(p[:,2]*150)+.0016*fbm(p,30,2,5)}
-    pal = dict(teeth=('#f4efe2','#e6dfcc',.28,0,'x'), skin=('#d49e80','#b9785c',.50,0,'skin'), lip=('#a5604f','#8f5043',.5,0,'skin'), eye=('#efeadf','#ddd6c8',.2,0,'eye'), vest=('#15151a','#0c0c10',.55,0,'weave'), lapel=('#0a0a0d','#050507',.22,0,'x'), tie=('#e9c45c','#b98f2e',.35,0,'x'), pants=('#1c3f8c','#16336f',.45,0,'x'), mawashi=('#17161c','#0e0d12',.62,0,'weave'), boot=('#141318','#0b0a0e',.32,0,'leather'), sole=('#15120f','#0f0d0b',.9,0,'x'), lace=('#e8e2d4','#b9b1a2',.6,0,'x'), glove=('#15141a','#0c0b10',.5,0,'leather'),
+        arm(sc, J, S, 'skin', 'skin', 1.56, k=.05, rl=1.50); hand(sc, J, S, s=1.26); a, k_, n, t = J['hp'+S], J['kn'+S], J['an'+S], J['to'+S]; e = n+(k_-n)*.20
+        sc.cone('pants', 'thigh'+S, a+V(0,0,-.02), k_, .150, .112, .04); sc.cone('pants', 'shin'+S, k_, e, .112, .088, .04); sc.ell('pants', 'thigh'+S, a*.60+k_*.40+V(x*.010,0,0), (.146,.150,.230), .06); sc.torus('pants', 'shin'+S, e, (.076,.076,1), .013, .006)
+        sc.cone('sock', 'shin'+S, n+V(0,.004,.02), e, .056, .060, .006); sc.cone('boot', 'foot'+S, n+V(0,.040,-.040), t+V(x*.006,-.050,.018), .066, .060, .02, sq=(1,1,.82)); sc.cone('boot', [('foot'+S,.7),('shin'+S,.3)], n+V(0,.016,-.03), n+V(0,.008,.040), .064, .060, .02); sc.box('sole', 'foot'+S, ((n[0]+t[0])/2, (n[1]+t[1])/2-.012, .015), (.060,.168,.016), .012, r=.014)
+        [sc.box('lace', 'foot'+S, n+(t-n)*u_+V(0,-.012,.052-.020*u_), (.030,.006,.005), .002, r=.003) for u_ in (.22,.38,.54,.70)]
+        w, u = J['wr'+S], J['hd'+S]-J['wr'+S]; u = u/np.linalg.norm(u); f_ = V(0,-1,0); f_ = f_-u*(f_@u); f_ /= np.linalg.norm(f_); o = np.cross(u, f_)*x
+        sc.cone('glove', [('hand'+S,.8),('farm'+S,.2)], w-u*.030, w+u*.098, .050, .058, .008, sq=(1,1,1)); sc.torus('glove', 'farm'+S, w-u*.036, (.047,.047,1), .013, .004, R=(0,x*45,0)); [sc.ell('steel', 'hand'+S, w+u*.082+f_*(.040-.026*i)+o*.055, (.0085,.0085,.0085), .001) for i in range(4)]
+    sc.ell('pants', 'hips', h+V(0,.010,-.050), (.240,.205,.140), .05)
+    sc.ell('skin', 'head', q(0,.014,.150), (.0935,.1120,.1050), .02); sc.ell('skin', 'head', q(0,-.1060,.0690), (.0165,.0135,.0125), .010); sc.ell('skin', 'head', q(0,-.0740,-.0080), (.034,.022,.024), .02)                     # a high forehead, a round nose, a chin
+    for x in (-1,1):
+        sc.ell('skin', 'head', q(x*.0480,-.0660,.0640), (.0250,.0200,.0195), .02)                                             # cheeks that a smile pushes up under the eyes
+        sc.ell('skin', 'head', q(x*.0350,-.0785,.0805), (.0210,.0115,.0100), .014, R=(0,x*8,0)); sc.ell('skin', 'head', q(x*.0355,-.0815,.1165), (.0230,.0120,.0092), .014, R=(0,x*12,0)); sc.ell('skin', 'head', q(x*.0320,-.0915,.1068), (.0150,.0036,.0026), .004, R=(0,x*8,0)); sc.ell('skin', 'head', q(x*.0320,-.0925,.0922), (.0150,.0042,.0032), .004, R=(0,x*4,0))
+    sm = lambda t, z0, z1, dy=0: q(.0300*t, -.0945+.0190*t*t+dy, z0+z1*t*t); T_ = np.linspace(-1, 1, 9)                     # and a smile, which is most of him
+    for a, b in zip(T_[:-1], T_[1:]): sc.cone('teeth', 'head', sm(a,.0235,.0110), sm(b,.0235,.0110), .0060*(1-.72*a*a), .0060*(1-.72*b*b), .001); sc.cone('lip', 'head', sm(a,.0312,.0055,-.0030), sm(b,.0312,.0055,-.0030), .0030, .0024, .002); sc.cone('lip', 'head', sm(a,.0140,.0200,-.0030), sm(b,.0140,.0200,-.0030), .0042*(1-.45*a*a), .0042*(1-.45*b*b), .002)
+    sc.folds = {'vest': cloth(.0035,8), 'skin': lambda p,d: fleshy(.0016)(p,d)*np.where(p[:,2] > hd[2]-.09, .35, 1), 'beard': lambda p,d: .0026*noise(p*V(1,1,.35),110,2), 'hair': lambda p,d: .0016*noise(p*V(1,1,.5),160,4), 'pants': cloth(.0055,9), 'mawashi': lambda p,d: .004*np.sin(p[:,2]*150)+.0016*fbm(p,30,2,5)}
+    pal = dict(teeth=('#f4efe2','#e6dfcc',.28,0,'x'), skin=('#e6b8a2','#cf917b',.50,0,'skin'), lip=('#c47f70','#ab6458',.5,0,'skin'), eye=('#efeadf','#ddd6c8',.2,0,'eye'), vest=('#141317','#0c0b0f',.85,0,'weave'), sock=('#111014','#0a090c',.9,0,'weave'), steel=('#e6e8ea','#aab0b6',.22,1,'metal'), lapel=('#0a0a0d','#050507',.22,0,'x'), tie=('#e9c45c','#b98f2e',.35,0,'x'), pants=('#1c3f8c','#16336f',.45,0,'x'), mawashi=('#17161c','#0e0d12',.62,0,'weave'), boot=('#eceae4','#c9c5bb',.42,0,'leather'), sole=('#f1efe9','#cfcac0',.7,0,'x'), lace=('#ffffff','#d9d5cb',.6,0,'x'), glove=('#15141a','#0c0b10',.5,0,'leather'),
         belt=('#101014','#08080b',.4,0,'leather'), gold=('#e8b650','#b07f2c',.24,1,'metal'), beard=('#3d2a1d','#241710',.85,0,'hair'), hair=('#33251b','#1e150e',.90,0,'hair'))
+    def sleeve(p):
+        """How far down the arm, and is it the arm at all."""
+        o = np.full(len(p), -1.)
+        for S_, sx in (('R',-1),('L',1)): a, b_ = J['sh'+S_], J['el'+S_]; d = b_-a; L = np.linalg.norm(d); t = ((p-a)@d)/L/L; rr = np.linalg.norm(p-(a+np.outer(t,d)), axis=1); o = np.where((p[:,0]*sx > .20)&(rr < .19)&(t < .9), t, o)
+        return o
+    eyes_ = [hd+(q(x*.0320,-.0790,.0985)-hd)*HEAD for x in (-1,1)]
     def art(name, p, g, c_, r, m, e):
         x, y, z = p.T
-        if name == 'vest':                                                     # the white shirt front of a waistcoat, down to the first button
-            t = np.clip((z-1.300)/.30, 0, 1); front = (y < -.05)&(np.abs(x) < .014+.120*t)&(z > 1.300); w = front*1.; c_ = mix(c_, H('#f3efe6')*(1+.05*np.sin(z*260))[:,None], w); r = np.where(front, .7, r); edge = (y < -.05)&(z > 1.29)&(np.abs(np.abs(x)-.030-.120*t) < .012); c_ = mix(c_, H('#050507'), edge*1.); r = np.where(edge, .18, r)
-            for zb in (1.262,1.190,1.118): b_ = (np.hypot(x, z-zb) < .0125)&(y < 0); c_ = mix(c_, H('#f0c45a'), b_*1.); m = np.where(b_, .9, m); r = np.where(b_, .25, r)
-            fx_, fz = (x-.165)/.036, (z-1.372)/.026; fl = (np.abs(fx_) < 1)&(np.abs(fz) < 1)&(y < 0); wt = fl&((np.abs(fx_+.28) < .22)|(np.abs(fz) < .30)); bl = fl&((np.abs(fx_+.28) < .11)|(np.abs(fz) < .15)); c_ = mix(c_, H('#ba0c2f'), fl*1.); c_ = mix(c_, H('#ffffff'), wt*1.); c_ = mix(c_, H('#00205b'), bl*1.)   # the national team
-        elif name == 'pants':                                                  # stars on one leg, stripes down the other
-            st = x < 0; cx = np.where(st, J['hpR'][0], J['hpL'][0]); a = np.arctan2(x-cx, -y); wv = a+.16*np.sin(z*7); f = np.abs(((wv*7/pi)%1)-.5)*2 < .5; sc_ = np.where(f[:,None], H('#c8202a'), H('#f2eee4')); c_ = np.where(st[:,None], c_*1.12, sc_*(1+.10*fbm(p,30,2,5))[:,None]); u, v = a*.17/.078, z/.078; o = (np.floor(v)%2)*.5; du = ((u+o)%1-.5)*.078; dv = (v%1-.5)*.078; c_ = np.where((st&star(du, dv, .0275))[:,None], H('#f6f2e8'), c_)
-        elif name == 'skin':                                                   # ink on the right shoulder and upper arm
-            a, b_ = J['shR'], J['elR']; d = b_-a; L = np.linalg.norm(d); t = ((p-a)@d)/L/L; near = (x < a[0]+.05)&(np.linalg.norm(p-(a+np.outer(t,d)), axis=1) < .19)&(y < .06); n_ = np.sin(t*21+3.2*np.sin(y*24+z*9)); w = step(np.abs(n_), .70, .86)*step(-np.abs(t-.36), -.46, -.34); c_ = mix(c_, H('#2b3640'), w*near*.72)
-            blush = step(-np.abs(np.abs(x)-.062), -.028, -.008)*step(-np.abs(z-hd[2]-.075), -.030, -.010)*(y < -.05); c_ = mix(c_, c_*np.array([1.10,.80,.76]), blush*.6)
+        if name == 'vest':                                                     # a tuxedo, printed
+            zb, zt = c[2]-.200, c[2]+.200; v = (z-zb)/(zt-zb); ax = np.abs(x); F_ = (y < -.02)&(v < 1.03); inn = .082*np.clip(v,0,1); out_ = np.interp(v, [0,.35,.80,.94,1.03], [0,.080,.150,.143,.084]); L_ = .0042
+            wh = F_&(ax < inn)&(v < 1.0); c_ = mix(c_, H('#eeece6')*(1-.16*(np.abs(((x/.017)%1)-.5) < .09))[:,None], wh*1.); lp = F_&(ax > inn)&(ax < out_)&(v > 0); c_ = mix(c_, H('#1c2725'), lp*1.); r = np.where(lp, .45, r)
+            ln = F_&(v > 0)&(((np.abs(ax-inn) < L_)&(v < 1.02))|(np.abs(ax-out_) < L_*(1+.6*(v > .95))))|(F_&(v > -.20)&(v <= .02)&(ax < .0030)); c_ = mix(c_, H('#f4f2ec'), ln*1.)
+            for vb in (.28,.50,.72): c_ = mix(c_, H('#141416'), ((np.hypot(x, z-zb-vb*(zt-zb)) < .0062)&F_)*1.)
+            db = np.hypot(x-.012, z-zb+.022); c_ = mix(c_, H('#f4f2ec'), ((db < .0115)&F_)*1.); c_ = mix(c_, H('#8a8d90'), ((db < .0060)&F_)*1.)
+            hb = np.where(ax < .012, .0125, .0075+.0190*ax/.080); zz = np.abs(z-zb-.945*(zt-zb)); bo = F_&(ax < .080)&(zz < hb+.0045); bi = F_&(ax < .0755)&(zz < hb); c_ = mix(c_, H('#f4f2ec'), bo*1.); c_ = mix(c_, H('#0c0b0e'), bi*1.); c_ = mix(c_, H('#f4f2ec'), (F_&(np.abs(ax-.0135) < .0018)&(zz < hb))*1.)
+        elif name == 'pants':                                                  # the whole flag, flying: waves of red and white, and the stars on his right leg
+            st = x < 0; cx = np.where(st, J['hpR'][0], J['hpL'][0]); a = np.arctan2(x-cx, -y); wv = .030*np.sin(a*1.6+z*6.5+np.where(st,0,1.9))+np.where(st,.10,-.16)*(x-cx); f = np.floor((z+wv)/.078)%2 == 0; c_ = np.where(f[:,None], H('#d01f2b'), H('#f3f0e8'))*(1+.06*fbm(p,30,2,5))[:,None]
+            zf = z+wv; bl = st&(zf > .40)&(zf < .865); c_ = np.where(bl[:,None], H('#1d3f8f'), c_); u, v = a*.125/.062, zf/.062; o = (np.floor(v)%2)*.5; du = ((u+o)%1-.5)*.062; dv = (v%1-.5)*.062; c_ = np.where((bl&star(du, dv, .0225))[:,None], H('#f8f5ee'), c_)
+        elif name == 'eye':                                                    # dark enough to be seen from the cheap seats
+            for ex in eyes_: d = np.linalg.norm((p-ex)*V(1,0,1), axis=1); w = step(-d, -.0098, -.0082)*(y < ex[1]); c_ = mix(c_, H('#2a1a10'), w); r = np.where(w > .5, .12, r)
+        elif name == 'lip':                                                    # the moustache hangs over the upper one
+            k_ = HS*HEAD; X, Z = (x-hd[0])/k_, (z-hd[2])/k_; w = step(Z-.0262-8*X*X, .0, .003); c_ = mix(c_, H('#392d25')*(1+.4*noise(p*V(1,1,.6),420,7))[:,None], w*.95); r = np.where(w > .5, .8, r)
+        elif name == 'skin':                                                   # ink on both shoulders, under the sleeve
+            for S_, sx in (('R',-1),('L',1)): a, b_ = J['sh'+S_], J['el'+S_]; d = b_-a; L = np.linalg.norm(d); t = ((p-a)@d)/L/L; rr = p-(a+np.outer(t,d)); near = (np.linalg.norm(rr, axis=1) < .17)&(x*sx > a[0]*sx-.03)&(rr[:,0]*sx > -.02); n_ = np.sin(t*24+3.0*np.sin(y*26+z*10))+.6*np.sin(y*60+z*34); w = step(np.abs(n_), .55, .85)*step(-np.abs(t-(.42 if sx < 0 else .38)), -(.24 if sx < 0 else .16), -.10); c_ = mix(c_, H('#46525a'), w*near*.62)
+            k_ = HS*HEAD; X, Y, Z = (x-hd[0])/k_, (y-hd[1])/k_, (z-hd[2])/k_; ax = np.abs(X); hd_ = Z > -.075; n1 = fbm(p,60,3,5); n2 = noise(p*V(1,1,.6),420,7)
+            blush = np.exp(-((ax-.050)/.020)**2-((Z-.062)/.020)**2)*(Y < -.03)+.8*np.exp(-(X/.016)**2-((Z-.068)/.014)**2)*(Y < -.09)+.5*(ax > .078)*(Y > -.03)*(np.abs(Z-.09) < .035); c_ = mix(c_, c_*np.array([1.06,.72,.70]), np.clip(blush*.42,0,1)*hd_)
+            an = np.arctan2(ax, -(Y-.012)); ln = np.interp(an, [0,.18,.45,.70,.90,1.08,1.25,1.42,1.60,1.95,2.3,3.15], [.176,.179,.190,.186,.165,.125,.090,.084,.118,.074,.050,.040])   # clipped short, high at the temples
+            hr = step(Z-ln+.006*n1, -.004, .008)*hd_*(ax < .097); top_ = step(Z, .195, .235)*step(-Y, -.03, .06); hc = H('#2a201b')*(1+.35*n2+.12*n1)[:,None]; c_ = mix(c_, hc, hr*(.90-.16*top_)*np.clip(.88+.35*n2,0,1)); r = np.where(hr > .5, .85, r)
+            zb = np.interp(ax, [.012,.036,.060], [.1165,.1250,.1190]); bw = step(-np.abs(Z-zb-.0012*n1), -.0068, -.0036)*step(ax,.010,.017)*step(-ax,-.060,-.050)*(Y < -.03); c_ = mix(c_, H('#4a372b'), bw*.88*np.clip(.9+.5*n2,0,1))
+            dd = np.hypot(X/.0375, (Z-.0150)/.0305); f_ = (Y < -.040); ring = step(dd+.05*n1, .82, .92)*step(-dd+.05*n1, -1.24, -1.08); ch = step(-(np.hypot(X/.036, (Z+.012)/.026)), -1.12, -.90)*step(-Z, -.006, .000); bd = np.maximum(ring, ch)*f_*step(Z,-.045,-.030); bc = mix(H('#34291f')[None,:]*np.ones((len(x),1)), H('#a89a8c')[None,:]*np.ones((len(x),1)), np.clip(.30+.9*n2+.5*step(-Z,-.004,.022),0,1)*.40); c_ = mix(c_, bc, bd*.92*np.clip(.92+.35*n2,0,1)); r = np.where(bd > .5, .8, r)   # short, and some of it grey
+        if name in ('vest','skin'):                                            # the sleeves were cut off with scissors, straight
+            t = sleeve(p); bare = (t > .20)&(np.abs(x) > np.abs(J['shL'][0])+.012); cl = (np.abs(x) > .125)&(np.abs(x) < .46)&(t <= .20)&(z > 1.30)
+            if name == 'vest': c_ = mix(c_, H('#dba992'), bare*1.); r = np.where(bare, .5, r)
+            else: c_ = mix(c_, H('#121115'), cl*1.); r = np.where(cl, .85, r)
         return c_, r, m, e
     return J, sc, dressed(painter(pal, dirt=.03, feet=.06), art), 15500, 1536
 def coat(J):
     """What he wears when he presents the others: a long coat, and a top hat with goggles on it."""
-    sc = Sculpt(); hd = J['head']; c = J['chest']; h = J['hips']; q = lambda x,y,z: hd+V(x,y,z)*1.18; F = 'cloth'; tilt = (-7,0,0)
+    sc = Sculpt(); hd = J['head']; c = J['chest']; h = J['hips']; q = lambda x,y,z: hd+V(x,y,z)*1.02; F = 'cloth'; tilt = (-7,0,0)
     sc.cyl('felt', 'head', q(0,.004,.196), (.176,.196,.010), .006, R=tilt, r=.008); sc.cyl('felt', 'head', q(0,.018,.288), (.112,.122,.088), .012, R=tilt, r=.012); sc.ell('felt', 'head', q(0,.030,.372), (.118,.128,.012), .02, R=tilt); sc.cyl('silk', 'head', q(0,.008,.216), (.118,.128,.020), .003, R=tilt, r=.004)
     for x in (-1,1): sc.torus('brass', 'head', q(x*.046,-.112,.232), (.034,.034,1), .011, .003, R=(80,0,x*16)); sc.ell('glass', 'head', q(x*.046,-.110,.232), (.031,.010,.031), .002, R=(-8,0,x*16)); sc.cone('strap', 'head', q(x*.080,-.092,.230), q(x*.116,.012,.222), .012, k=.004)
     sc.cone('brass', 'head', q(-.012,-.120,.232), q(.012,-.120,.232), .007, k=.002)
     for S, x in (('L',1),('R',-1)):
-        a, e, w = J['sh'+S], J['el'+S], J['wr'+S]; sc.ell(F, [('chest',.5),('uarm'+S,.5)], a+V(-x*.015,.005,.02), (.160,.155,.150), .06); sc.cone(F, 'uarm'+S, a, e, .160, .128, .05); sc.cone(F, 'farm'+S, e, w-(w-e)*.10, .130, .098, .04); sc.cone('gold', 'farm'+S, w-(w-e)*.20, w-(w-e)*.13, .104, .101, .004)
+        a, e, w = J['sh'+S], J['el'+S], J['wr'+S]; sc.ell(F, [('chest',.5),('uarm'+S,.5)], a+V(-x*.015,.005,.02), (.132,.138,.134), .06); sc.cone(F, 'uarm'+S, a, e, .142, .132, .05); sc.cone(F, 'farm'+S, e, w-(w-e)*.10, .134, .090, .04); sc.cone('gold', 'farm'+S, w-(w-e)*.20, w-(w-e)*.13, .092, .089, .004)
         sc.cone('lapel', 'chest', c+V(x*.110,-.110,.285), c+V(x*.200,-.265,.06), .034, .062, .008, sq=(1,.40,1)); sc.cone('lapel', [('chest',.6),('spine',.4)], c+V(x*.200,-.265,.06), c+V(x*.262,-.255,-.16), .062, .024, .01, sq=(1,.40,1))
         for z0, z1, X_, Y_, r_, b_ in ((.17,-.12,.285,-.120,.120,'chest'),(-.12,-.34,.335,-.130,.100,'spine'),(-.34,-.60,.345,-.075,.095,'hips')): sc.cone(F, b_, c+V(x*X_,Y_,z0), c+V(x*(X_+.01),Y_+.03,z1), r_, r_*.95, .05)
         sc.cone(F, [('hips',.7),('thigh'+S,.3)], c+V(x*.330,.02,-.50), c+V(x*.345,.10,-.98), .110, .090, .05, sq=(1,1,1)); sc.cone(F, [('hips',.8),('thigh'+S,.2)], c+V(x*.17,.225,-.45), c+V(x*.19,.275,-1.02), .150, .125, .06, sq=(1,.5,1))
     for z, w, y, b_ in ((.14,.265,.150,'chest'),(-.06,.285,.200,'chest'),(-.26,.300,.225,'spine'),(-.45,.300,.235,'hips')): sc.ell(F, b_, c+V(0,y,z), (w,.085,.160), .07)
     sc.torus(F, [('chest',.7),('neck',.3)], c+V(0,.045,.262), (.150,.118,1), .045, .03, R=(-14,0,0)); sc.cut(c+V(0,-.36,-.30), (.235,.30,.62), .03, kind='box', r=.05)
+    for o in sc.P+sc.cuts:                                                      # cut close: he is broad, not round
+        if any(w in str(o.bone) for w in ('uarm','farm','head')): continue
+        if o.kind == 'cone': o.a = o.a*V(.82,.86,1); o.b = o.b*V(.82,.86,1); o.r1 *= .88; o.r2 *= .88
+        else: o.c = o.c*V(.82,.86,1); o.s = o.s*V(.86,.90,1)
     sc.folds = {F: cloth(.008,6), 'felt': lambda p,d: .0008*noise(p,140,3)}
     pal = dict(cloth=('#17161c','#0d0c11',.82,0,'weave'), felt=('#121116','#0a090d',.60,0,'x'), silk=('#7a1420','#560d16',.35,0,'x'), brass=('#c9984a','#8a6428',.26,1,'metal'), glass=('#152a30','#0a1518',.06,0,'x'), strap=('#4a3220','#2f1f13',.6,0,'leather'), gold=('#e8b650','#b07f2c',.28,1,'metal'), lapel=('#0b0a0e','#050507',.20,0,'x'))
     return sc, dressed(painter(pal, dirt=.03, feet=0), lambda name,p,g,c_,r,m,e: (c_,r,m,e)), 7000, 1024
@@ -154,11 +187,11 @@ def shared(rig, J, hero):
             u = (t+o)%1; y = (-.30+u/.6*.60) if u < .6 else (.30-(u-.6)/.4*.60); z = 0 if u < .6 else .13*sin(pi*(u-.6)/.4); P.feet(S,(J['an'+S][0]*1.15,J['an'+S][1]+y*k,J['an'+S][2]+z*k),(-14 if u < .1 else 0) if u < .45 else 24*sin(pi*min(1,(u-.45)/.4)))
         x = 1.0; P.chain('L','arm',(.42,-.45*a,-1),(.22,-.45-.5*max(0,a),-1+.3*max(0,a))); P.chain('R','arm',(-.42,.45*a,-1),(-.22,-.45-.5*max(0,-a),-1+.3*max(0,-a)))
     if hero:                                                                  # low and wide with open hands: the way you stand when you do sumo
-        def idle(P, t): b = abs(s2(t)); P.torso((.03*s2(t),-.04,(-.150-.018*b)*k),(16,0,8+3*s2(t)),(4,0,-2),(2,0,-2),(-8,0,-2),(-8,0,-2-2*s2(t))); low(P,J,k); hands(P,k,V(*G_R)+V(0,.02*s2(t),.03*b),V(*G_L)+V(0,-.02*s2(t),.03*b),dr=(.1,-.5,1),dl=(-.1,-.5,1))
+        def idle(P, t): b = abs(s2(t)); P.torso((.03*s2(t),-.02,(-.095-.018*b)*k),(6,0,8+3*s2(t)),(3,0,-2),(1,0,-2),(-4,0,-2),(-4,0,-2-2*s2(t))); low(P,J,k,wide=2.15); hands(P,k,V(*G_R)+V(0,.02*s2(t),.03*b),V(*G_L)+V(0,-.02*s2(t),.03*b),dr=(.1,-.5,1),dl=(-.1,-.5,1))
     def hurt(P, ph): u = K(ph,[(0,0.),(.18,1.),(.45,.7),(1,0.)]); P.torso((0,.16*u*k,-.055*k-.04*u),(7-22*u,0,14+18*u),(5-10*u,0,0),(4-10*u,0,12*u),(-6,0,0),(-4-22*u,14*u,20*u)); stand(P,J,k,dip=u); hands(P,k,V(*G_R)+V(-.22,.10,.06)*u,V(*G_L)+V(.24,.12,-.10)*u)
     action(rig,J,'idle',idle,1.1,16); action(rig,J,'walk',walk,1.02,20); action(rig,J,'hurt',hurt,.55,12,False)
 def griz(rig, J):
-    k = common(J); global G_R, G_L; keep = (G_R, G_L); G_R, G_L = (-.40,-.50,1.16), (.40,-.56,1.24); shared(rig, J, True)
+    k = common(J); global G_R, G_L; keep = (G_R, G_L); G_R, G_L = (-.30,-.46,1.16), (.30,-.52,1.24); shared(rig, J, True)
     def swing(P, ph, y0, y1, hr, hl=G_L, lean=10, step_=.34): u = K(ph,[(0,0.),(.20,-.35),(.42,1.),(.62,.9),(1,0.)]); yaw = K(ph,[(0,14.),(.22,y0),(.44,y1),(.62,y1*.9),(1,14.)]); P.torso((0,(-.34*max(u,0)+.08*min(u,0))*k*step_/.34,-.150*k-.03*max(u,0)),(7+lean*u,0,yaw*.4),(5+4*u,0,yaw*.3),(4+3*u,0,yaw*.35),(-6,0,-yaw*.4),(-4-6*u,0,-yaw*.45)); low(P,J,k,st=.13+.24*max(u,0),dip=max(u,0)); hands(P,k,hr,hl,dr=(.15,-.35,1),dl=(-.1,-.5,1))
     def deng(P, ph): swing(P,ph,46,-44,K(ph,[(0,G_R),(.22,(-.44,-.14,1.24)),(.36,(-.26,-.66,1.40)),(.44,(-.08,-.98,1.46)),(.62,(-.08,-.92,1.46)),(1,G_R)]))
     def lariat(P, ph): u = K(ph,[(0,0.),(.25,-.5),(.45,1.),(.65,1.),(1,0.)]); yaw = K(ph,[(0,14.),(.28,70.),(.50,-70.),(.66,-78.),(1,14.)]); P.torso((0,-.42*max(u,0)*k,-.06*k-.06*max(u,0)),(9+6*u,0,yaw*.45),(4,0,yaw*.3),(2,0,yaw*.3),(0,0,-yaw*.3),(-6,0,-yaw*.4)); stand(P,J,k,st=.16+.30*max(u,0),dip=max(u,0)); q = K(ph,[(0,(-.3,-.5,-.3)),(.28,(-1,.55,.12)),(.42,(-.75,-1,.16)),(.52,(.55,-1,.14)),(.66,(1,-.3,.05)),(1,(-.3,-.5,-.3))]); P.chain('R','arm',q,V(*q)+V(0,-.12,.02)); P.ik('L','arm',V(*K(ph,[(0,G_L),(.4,(.45,.05,1.15)),(1,G_L)]))*k,(1,.6,-.7))
@@ -206,8 +239,8 @@ def foe(rig, J):
 CARD = dict(grizzly=grizzly, kjell=kjell, berit=berit, vondt=vondt, toller=toller, kongen=kongen)
 if __name__ == '__main__':
     for name in sys.argv[1:] or CARD:
-        t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = 30; C.EYES.clear(); C.CARDS['v'] = False; C.SOFT['v'] = name in ('berit','grizzly'); globals()['head'] = C.head = C.face
-        J, sc, paint, tris, N = CARD[name](); paint.base.pal['lash'] = ('#120d0b','#0c0908',.6,0,'x'); enlarge(sc, J, 1.10); paint.base.eyes = [q.c for q in sc.P if sc.mats[q.mat] == 'eye']; paint.base.mouth = J['head']+V(0,-.09,.015); pts = np.array(list(J.values())); lo, hi = pts.min(0)-V(.32,.48,.06), pts.max(0)+V(.32,.46,.36); rig = build_rig(name+'_rig', J); parts = [(name, sc, paint, tris, N, .0062)]
+        t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = 30; C.EYES.clear(); C.CARDS['v'] = False; C.SOFT['v'] = name == 'berit'; globals()['head'] = C.head = C.face
+        J, sc, paint, tris, N = CARD[name](); paint.base.pal['lash'] = ('#120d0b','#0c0908',.9 if name == 'grizzly' else .6,0,'x'); enlarge(sc, J, HEAD if name == 'grizzly' else 1.10); paint.base.eyes = [q.c for q in sc.P if sc.mats[q.mat] == 'eye']; paint.base.mouth = J['head']+V(0,-.09,.015); pts = np.array(list(J.values())); lo, hi = pts.min(0)-V(.32,.48,.06), pts.max(0)+V(.32,.46,.36); rig = build_rig(name+'_rig', J); parts = [(name, sc, paint, tris, N, .0062)]
         if name == 'grizzly': q = coat(J); enlarge(q[0], J, 1.10) if 0 else None; parts.append(('coat', *q, .0085))
         for n, s, pt, tr, N_, vox in parts:
             v, t = mesh_from(s, lo, hi, vox); ob = bl_mesh(n, v, t); reduce_unwrap(ob, tr, face=(J['head']+(J['top']-J['head'])*.36, np.linalg.norm(J['top']-J['head'])*.72, 1.75) if n != 'coat' else None, spare=.35 if n != 'coat' else 1); em = bake(s, ob, N_, pt, f'{OUT}/{n}'); ob.data.materials.append(material(n, f'{OUT}/{n}', em, 1.4)); skin(ob, rig, s); print(n, len(ob.data.polygons), 'tris', flush=True)
