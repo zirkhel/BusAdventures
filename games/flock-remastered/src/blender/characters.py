@@ -90,6 +90,29 @@ def hand(sc, J, S, m='skin', s=1.0, fist=False, claw=0):
         if claw: sc.cone('nail', b, e, e + (e-k)*.45, .007*s, .002*s, .003)
     t = c + f*.036*s; sc.cone(m, b, t - u*.02*s, t + f*.022*s + u*.012*s, .0135*s, .012*s, .012); sc.cone(m, b, t + f*.022*s + u*.012*s, t + f*.02*s + u*.045*s, .012*s, .0095*s, .005)
 
+def wrap(sc, mat, ctrl, w=.02, th=.0075, tube=0, R=.32, lift=.004, bone='auto', ds=.021, skip=()):
+    """A strap that lies on whatever is under it, the whole way. ctrl: [(point inside, direction out)], followed in order; every step is pushed in from outside until it touches."""
+    body = Sculpt(); body.P, body.cuts, body.mats = [q for q in sc.P if sc.mats[q.mat] not in skip and q.bone != 'head'], list(sc.cuts), sc.mats
+    A = np.array([a for a, _ in ctrl], float); B = np.array([V(*b)/np.linalg.norm(b) for _, b in ctrl]); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(A+B*.12, axis=0), axis=1))]
+    def lay(t):
+        p = np.stack([np.interp(t, L, A[:,i]) for i in range(3)], 1); d = np.stack([np.interp(t, L, B[:,i]) for i in range(3)], 1); d /= np.linalg.norm(d, axis=1)[:,None]; r = np.full(len(t), float(R))
+        for _ in range(70): f = body.field(p+d*r[:,None]); r = np.where(f > lift, r-np.clip(f*.7, .0012, .03), r); r = np.maximum(r, 0)
+        return p+d*r[:,None]
+    q = lay(np.linspace(0, L[-1], max(8, int(L[-1]/.008)))); m = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]
+    for _ in range(3): q[1:-1] = .25*q[:-2]+.5*q[1:-1]+.25*q[2:]                      # it is pulled tight
+    n = max(4, int(m[-1]/ds)); u = np.linspace(0, m[-1], n); q = np.stack([np.interp(u, m, q[:,i]) for i in range(3)], 1)
+    if tube: [sc.cone(mat, bone, a, b, tube, k=.002) for a, b in zip(q, q[1:])]; return q
+    e = .004; g = np.stack([body.field(q+a)-body.field(q-a) for a in np.eye(3)*e], 1); g /= np.linalg.norm(g, axis=1)[:,None]+1e-9
+    for i in range(n):
+        t = q[min(i+1,n-1)]-q[max(i-1,0)]; t /= np.linalg.norm(t)+1e-9; o = g[i]-t*(g[i]@t); o /= np.linalg.norm(o)+1e-9
+        sc.P.append(Prim('box', sc.m(mat), bone, .006, c=q[i], s=V(w, th, ds*.95), R=np.stack([np.cross(o,t), o, t], 1), r=min(th*.7, .005)))
+    return q
+def sling(sc, mat, a, b, y=0, **k):
+    """All the way round: over the shoulder at a and down past the hip at b, both (x, z)."""
+    m = V((a[0]+b[0])/2, y, (a[1]+b[1])/2); u = V(a[0]-b[0], 0, a[1]-b[1]); u /= np.linalg.norm(u); h = np.hypot(a[0]-b[0], a[1]-b[1])/2-.02; T = np.linspace(0, 2*pi, 25); return wrap(sc, mat, [(m+u*h*np.cos(t), u*np.cos(t)*(.35 if abs(np.sin(t)) > .3 else 1)+V(0,-np.sin(t),0)) for t in T], **k)
+def packstraps(sc, mat, c, x, w=.02, d=.095, **k):
+    wrap(sc, mat, [(c+V(x*d*.95,0,.13),(0,1,.35)), (c+V(x*d,0,.15),(0,.15,1)), (c+V(x*d,0,.12),(0,-1,.6)), (c+V(x*d*1.05,0,.02),(0,-1,0)), (c+V(x*d*.95,0,-.09),(x*.45,-1,0)), (c+V(x*d*.6,0,-.13),(x,-.1,0)), (c+V(x*d*.7,0,-.12),(x*.4,1,0))], w=w, R=.24, **k)
+
 def hem(sc, z, tilt=0): sc.cut((0,0,z-.6), (1,1,.6), .006, R=(tilt,0,0), kind='box', r=.002)
 
 def torso(sc, J, m, r=1.0, belly=0, k=.05, chest=1.0, bust=0):
@@ -209,16 +232,7 @@ def hero():
         sc.box('coat', 'chest', c+V(x*.045,-.128,.2), (.03,.016,.06), .012, R=(-18,0,x*-24), r=.012)
     sc.torus('coat', [('chest',.6),('neck',.4)], c+V(0,.01,.235), (.094,.09,1), .03, .02, R=(-14,0,0)); sc.cone('tie', 'chest', c+V(0,-.128,.2), c+V(0,-.158,.05), .015, .022, .003, sq=(1,.5,1))
     sc.torus('belt', [('hips',.5),('spine',.5)], h+V(0,-.01,.045), (.178,.154,1), .02, .004); sc.box('gold', [('hips',.5),('spine',.5)], h+V(0,-.172,.045), (.036,.012,.028), .003, r=.007)
-    body = Sculpt(); body.P, body.cuts, body.mats = list(sc.P), list(sc.cuts), sc.mats                       # ticket bag on a strap
-    for i in range(22):
-        a = i/21
-        for sgn in (-1, 1):
-            q = V(-.13+.31*a, 0, 1.47-.45*a); yy = .30
-            for _ in range(40):
-                d = body.field(np.array([[q[0], sgn*yy, q[2]]]))[0]
-                if d < .004: break
-                yy -= max(d*.8, .002)
-            sc.box('strap', 'auto', (q[0], sgn*yy, q[2]), (.024,.009,.024), .008, R=(0,54,0), r=.006)
+    sling(sc, 'strap', (-.133,1.47), (.205,.955), w=.024)                                          # ticket bag on a strap, all the way over the shoulder
     sc.box('bag', [('hips',.7),('thighL',.3)], (.235,.0,.93), (.045,.11,.085), .008, r=.02); sc.box('bag', [('hips',.7),('thighL',.3)], (.262,.0,.965), (.03,.115,.045), .004, r=.015); sc.box('gold', [('hips',.7),('thighL',.3)], (.293,.0,.94), (.006,.02,.016), .002, r=.004)
     q = lambda x,y,z: hd+V(x,y,z)*1.12
     sc.ell('beard', 'head', q(0,-.055,.012), (.066,.052,.05), .02); sc.ell('beard', 'head', q(0,-.06,-.018), (.05,.038,.034), .025)
@@ -327,7 +341,7 @@ def brute():
     head(sc, J, s=1.1, jaw=1.45, open_=1.1, brow=1.6, nose=.9); torso(sc, J, 'shirt', 1.42, belly=2.1, chest=1.12, k=.07); c = J['chest']; hd = J['head']; h = J['hips']
     for S, x in (('L',1),('R',-1)):
         sc.ell('skin', [('chest',.5),('uarm'+S,.5)], J['sh'+S]+V(-x*.03,.02,.05), (.15,.13,.12), .05); arm(sc, J, S, 'skin', 'skin', 1.95, k=.04, rl=1.85); hand(sc, J, S, s=1.75, claw=.35); leg(sc, J, S, 'pants', 'boot', 1.62)
-        sc.cone('strap', 'chest', c+V(x*.12,-.21,.12), c+V(x*.14,-.02,.33), .026, k=.004, sq=(1,.6,1)); sc.cone('strap', [('chest',.5),('spine',.5)], c+V(x*.14,.0,.33), c+V(x*.07,.2,.02), .026, k=.004, sq=(1,.6,1)); sc.cone('strap', [('chest',.5),('spine',.5)], c+V(x*.12,-.21,.12), c+V(x*.115,-.265,-.06), .026, k=.004, sq=(1,.6,1))
+        wrap(sc, 'strap', [(c+V(x*.115,0,-.06),(0,-1,0)),(c+V(x*.125,0,.08),(0,-1,.1)),(c+V(x*.14,0,.16),(0,-1,.8)),(c+V(x*.145,.02,.18),(0,.1,1)),(c+V(x*.12,.02,.12),(0,1,.5)),(c+V(x*.06,.02,-.04),(0,1,0))], w=.030, th=.011, R=.50)
         sc.torus('iron', 'farm'+S, J['wr'+S]*.86+J['el'+S]*.14, (.078,.078,1), .017, .003, R=(0,x*45,0))
     sc.box('apron', [('spine',.8),('hips',.2)], c+V(0,-.262,-.17), (.17,.022,.17), .015, R=(8,0,0), r=.03); sc.torus('strap', 'hips', h+V(0,-.03,.05), (.24,.21,1), .026, .01)
     for i in range(6): sc.cone('stitch', 'spine', c+V(-.1+i*.034,-.293+.003*abs(i-3),-.13+i*.012), c+V(-.085+i*.034,-.293+.003*abs(i-3),-.08+i*.012), .006, k=.002)
@@ -379,7 +393,7 @@ def guard():
     for S, x in (('L',1),('R',-1)): arm(sc, J, S, 'uniform', 'uniform', 1.12, cuff='glove'); hand(sc, J, S, 'glove', 1.15, claw=0); leg(sc, J, S, 'pants', 'boot', 1.06); sc.ell('pad', 'shin'+S, J['kn'+S]+V(0,-.05,.0), (.055,.035,.075), .01); sc.ell('pad', [('chest',.4),('uarm'+S,.6)], J['sh'+S]+V(x*.02,0,.035), (.095,.09,.06), .012, R=(0,x*24,0))
     sc.ell('plate', 'chest', c+V(0,-.025,.06), (.195,.14,.17), .015); sc.box('plate', 'spine', c+V(0,-.02,-.14), (.15,.13,.06), .02, r=.04); [sc.box('pouch', 'spine', c+V(x,-.15,-.17), (.035,.025,.04), .004, r=.01) for x in (-.09,0,.09)]
     sc.torus('belt', 'hips', J['hips']+V(0,-.005,.05), (.16,.128,1), .022, .004)
-    for x in (-1,1): sc.ell('helmet', 'head', q(x*.1,.01,.075), (.018,.045,.05), .01)
+    for x in (-1,1): sc.ell('helmet', 'head', q(x*.092,.01,.085), (.018,.045,.05), .02)
     sc.cone('strap', 'head', q(-.07,-.05,.0), q(.07,-.05,.0), .008, k=.004)
     bite(sc, 'uarmR', on(J,'shR','elR',.55,(-.05,-.05,0)), .036, (-.6,-1,0)); bite(sc, 'thighL', on(J,'hpL','knL',.55,(0,-.075,0)), .042)
     sc.folds = {'uniform': cloth(.0065, 9), 'pants': cloth(.0075, 10, seed=5), 'skin': fleshy(.0025, .0012)}
@@ -501,7 +515,7 @@ def raincoat():
     sc.ell('hair', 'head', hd+V(0,-.0,.172), (.09,.094,.066), .006)
     for x in (-1,1): sc.cone('hair', 'head', hd+V(x*.06,-.065,.155), hd+V(x*.072,-.055,.0), .02, .012, .012)
     sc.box('pack', 'chest', c+V(0,.165,.02), (.125,.065,.16), .02, r=.045); sc.box('pack', 'chest', c+V(0,.228,-.045), (.09,.03,.07), .01, r=.025); sc.cone('strap', 'chest', c+V(-.05,.17,.185), c+V(.05,.17,.185), .012, k=.004)
-    for x in (-1,1): sc.cone('strap', 'chest', c+V(x*.085,.08,.19), c+V(x*.085,-.115,.1), .019, k=.006, sq=(1,.6,1)); sc.cone('strap', 'chest', c+V(x*.085,-.115,.1), c+V(x*.12,-.05,-.08), .019, k=.006, sq=(1,.6,1))
+    for x in (-1,1): packstraps(sc, 'strap', c, x, w=.017, d=.088)
     for i in range(4): sc.ell('btn', 'chest' if i<2 else 'spine', c+V(0,-.122+.004*i,.1-i*.08), (.011,.006,.011), .002)
     sc.folds = {'coat': cloth(.0055, 8), 'jeans': cloth(.006, 11), 'pack': cloth(.004, 9), 'skin': fleshy(.001), 'hair': lambda p,d: .003*noise(p*V(1,1,.2), 95, 2)}
     pal = dict(SKINH, skin=('#d9a98a','#c08a6c',.6,0,'skin'), coat=('#e8b524','#c9931a',.32,0,'x'), jeans=('#34445c','#263347',.9,0,'weave'), wellies=('#2f6b55','#224f40',.35,0,'x'), hair=('#7a4326','#552c18',.8,0,'hair'), pack=('#a03a34','#7c2a27',.85,0,'weave'), strap=('#2c2a2c','#1f1d1f',.8,0,'weave'), btn=('#3a2f20','#2a2218',.4,0,'x'))
@@ -526,8 +540,8 @@ def nurse():
     hem(sc, .80); sc.cut(c+V(0,-.18,-.12), (.045,.12,.42), .01); torso(sc, J, 'scrub', .97, bust=1); head(sc, J, s=1.05, jaw=.88, nose=.9, brow=.75, hairy='hair')
     for S, x in (('L',1),('R',-1)): arm(sc, J, S, 'cardi', 'cardi', 1.0, bare=.55); hand(sc, J, S, s=.95); leg(sc, J, S, 'scrub', 'shoe', .95, flare=.012)
     sc.ell('hair', 'head', hd+V(0,.034,.152), (.096,.094,.092), .01); sc.ell('hair', 'head', hd+V(0,.105,.2), (.052,.05,.05), .015)
-    sc.torus('tube', [('chest',.7),('neck',.3)], c+V(0,-.015,.2), (.082,.085,1), .0085, .002, R=(-20,0,0)); sc.cone('tube', 'chest', c+V(.05,-.095,.165), c+V(.045,-.145,.03), .007, k=.002); sc.cyl('steel', 'chest', c+V(.045,-.152,.02), (.02,.02,.007), .002, R=(90,0,0))
-    sc.box('bag', [('hips',.6),('thighL',.4)], (.215,.02,.9), (.045,.09,.075), .01, r=.02); sc.box('heart', [('hips',.6),('thighL',.4)], (.262,.02,.9), (.006,.028,.028), .002, R=(45,0,0), r=.004); sc.cone('bag', 'chest', c+V(-.11,.09,.2), c+V(.15,.12,-.2), .014, k=.004); sc.cone('bag', 'chest', c+V(-.11,-.05,.21), c+V(.15,-.12,-.18), .014, k=.004)
+    q = wrap(sc, 'tube', [(c+V(.052,0,.03),(0,-1,0)),(c+V(.060,0,.15),(.2,-1,.5)),(c+V(.066,.03,.17),(.8,.1,1)),(c+V(0,.05,.17),(0,1,.9)),(c+V(-.066,.03,.17),(-.8,.1,1)),(c+V(-.060,0,.15),(-.2,-1,.5)),(c+V(-.045,0,.0),(0,-1,0))], tube=.0062, lift=.0105); sc.cyl('steel', 'chest', q[0]+V(0,-.006,-.012), (.020,.020,.007), .002, R=(90,0,0)); [sc.cone('steel', 'chest', q[-1], q[-1]+V(a,-.004,-.035), .0045, k=.002) for a in (-.014,.014)]
+    sc.box('bag', [('hips',.6),('thighL',.4)], (.215,.02,.9), (.045,.09,.075), .01, r=.02); sc.box('heart', [('hips',.6),('thighL',.4)], (.262,.02,.9), (.006,.028,.028), .002, R=(45,0,0), r=.004); sling(sc, 'bag', (-.108,c[2]+.13), (.185,.93), w=.014, th=.006)
     sc.folds = {'scrub': cloth(.006, 9), 'cardi': cloth(.005, 14), 'skin': fleshy(.001), 'hair': lambda p,d: .004*noise(p*V(1,.4,1), 80, 2)}
     pal = dict(SKINH, skin=('#7d5138','#643e2a',.58,0,'skin'), scrub=('#3e8f8c','#2f716f',.9,0,'weave'), cardi=('#d8d0c0','#b7ae9c',.92,0,'weave'), shoe=('#e4e0d6','#bab6aa',.7,0,'x'), hair=('#1f1815','#120d0b',.8,0,'hair'), tube=('#23262a','#17191c',.4,0,'x'), steel=('#c8ccd0','#9a9ea4',.25,1,'metal'), bag=('#b7332f','#8f2522',.7,0,'weave'), heart=('#f2ece0','#ddd5c5',.7,0,'x'))
     return J, sc, painter(pal, dirt=.16, feet=.2), 7500, 1024
@@ -537,7 +551,7 @@ def butcher():
     J = joints(1.03, 1.24); sc = Sculpt(); torso(sc, J, 'shirt', 1.24, belly=1.25, chest=1.05); c = J['chest']; hd = J['head']; h = J['hips']; seat(sc, J, 'pants', 1.24); head(sc, J, s=1.1, jaw=1.25, nose=1.1, brow=1.15, hairy='hair')
     for S, x in (('L',1),('R',-1)):
         arm(sc, J, S, 'shirt', 'shirt', 1.32, bare=.18, rl=1.45); hand(sc, J, S, s=1.2, fist=True); leg(sc, J, S, 'pants', 'boot', 1.2)
-        sc.cone('strap', 'chest', c+V(x*.10,-.165,.17), c+V(x*.09,.14,.23), .026, k=.004, sq=(1,.6,1)); sc.cone('strap', [('chest',.5),('spine',.5)], c+V(x*.10,.150,.2), c+V(-x*.13,.178,-.13), .028, k=.004, sq=(1,.6,1))       # crossed at the back
+        wrap(sc, 'strap', [(c+V(x*.10,0,.02),(0,-1,0)),(c+V(x*.10,0,.13),(0,-1,.5)),(c+V(x*.10,0,.15),(0,.1,1)),(c+V(x*.07,0,.12),(0,1,.4)),(c+V(-x*.13,0,-.14),(-x*.3,1,0))], w=.024)       # crossed at the back
     sc.box('apron', [('spine',.6),('hips',.4)], c+V(0,-.215,-.19), (.17,.02,.25), .02, R=(5,0,0), r=.03); sc.cone('apron', [('hips',.6),('thighL',.2),('thighR',.2)], h+V(0,-.10,-.06), h+V(0,-.12,-.36), .16, .19, .03, sq=(1,.45,1))
     sc.torus('strap', [('hips',.5),('spine',.5)], h+V(0,-.02,.06), (.205,.185,1), .022, .006); sc.box('strap', [('hips',.5),('spine',.5)], h+V(0,.175,.055), (.05,.02,.028), .006, r=.01); [sc.cone('strap', 'hips', h+V(x*.02,.18,.04), h+V(x*.05,.185,-.10), .012, k=.003) for x in (-1,1)]
     q = lambda x,y,z: hd+V(x,y,z)*1.1; sc.ell('hair', 'head', q(0,.03,.09), (.094,.09,.075), .01); sc.cyl('hat', 'head', q(0,.012,.205), (.105,.115,.045), .006, R=(-5,0,0), r=.012); sc.torus('band', 'head', q(0,.012,.168), (.104,.114,1), .012, .003, R=(-5,0,0))
@@ -619,7 +633,7 @@ def tourist():
         a, e, w = J['sh'+S], J['el'+S], J['wr'+S]; sc.cone('skin', 'uarm'+S, a, e, .052, .044, .01); sc.cone('skin', 'farm'+S, e, w, .044, .030, .01); sc.cone('shirt', 'uarm'+S, a, a*.42+e*.58, .078, .074, .03); hand(sc, J, S, s=1.03, fist=True)
         p, k, n, t = J['hp'+S], J['kn'+S], J['an'+S], J['to'+S]; sc.cone('shorts', 'thigh'+S, p+V(0,0,-.02), p*.22+k*.78, .094, .088, .03); sc.cone('skin', 'thigh'+S, p, k, .066, .050, .01); sc.cone('skin', 'shin'+S, k, n, .049, .036, .012); sc.ell('skin', 'shin'+S, k*.62+n*.38+V(0,.018,0), (.046,.048,.085), .02)
         sc.cone('sock', 'shin'+S, n+V(0,.004,.0), n*.55+k*.45, .042, .050, .006); sc.cone('sock', 'foot'+S, n+V(0,.02,-.035), t, .040, .035, .02); sc.box('sole', 'foot'+S, ((n[0]+t[0])/2, (n[1]+t[1])/2+.005, .012), (.045,.118,.011), .006, r=.008); [sc.torus('sandal', 'foot'+S, n*(1-u)+t*u+V(0,.02,-.022), (.045,.040,1), .010, .003, R=(78,0,0)) for u in (.30,.78)]
-        sc.cone('strap', 'chest', c+V(x*.090,.09,.21), c+V(x*.095,-.160,.08), .020, k=.004, sq=(1,.6,1)); sc.cone('strap', 'chest', c+V(x*.095,-.160,.08), c+V(x*.14,-.05,-.13), .020, k=.004, sq=(1,.6,1))
+        packstraps(sc, 'strap', c, x, w=.018)
     sc.box('pack', 'chest', c+V(0,.190,-.01), (.120,.070,.155), .015, r=.045); sc.box('pack', 'chest', c+V(0,.262,-.05), (.085,.024,.075), .010, r=.025); sc.cone('map', 'chest', c+V(.05,.205,.10), c+V(.085,.215,.285), .024, k=.002); sc.cone('steel', 'chest', c+V(-.142,.185,-.11), c+V(-.142,.185,.05), .033, k=.003); sc.cone('strap', 'chest', c+V(-.142,.185,.05), c+V(-.142,.185,.085), .020, k=.002)
     q = lambda x,y,z: hd+V(x,y,z)*1.06; sc.ell('hair', 'head', q(0,.034,.09), (.091,.088,.08), .01); sc.ell('hat', 'head', q(0,.010,.190), (.100,.110,.072), .012); sc.cyl('hat', 'head', q(0,.004,.166), (.150,.160,.009), .014, R=(-5,0,0), r=.008); sc.torus('band', 'head', q(0,.009,.186), (.108,.118,1), .012, .003); sc.torus('strap', [('neck',.4),('chest',.6)], c+V(0,-.01,.215), (.088,.098,1), .009, .003, R=(-14,0,0))
     sc.folds = {'shirt': cloth(.006, 9), 'shorts': cloth(.0065, 10), 'pack': cloth(.004, 9), 'skin': fleshy(.0012), 'hat': cloth(.004, 14), 'sock': lambda p,d: .0016*np.sin(p[:,2]*420), 'hair': lambda p,d: .003*noise(p, 95, 2)}
@@ -634,7 +648,7 @@ def ronin():
     for S, x in (('L',1),('R',-1)):
         arm(sc, J, S, 'haori', 'wrap', 1.0); sc.cone('haori', 'farm'+S, J['el'+S], J['el'+S]*.45+J['wr'+S]*.55, .062, .098, .015); hand(sc, J, S, s=.96, fist=True)
         leg(sc, J, S, 'hakama', 'boot', .98, flare=.018); sc.cone('boot', 'shin'+S, J['an'+S]+V(0,0,.04), J['an'+S]+V(0,0,.16), .052, .056, .008)
-        sc.cone('trim', 'chest', c+V(x*.035,-.125,.19), c+V(x*.055,-.135,-.12), .016, k=.004, sq=(1,.6,1))
+        wrap(sc, 'trim', [(c+V(x*.060,0,.17),(x*.2,-1,.7)),(c+V(x*.046,0,.06),(0,-1,0)),(c+V(x*.050,0,-.16),(0,-1,0))], w=.013, th=.006)
     seat(sc, J, 'hakama', 1.02); sc.cone('hakama', 'hips', h+V(0,-.02,.05), h+V(0,-.015,-.12), .118, .115, .02)
     sc.torus('sash', [('hips',.4),('spine',.6)], h+V(0,0,.10), (.150,.122,1), .040, .008); sc.ell('sash', [('hips',.4),('spine',.6)], h+V(0,.165,.10), (.05,.03,.04), .008)
     for x, l in ((-.05,.36),(.045,.29)): sc.cone('sash', [('hips',.7),('thighR' if x < 0 else 'thighL',.3)], h+V(x*.5,.175,.09), h+V(x*1.5,.205,.09-l), .026, .034, .006, sq=(1,.35,1))
@@ -654,7 +668,7 @@ def prepper():
     hem(sc, .79); head(sc, J, s=1.07, nose=1.15, brow=1.15, hairy='beard')
     for S, x in (('L',1),('R',-1)):
         arm(sc, J, S, 'parka', 'parka', 1.14, cuff='tape'); hand(sc, J, S, 'glove', s=1.06, fist=True); leg(sc, J, S, 'cargo', 'boot', 1.06); sc.box('cargo', 'thigh'+S, J['hips']+V(x*.185,-.0,-.24), (.028,.055,.07), .008, r=.014); sc.torus('tape', 'shin'+S, J['an'+S]+V(0,0,.17), (.064,.064,1), .012, .003)
-        sc.cone('strap', 'chest', c+V(x*.092,.09,.215), c+V(x*.095,-.150,.10), .022, k=.005, sq=(1,.6,1)); sc.cone('strap', 'chest', c+V(x*.095,-.150,.10), c+V(x*.14,-.05,-.13), .022, k=.005, sq=(1,.6,1))
+        packstraps(sc, 'strap', c, x, w=.021)
     # everything he owns, on his back: the pack, the bed roll on top, a pot, a water can, an axe handle
     sc.box('pack', 'chest', c+V(0,.225,-.02), (.165,.095,.215), .02, r=.05); sc.box('pack', 'chest', c+V(0,.325,-.085), (.115,.035,.10), .012, r=.03); sc.box('flap', 'chest', c+V(0,.232,.175), (.170,.104,.035), .008, r=.03)
     for x in (-1,1): sc.box('strap', 'chest', c+V(x*.075,.338,.07), (.012,.008,.125), .003, r=.004); sc.box('pack', 'chest', c+V(x*.195,.225,-.09), (.04,.065,.09), .012, r=.025)
@@ -678,7 +692,7 @@ def ninja():
         for i in range(5): u = .28+.15*i; sc.torus('wrap', 'shin'+S, k*(1-u)+n*u+V(0,.004,0), (.060-.012*u,.062-.012*u,1), .011, .005, R=(7*(-1)**i,5*(-1)**i,0))
         sc.box('plate', 'farm'+S, e*.45+w*.55+V(x*.012,.044,.008), (.030,.010,.074), .004, R=(-4,0,0), r=.008); sc.box('plate', 'shin'+S, k*.62+n*.38+V(0,-.058,0), (.034,.010,.085), .004, r=.009)
         for i in range(3): sc.box('plate', 'uarm'+S, J['sh'+S]+V(x*(.030+.016*i),.004,.040-.044*i), (.052,.064,.012), .005, R=(0,x*(26+13*i),0), r=.010)
-        sc.cone('strap', 'chest', c+V(x*.10,-.12,.20), c+V(-x*.12,-.150,-.12), .015, k=.004, sq=(1,.6,1)); sc.cone('strap', 'chest', c+V(x*.10,.10,.20), c+V(-x*.12,.140,-.12), .015, k=.004, sq=(1,.6,1))
+        wrap(sc, 'strap', [(c+V(-x*.12,0,-.13),(-x*.2,-1,0)),(c+V(x*.09,0,.10),(0,-1,.4)),(c+V(x*.105,0,.14),(0,0,1)),(c+V(x*.09,0,.10),(0,1,.4)),(c+V(-x*.12,0,-.13),(-x*.2,1,0))], w=.014, th=.006)
     q = lambda x,y,z: hd+V(x,y,z)*1.04
     sc.ell('hood', 'head', q(0,.012,.158), (.103,.117,.099), .012); sc.ell('hood', 'head', q(0,.036,.110), (.100,.098,.110), .012); sc.ell('hood', 'head', q(0,.034,.035), (.092,.092,.10), .02); [sc.cone('hood', 'head', q(0,-.103,.146), q(x*.050,-.086,.139), .0125, .0135, .010) for x in (-1,1)]; [sc.cone('hood', 'head', q(x*.050,-.086,.139), q(x*.092,-.020,.110), .0135, .020, .012) for x in (-1,1)]          # over the brow
     sc.ell('mask', 'head', q(0,-.030,.012), (.082,.092,.066), .014); sc.cone('mask', 'head', q(0,-.108,.060), q(0,-.100,-.01), .024, .032, .02); [sc.cone('mask', 'head', q(x*.018,-.106,.054), q(x*.084,-.028,.060), .021, .024, .014) for x in (-1,1)]     # and over the nose: only the eyes are left

@@ -99,3 +99,12 @@ The library has a fourth shelf, `PLACES`: the five stops, the safe zone and the 
 With a chance of `BOSS_P` (30 per cent a visit) somebody stands at the end of the street: THE RINGMASTER (`ringmaster`) at the funfair, THE BELL RINGER (`bellringer`) by the church. Their moves are in `KINDS` in logic.js; charging and being hit are shared with the Dispatcher. The bell's wave is `S.wave`; standing in it leaves the driver numb for `TOLL.numb` ms. Beating one gives `PRIZE` points, a full BACKUP and a minigun in the first crate of the next place (`S.prize`). `?boss=1` together with `?place=` makes them turn up every time. Figures: `characters.py ringmaster bellringer`, then `slim.py`. Their gear (`n_*`) is in `nightshift.py`.
 
 The funfair's big pieces (carousel horse, teddy, bumper cars, coaster car, skull, clown gate) are sculpted and baked in `src/blender/fair.py`; run it first (`python3 fair.py [names]`), then `nightshift.py` (which also draws the `fairart` atlas: screens, posters, mirrors, scrollwork), then `slim.py night_raw.glb` and `pack.cjs`.
+
+## The heads
+
+Everybody's head started as MakeHuman's base head (`src/blender/base_head.npz`, CC0, taken out of the MPFB repository by `base_head.py`) and was bent, painted and given hair here. MakeHuman itself is not needed.
+`recipes.py` says who has which face: age, build, shapes by MakeHuman's names, eyes, skin, beard, wounds, and where the hat sits. `heads.py` makes the head, takes the old one off the sculpt in `characters.py`, and writes one mesh with one material and one atlas (1024x1408, hair is alpha-tested). The dead keep the red and blue marks in the roughness picture that `dead.js` dyes by.
+`FLOCK_WORK=<scratch> python3 heads.py nurse walker` then `pack.cjs $FLOCK_WORK/h_nurse.glb assets/nurse.glb`. Other clothes (`walker_1.webp` and so on) land in the scratch folder. The driver has his own file, `driver.py`. `characters.py` alone still makes the old heads.
+Keep a zombie under 9000 triangles; there can be many.
+Faces in the game: `mug()` for the driver (shout, grin, blink), `faces()` for the passengers (blink, fear when one of the dead is near, smile when home). Zombies' jaws are still `dead.js`.
+Cards: `portrait.py` grows the same hair strand by strand on the same head. `wrap()`, `sling()` and `packstraps()` in `characters.py` lay a strap on whatever is under it, all the way round.

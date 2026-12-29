@@ -6,6 +6,7 @@ from math import sin, cos, pi, radians
 from mathutils import Vector, Matrix, Quaternion, Euler
 import characters as C, animate as AN, idles as ID, rig as RG
 from characters import *
+import heads as HD; from scipy.spatial import cKDTree
 W_ = int(os.environ.get('SIZE', 640)); SPP = int(os.environ.get('SAMPLES', 96)); RAW = f'{OUT}/world_raw.glb'
 FIX = Matrix.Rotation(-pi/2, 4, 'X')                                      # blender's prop axes as the game sees them
 lin = lambda c: np.where(c <= .04045, c/12.92, ((np.clip(c,0,1)+.055)/1.055)**2.4)
@@ -21,7 +22,7 @@ def strands(sc, paint, p, t, D, J, rig, name):
         w = (D[t] == k).all(1)*(a[:,2] > J['neck'][2]-.35); area = (ar*w).sum()/2
         if area < 2e-5: continue
         n = int(min(34000, area*1.5e6)); i = rng.choice(len(t), n, p=ar*w/(ar*w).sum()); u, v = rng.random(n), rng.random(n); fl = u+v > 1; u[fl], v[fl] = 1-u[fl], 1-v[fl]; root = a[i]+(b-a)[i]*u[:,None]+(c-a)[i]*v[:,None]; N = nn[i]
-        rel = (root-J['head'])/f; brow = (np.abs(rel[:,2]-.140) < .022)*(rel[:,1] < -.055)*(name != 'raincoat'); beard = rel[:,2] < .075; L = np.where(brow, .010, np.where(beard*(rel[:,1] < .0), .030 if name not in ('cop','tourist','bouncer') else .006, np.where((rel[:,1] < -.045)*(rel[:,2] < .20), .020, .052)))*f*rng.uniform(.6,1.25,n)
+        rel = (root-J['head'])/f; brow = (np.abs(rel[:,2]-.140) < .022)*(rel[:,1] < -.055)*(name not in HD.FACES_); beard = rel[:,2] < .075; L = np.where(brow, .010, np.where(beard*(rel[:,1] < .0), .030 if name not in ('cop','tourist','bouncer') else .006, np.where((rel[:,1] < -.045)*(rel[:,2] < .20), .020, .052)))*f*rng.uniform(.6,1.25,n)
         down = np.tile(V(0,.0,-1.), (n,1)); top = rel[:,2] > .185; down[top] = V(0,.9,-.25); down[brow] = np.stack([np.sign(rel[brow,0])*1., np.zeros(brow.sum()), np.full(brow.sum(), .25)], 1)
         if name == 'punk' : down = np.tile(V(0,.1,1.), (n,1))
         clump = np.stack([noise(root, 55, 3), noise(root, 55, 4), noise(root, 55, 5)], 1)*.45; d = down+clump; d -= N*(d*N).sum(1, keepdims=True); d /= np.linalg.norm(d, axis=1, keepdims=True)+1e-9; K = 8; rn = rng.random(n); pos = np.zeros((n,K,3)); cur = root-N*.0008; lift = np.where(brow, .30, np.where(beard, .16, .05))[:,None]
@@ -31,6 +32,46 @@ def strands(sc, paint, p, t, D, J, rig, name):
                 fd = sc.field(cur); g = np.stack([sc.field(cur+e)-sc.field(cur-e) for e in np.eye(3)*.003], 1); g /= np.linalg.norm(g, axis=1, keepdims=True)+1e-9; want = np.where(brow, .0016, np.where(beard, .0045, .0035))*(h+1)/K*(.5+rn); cur = cur+g*np.clip(want-fd, -.012, .012)[:,None]
         M = np.array(X_); pw = pos.reshape(-1,3)@M[:3,:3].T+M[:3,3]; hc = bpy.data.hair_curves.new('h'); hc.add_curves([K]*n); hc.position_data.foreach_set('vector', pw.astype(np.float32).ravel()); rad = hc.attributes.get('radius') or hc.attributes.new('radius','FLOAT','POINT'); rad.data.foreach_set('value', np.tile(np.linspace(1,.25,K)*.00042*f, n).astype(np.float32))
         o = bpy.data.objects.new('hair', hc); bpy.context.collection.objects.link(o); m = bpy.data.materials.new('hair'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); hb = nt.nodes.new('ShaderNodeBsdfHairPrincipled'); hb.parametrization = 'COLOR'; hb.inputs['Color'].default_value = (*lin((H(q[0])*.5+H(q[1])*.5)*.72),1); hb.inputs['Roughness'].default_value = .32; hb.inputs['Radial Roughness'].default_value = .45; ou = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(hb.outputs[0], ou.inputs[0]); hc.materials.append(m); o['turn'] = 1
+def coats(h, eye, X_):
+    """The hair of the new heads: every coat the game wears as a shell is grown here, strand by strand, out of the face."""
+    rng = np.random.default_rng(5); T = cKDTree(h.v3); M = np.array(X_); tr = np.array([t for f in h.f1 for t in ((f[0],f[1],f[2]),(f[0],f[2],f[3]))]); v = h.v1; a, b, c = v[tr[:,0]], v[tr[:,1]], v[tr[:,2]]; ar = np.linalg.norm(np.cross(b-a,c-a), axis=1)/2; k = h.k; K = 9
+    todo = h.coats()
+    if h.r['scalp'] == 'buzz' or (h.r['scalp'] == 'bald' and h.name == 'bouncer'): todo.append(('fuzz', h.scalp(h.v1, h.x1['ears']), None, None))
+    if h.r['stub']: todo.append(('stub', h.beardy(h.v1, h.x1['lips'], 'full'), None, None))
+    if h.r['brow'] and not h.r.get('browfur',1): todo.append(('brows', h.browm(h.v1), None, None))
+    for nm, m, th, dn in todo:
+        w = np.clip(m[tr].mean(1)*1.15-.12,0,1)*ar
+        if w.sum() < 1e-7: continue
+        n = int(min(60000, w.sum()*dict(hair=5.2e6,beard=5.5e6,brows=5e6,fuzz=2.2e6,stub=2.4e6)[nm]*(.5 if h.dead else 1))); i = rng.choice(len(tr), n, p=w/w.sum()); u, q = rng.random(n), rng.random(n); f = u+q > 1; u[f], q[f] = 1-u[f], 1-q[f]; P = a[i]+(b-a)[i]*u[:,None]+(c-a)[i]*q[:,None]; g = np.array(m)[tr[i]].mean(1)
+        def surf(x): d, j = T.query(x); N = h.n3[j]; return ((x-h.v3[j])*N).sum(1), N
+        _, N = surf(P); cl = np.stack([noise(P/k,60,s) for s in (3,4,5)],1)*.45+np.stack([noise(P/k,260,s) for s in (6,7,8)],1)*.30; z = P[:,2]/h.top; down = np.tile(V(0,.15,-1.),(n,1)); rad = .00036*k
+        if nm == 'hair': L = (.010+.016*h.r.get('hlen',1.))*(.65+.35*g); up = z > .55; down[up] = V(0,-.9,.05) if h.name in ('raincoat','ronin') else V(.35,.9,.1); want = .0052*h.r.get('hlen',1.)*np.ones(n)
+        elif nm == 'beard': L = np.clip(th(P)*1.6+(dn(P) if callable(dn) else 0)*1.15,.006,.075)*(.55+.45*g); want = np.minimum(th(P)*k,.014); down = np.stack([-P[:,0]*3*(h.r['beard'] != 'moustache')+np.sign(P[:,0])*.9*(h.r['beard'] == 'moustache'),np.full(n,-.12),np.full(n,-1.)],1)
+        elif nm == 'brows': L = np.full(n,.0085 if h.r.get('browfur',1) else .0060); want = np.full(n,.0011); down = np.stack([np.sign(P[:,0]),np.zeros(n),np.full(n,.30)],1); rad *= .85
+        else: L = np.full(n,.0022 if nm == 'stub' else .0032); want = np.full(n,.0016); rad *= .7
+        if h.r.get('curl') and nm == 'hair': cl = np.stack([noise(P/k,230,s) for s in (3,4,5)],1)*1.6; L = L*.75
+        L = L*k*rng.uniform(.6,1.2,n); d = down+cl; d -= N*(d*N).sum(1)[:,None]; d /= np.linalg.norm(d,axis=1)[:,None]+1e-9; cur = P-N*.0006*k; pos = np.zeros((n,K,3)); rn = rng.random(n)
+        for s in range(K):
+            pos[:,s] = cur; e = d+N*(.55*(1-s/K)-.05 if nm != 'fuzz' else .8)[:,None]*1. if False else d+N*((.55 if nm in ('hair','beard') else .9 if nm in ('fuzz','stub') else .30)*(1-s/K))+V(0,0,-.30 if nm == 'beard' else -.08)*s/K
+            if h.r.get('curl') and nm == 'hair': e = e+np.stack([np.sin(s*1.5+rn*40),np.cos(s*1.5+rn*40),np.sin(s*1.1+rn*30)],1)*.9
+            e /= np.linalg.norm(e,axis=1)[:,None]; cur = cur+e*(L/(K-1))[:,None]
+            if nm not in ('fuzz','stub'): dist, N2 = surf(cur); aim = want*k*min(1,(s+1)/K*2.2)*(.35+.9*rn); cur = cur+N2*np.clip(aim-dist,-.004,.012)[:,None]*(1 if nm != 'beard' else (dist < aim))[..., None] if nm == 'beard' else cur+N2*np.clip(aim-dist,-.006,.012)[:,None]
+        pw = (pos.reshape(-1,3)+eye)@M[:3,:3].T+M[:3,3]; cs = [H(x) for x in (h.r['hair'] if nm != 'brows' else (h.r.get('browc',h.r['hair'][0]),)*3)]; pick = rng.random(n); gr = h.r.get('greyness',.35)
+        for t, (lo, hi) in enumerate(((0,.5),(.5,1-.3*gr),(1-.3*gr,1.01))):                        # not two hairs the same
+            s = (pick >= lo)&(pick < hi); q = int(s.sum())
+            if not q: continue
+            hc = bpy.data.hair_curves.new('h'); hc.add_curves([K]*q); hc.position_data.foreach_set('vector', pw.reshape(n,K,3)[s].astype(np.float32).ravel()); at = hc.attributes.get('radius') or hc.attributes.new('radius','FLOAT','POINT'); at.data.foreach_set('value', np.tile(np.linspace(1,.3,K)*rad,q).astype(np.float32)); o = bpy.data.objects.new('hair',hc); bpy.context.collection.objects.link(o); m_ = bpy.data.materials.new('hair'); m_.use_nodes = True; nt = m_.node_tree; nt.nodes.clear(); hb = nt.nodes.new('ShaderNodeBsdfHairPrincipled'); hb.parametrization = 'COLOR'; hb.inputs['Color'].default_value = (*lin(np.clip(cs[t]*.62,0,1)),1); hb.inputs['Roughness'].default_value = .34; hb.inputs['Radial Roughness'].default_value = .5; ou = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(hb.outputs[0],ou.inputs[0]); o.data.materials.append(m_)
+def new_head(name, h, eye, rig, mat):
+    """The same face as in the game, with every wrinkle as real shape."""
+    P = h.v3+h.n3*h.detail(h.v3)[:,None]; tr = np.array([t for f in h.f3 for t in ((f[0],f[1],f[2]),(f[0],f[2],f[3]))]); fn = np.cross(P[tr[:,1]]-P[tr[:,0]],P[tr[:,2]]-P[tr[:,0]]); N = np.zeros_like(P); [np.add.at(N,tr[:,i],fn) for i in range(3)]; N /= np.linalg.norm(N,axis=1)[:,None]+1e-12
+    def ob_(n, p, t, col, ro, coat, kin):
+        o = bl_mesh(n, p+eye, t); me = o.data; me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool)); attr(me,'col',lin(np.clip(col,0,1))); attr(me,'par',np.stack([ro,np.zeros(len(p)),coat],1)); attr(me,'kin',np.tile(V(*kin),(len(p),1))); x = me.attributes.new('rest','FLOAT_VECTOR','POINT'); x.data.foreach_set('vector',p.astype(np.float32).ravel()); me.materials.append(mat); k = h.k; w = step(p[:,2]-.25*p[:,1],-.165*k,-.115*k) if n.endswith('head') else np.ones(len(p)); A = o.vertex_groups.new(name='head'); B = o.vertex_groups.new(name='neck')
+        for lv in np.unique(np.round(w,2)): j = np.nonzero(np.round(w,2) == lv)[0].tolist(); A.add(j,float(lv),'REPLACE') if lv > 0 else None; B.add(j,float(1-lv),'REPLACE') if lv < 1 else None
+        o.parent = rig; m = o.modifiers.new('rig','ARMATURE'); m.object = rig; return o
+    c, r, _ = h.skin(P, N); wt = h.wound(P) if h.dead else np.zeros(len(P)); lp = h.blend(h.T1,h.x1['lips'],P); ob_(name+'_head', P, tr, c, r, np.clip(.35*step(lp,.5,.9)+.6*wt,0,1), KIND['skin'])
+    if h.r.get('specs'):
+        sv, sf = HD.specs(h,64,16); st_ = np.array([t for f in sf for t in ((f[0],f[1],f[2]),(f[0],f[2],f[3]))]); g_ = ob_(name+'_specs', sv, st_, np.tile(H(h.r['specs'][0]),(len(sv),1)), np.full(len(sv),.22), np.zeros(len(sv)), (0,0,0)); m_ = bpy.data.materials.new('gold'); m_.use_nodes = True; b_ = m_.node_tree.nodes['Principled BSDF']; b_.inputs['Metallic'].default_value = 1; b_.inputs['Roughness'].default_value = .22; b_.inputs['Base Color'].default_value = (*lin(H(h.r['specs'][0])),1); g_.data.materials[0] = m_
+    mv, mf = h.jaws(); mt = [t for f in mf for t in ([(f[0],f[i],f[i+1]) for i in range(1,len(f)-1)])]; o = HD.bl('t',mv,mf); m = o.modifiers.new('s','SUBSURF'); m.levels = 2; e = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); p = np.array([q.co[:] for q in e.vertices]); mt = [t for f in e.polygons for t in ([(f.vertices[0],f.vertices[i],f.vertices[i+1]) for i in range(1,len(f.vertices)-1)])]; bpy.data.objects.remove(o); c, r, _ = h.teeth(p, p*0); ob_(name+'_mouth', p, np.array(mt), c, r*.8, np.full(len(p),.4), (0,0,0))
 def finer(sc, v, t, focus, R):
     """Split every triangle once, those near the face twice, and pull the new points onto the sculpt."""
     import bmesh
@@ -114,8 +155,16 @@ def gear(name, rig, J, how):
     if name == 'ronin': game(prop('katana'), bone('handR'), (0,.06,0), k=1.12)
 
 def build(name, clip, ph, seed=None, extra=None, look=None, low=.92, vox=.0044):
-    J, sc, paint, tris, N = C.cast(name, True); c0 = J['head'].copy(); enlarge(sc, J); eyes = [(c0+(c-c0)*1.12, r*1.12) for c, r in C.EYES] or [(q.c.copy(), float(q.s[0])*1.02) for q in sc.P if sc.mats[q.mat] == 'eye']; paint.eyes = []; paint.mouth = J['head']+V(0,-.09,.015); dead = name in ('walker','walker2','walker3','runner','runner2','brute','crawler','inspector','guard','bride','boss','ringmaster','bellringer')
+    new = name in HD.FACES_; h = None
+    if new: J, sc, paint, tris, N, hd_, s_, eye_ = HD.dress(name); C.EYES.clear()
+    else: J, sc, paint, tris, N = C.cast(name, True); c0 = J['head'].copy(); enlarge(sc, J)
+    eyes = [] if new else [(c0+(c-c0)*1.12, r*1.12) for c, r in C.EYES] or [(q.c.copy(), float(q.s[0])*1.02) for q in sc.P if sc.mats[q.mat] == 'eye']; paint.eyes = []; paint.mouth = J['head']+V(0,-.09,.015); dead = name in ('walker','walker2','walker3','runner','runner2','brute','crawler','inspector','guard','bride','boss','ringmaster','bellringer')
     if look: paint.pal.update(look)
+    if new:
+        keep_ = HD.FACES_[name]; HD.FACES_[name] = dict(keep_); q_ = HD.FACES_[name]
+        if look and 'skin' in look: q_['skin'] = look['skin'][:2]
+        if look and 'hair' in look: q_['hair'] = (look['hair'][1],look['hair'][0],look['hair'][0])
+        h = HD.Head(name, s_, paint.pal); HD.FACES_[name] = keep_; eyes = [(V(*e)+eye_, h.er) for e in h.EC]
     pts = np.array(list(J.values())); big = 1.4 if name in ('brute','guard') else 2.1 if name in C.BOSSES else 1.7 if name == 'ringmaster' else 1.35 if name == 'bride' else 1.15; lo = pts.min(0)-V(.2,.38*big,.06); hi = pts.max(0)+V(.2,.36*big,.42 if name == 'ringmaster' else .24 if name == 'bellringer' else .17); lo[2] = max(lo[2], low*J['top'][2]/1.8)
     v, t = mesh_from(sc, lo, hi, .0085 if name in C.BOSSES else .0062 if name in ('brute','bride','ringmaster') else vox); f = J['head']+(J['top']-J['head'])*.4; p, t = finer(sc, v, t, f, .19 if vox < .0045 else .15)
     D = np.concatenate([sc.label(sc.raw(p[i:i+100000])) for i in range(0,len(p),100000)]); col = np.zeros((len(p),3)); par = np.zeros((len(p),3)); kin = np.zeros((len(p),3)); ao = np.ones(len(p))
@@ -130,9 +179,11 @@ def build(name, clip, ph, seed=None, extra=None, look=None, low=.92, vox=.0044):
         AN.animate(name.rstrip('23'), rig, J)
         if name in ID.WHO: ID.habits(name, rig, J)
     finally: AN.action, ID.action = keep
+    if new: new_head(name, h, eye_, rig, ob.data.materials[0])
     pose(rig, J, st[clip], ph, extra); strands(sc, paint, p, t, D, J, rig, name)
+    if new: hb_ = rig.pose.bones['head']; coats(h, eye_, rig.matrix_world @ hb_.matrix @ hb_.bone.matrix_local.inverted())
     for i, (c, r) in enumerate(eyes):
-        o = eyeball(f'{name}_eye{i}', (0,0,0), r*1.0, paint.iris if not dead else ('#d8e08a' if 'runner' not in name else '#ff9a3a'), 1.1 if dead else 0); hb = rig.pose.bones['head']; o.matrix_world = rig.matrix_world @ hb.matrix @ hb.bone.matrix_local.inverted() @ Matrix.Translation(tuple(c))
+        o = eyeball(f'{name}_eye{i}', (0,0,0), r*1.0, (h.r['iris'] if new else paint.iris) if not dead else (h.r['sclera'] if new else '#d8e08a' if 'runner' not in name else '#ff9a3a'), 1.1 if dead else 0); hb = rig.pose.bones['head']; o.matrix_world = rig.matrix_world @ hb.matrix @ hb.bone.matrix_local.inverted() @ Matrix.Translation(tuple(c))
     return rig, J, ob
 def light(kind, loc, tgt, size, power, color):
     d = bpy.data.lights.new('l','AREA'); d.size = size; d.energy = power; d.color = tuple(float(x) for x in lin(H(color))) if isinstance(color,str) else color; o = bpy.data.objects.new('l', d); bpy.context.collection.objects.link(o); o.location = loc; o.rotation_euler = (Vector(tgt)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return o
