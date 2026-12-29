@@ -87,6 +87,24 @@
   { "id": "WEB0023", "kind": "photo", "caption": "Harbor Festival, 1987 (scanned print)", "source": "walts", "meta": { "taken": "2007-11-04 16:20", "software": "Halden PhotoScan 2400", "note": "Scanned from a print." } },
   { "id": "WEB0024", "kind": "portrait", "caption": "A sheet of synthetic portraits", "source": "facelessstock", "meta": { "software": "Faceless Stock generator v4" } },
   { "id": "IMG06A", "kind": "portrait", "caption": "A stock portrait used on a HarborDesk testimonial", "derivedFrom": "IMG06S", "transforms": [], "depicts": [], "source": "harbordesk", "meta": { "software": "Faceless Stock generator v4" } },
-  { "id": "IMG06B", "kind": "portrait", "caption": "A stock portrait used on a Haven Mutual leaflet", "derivedFrom": "IMG06S", "transforms": [], "depicts": [], "source": "havenmutual", "meta": { "software": "Faceless Stock generator v4" } }
-]
+  { "id": "IMG06B", "kind": "portrait", "caption": "A stock portrait used on a Haven Mutual leaflet", "derivedFrom": "IMG06S", "transforms": [], "depicts": [], "source": "havenmutual", "meta": { "software": "Faceless Stock generator v4" } },
+    {"id": "WEB0039", "kind": "photo", "caption": "A window table at closing time", "source": "saltys", "meta": null},
+    {"id": "WEB0040", "kind": "photo", "caption": "At the fryers", "source": "saltys", "meta": null},
+    {"id": "WEB0041", "kind": "photo", "caption": "Cod and chips with lemon", "source": "calderpedia", "meta": null},
+    {"id": "WEB0042", "kind": "photo", "caption": "The harbour crossing", "source": "calderpedia", "meta": null},
+    {"id": "WEB0043", "kind": "photo", "caption": "Brick terraces near the water", "source": "calderpedia", "meta": null},
+    {"id": "WEB0044", "kind": "photo", "caption": "A walk along the pier", "source": "calderpedia", "meta": null},
+    {"id": "WEB0045", "kind": "photo", "caption": "Reading space at Northpoint", "source": "pclibrary", "meta": null},
+    {"id": "WEB0046", "kind": "photo", "caption": "Double bass at the club", "source": "portcalderjazz", "meta": null},
+    {"id": "WEB0047", "kind": "photo", "caption": "Chowder tasting table", "source": "calderpedia", "meta": null},
+    {"id": "WEB0048", "kind": "photo", "caption": "Mussels and chowder", "source": "misc-connect", "meta": null},
+    {"id": "WEB0049", "kind": "photo", "caption": "Morning fog on the harbour loop", "source": "misc-connect", "meta": null},
+    {"id": "WEB0050", "kind": "photo", "caption": "Tacos and salsa verde", "source": "misc-connect", "meta": null},
+    {"id": "WEB0051", "kind": "photo", "caption": "Admiral on the sofa", "source": "misc-connect", "meta": null},
+    {"id": "WEB0052", "kind": "photo", "caption": "Rainbow over rooftops", "source": "calderpedia", "meta": null},
+    {"id": "WEB0053", "kind": "photo", "caption": "Wax cells in a honeycomb", "source": "calderpedia", "meta": null},
+    {"id": "WEB0054", "kind": "photo", "caption": "Moonlight on the water", "source": "calderpedia", "meta": null},
+    {"id": "WEB0055", "kind": "photo", "caption": "Shadows cast by a railing", "source": "calderpedia", "meta": null},
+    {"id": "WEB0056", "kind": "photo", "caption": "Folding a sheet of paper", "source": "calderpedia", "meta": null}
+  ]
 
