@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Grizzly – Tid for Deng! Remastered — Bus Adventures</title>
-<meta name="description" content="Bjørneskinn, fløyte og en hel hall som roper TID FOR DENG!">
+<meta name="description" content="Flosshatt, fløyte og en hel hall som roper TID FOR DENG!">
 <meta name="theme-color" content="#08050a">
 <style>
   @font-face{font-family:Anton;src:url(assets/anton.woff2) format("woff2");font-display:swap}
@@ -48,14 +48,14 @@
 <div id="pad"><div id="bar"><div id="track"><div id="zone"></div><div id="perfect"></div><div id="mark"></div></div></div><div id="keys"><button id="deng">DENG!</button><button id="flute" class="side yes">♫ FLØYTA<small id="fluteT">MELLOM SLAGENE</small></button><button id="eclipse" class="side">SOLFORMØRKELSEN</button></div></div>
 <div id="menu"><h1>GRIZZLY<small>TID FOR DENG!</small><em>REMASTERED</em></h1><div id="low"><div id="result" hidden></div><p id="intro">Trykk <b>DENG!</b> når den røde streken er på gullet.<br>Blås i <b>fløyta</b> mellom slagene.<br>Når hallen koker, er det tid for <b>Solformørkelsen</b>.</p><button id="start">TID FOR DENG!</button><div id="bestM"></div></div></div>
 <div id="paused">PAUSE<button id="resume">Tilbake i ringen</button><button id="quit">Gi deg</button></div>
-<div id="loading"><div>Grizzly børster pelsen…</div><div id="trackL"><div id="barL"></div></div></div>
+<div id="loading"><div>Grizzly pusser flosshatten…</div><div id="trackL"><div id="barL"></div></div></div>
 <script src="../../ui/sound.js" data-anchor="#pauseB"></script>
 <script>
 addEventListener('error',function(e){var l=document.getElementById('loading');if(!l||!e.message)return;var gl=/webgl/i.test(e.message);
 l.innerHTML='<b>'+(gl?'Denne nettleseren kan ikke vise 3D.':'Fikk ikke startet spillet.')+'</b><small></small><a href="../grizzly/index.html">Spill originalen i stedet</a>';
 l.querySelector('small').textContent=gl?'WebGL 2 er av eller mangler. Prøv Safari, Chrome eller Edge, eller slå på maskinvareakselerasjon.':e.message;});
 </script>
-<script src="game.js" defer></script>
+<script src="game.js?v=2" defer></script>
 <script src="../../ui/gamepad.js" data-a="Space" data-x="f" data-y="Enter" data-start="Escape"></script>
 </body>
 </html>
