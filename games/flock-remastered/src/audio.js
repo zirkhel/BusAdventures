@@ -3,9 +3,9 @@
 const SFXV = '?v=21';                       // raise when the sprite is rendered again: sound and index must be from the same run
 const PAD = .15, LEN = { s0:34.285714285714285, s1:99.3103448275862, s2:68.57142857142857, s3:55.65217391304348, s4:55.38461538461539, s5:63.1578947368421, s6:65.08474576271186, s7:55.81395348837209, s8:62.608695652173914, s9:68.57142857142857, sa:65.75342465753425, music_menu:58.18181818181818, rain:7.5, wind:7.5 };
 let ac, master, mus, fx, idx = null, want = null, now = null, heat = -1, stopSting = null;
-const raw = {}, buf = {}, nodes = {};
+const raw = {}, buf = {}, nodes = {}, tries = {};
 const mode = () => window.BASound ? BASound.mode() : 'all', ramp = (g, v, t) => g.gain.setTargetAtTime(v, ac.currentTime, t);
-const len = n => LEN[n] || LEN[n.slice(0,2)], ok = n => buf[n] && buf[n] !== 'loading';
+const len = n => LEN[n] || LEN[n.slice(0,2)], ok = n => !!buf[n] && buf[n] !== 'loading', gone = n => !buf[n] && tries[n] >= 5;
 const grab = n => raw[n] ||= fetch('assets/'+n+'.mp3'+(n === 'sfx' ? SFXV : /^sa_/.test(n) ? '?v=3' : '')).then(r => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); });
 let early = null;                              // unpacks sound before the first touch, so the intro is never silent
 export function load(){ try { early = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 44100, 44100); ['sfx','music_intro','intro_amb','music_menu'].forEach(decode); } catch (e) { early = null; } ['sfx','music_menu','music_intro','intro_amb','s1_base','s1_heat','rain'].forEach(grab); fetch('assets/sfx.json'+SFXV).then(r => r.json()).then(j => { idx = j; }); }
@@ -13,7 +13,12 @@ export function load(){ try { early = new (window.OfflineAudioContext || window.
 export const fetchSong = song => { grab(song+'_base').catch(() => {}); grab(song+'_heat').catch(() => {}); };
 /** Fetch a song early, e.g. while the result is on screen. */
 export function prepare(song){ [song+'_base', song+'_heat'].forEach(n => { grab(n); if (ac) decode(n); }); }
-function decode(n){ if (buf[n]) return; buf[n] = 'loading'; grab(n).then(b => new Promise((y, x) => (ac || early).decodeAudioData(b.slice(0), y, x))).then(b => { buf[n] = b; if (want && ac) scene(want.s, want.song, true); }).catch(() => { delete buf[n]; delete raw[n]; }); }
+// Unpacked music is big, and a phone may say no. Then it is tried again a little later, a few times, after letting go of what is not in use.
+function decode(n){ if (buf[n]) return; buf[n] = 'loading'; grab(n).then(b => new Promise((y, x) => (ac || early).decodeAudioData(b.slice(0), y, x))).then(b => { buf[n] = b; tries[n] = 0; if (want && ac) scene(want.s, want.song, true); })
+  .catch(e => { console.warn('sound', n, e?.message || e); if (e?.name !== 'EncodingError') delete raw[n]; tries[n] = (tries[n] || 0)+1; spare(); if (tries[n] < 5) setTimeout(() => { delete buf[n]; if (wanted(n)) decode(n); }, 700*tries[n]); else { buf[n] = null; if (want && ac) scene(want.s, want.song, true); } }); }
+const wanted = n => !want || !/^s[0-9a]_/.test(n) || n.slice(0,2) === want.song || n.startsWith('s0');
+/** Let go of the menu's and the films' music while a game is on. The files are still here and are unpacked again when needed. */
+function spare(){ if (want?.s !== 'game' || reel) return; for (const n of ['music_menu','music_intro','intro_amb','music_outro','outro_amb','music_ride','ride_amb','music_dawn']) if (ok(n) && !nodes[n]) delete buf[n]; }
 export function unlock(){
   if (!ac){
     ac = new (window.AudioContext || window.webkitAudioContext)(); const c = ac.createDynamicsCompressor(); c.threshold.value = -9; c.ratio.value = 5; c.release.value = .18; c.connect(ac.destination);
@@ -39,9 +44,9 @@ const songs = keep => { for (const n of Object.keys(nodes)) if (/^s[0-9a]_/.test
 export function scene(s, song, retry){
   want = { s, song }; if (!ac) return; const key = s+(song||''); if (key === now && !retry) return; const fresh = key !== now; now = key; { const c = song === 's9' || song === 'sa'; if (club !== c){ club = c; apply(); } }
   if (fresh && stopSting && s !== 'quiet'){ stopSting(); stopSting = null; }
-  if (s === 'menu'){ songs(); if (ok('music_menu') && !nodes.music_menu) start('music_menu', .9); } else stop('music_menu', .3);
-  if (s === 'game'){ songs(song); const b = song+'_base', h = song+'_heat'; for (const n of Object.keys(buf)) if (/^s[0-9a]_/.test(n) && n.slice(0,2) !== song && n.slice(0,2) !== 's0' && !nodes[n]) delete buf[n]; decode(b); decode(h);
-    if (ok(b) && ok(h) && !nodes[b]){ const at = ac.currentTime+.06; start(b, .85, at); start(h, 0, at); heat = -1; } if (nodes[b]) ramp(nodes[b].g, .85, .15); }
+  if (s === 'menu'){ songs(); if (ok('music_menu')){ if (!nodes.music_menu) start('music_menu', .9); } else decode('music_menu'); } else stop('music_menu', .3);
+  if (s === 'game'){ songs(song); const b = song+'_base', h = song+'_heat'; for (const n of Object.keys(buf)) if (/^s[0-9a]_/.test(n) && n.slice(0,2) !== song && n.slice(0,2) !== 's0' && !nodes[n]) delete buf[n]; if (fresh){ spare(); tries[b] = tries[h] = 0; } if (!gone(b)) decode(b); if (!gone(h)) decode(h);
+    if (ok(b) && (ok(h) || gone(h)) && !nodes[b]){ const at = ac.currentTime+.06; start(b, .85, at); if (ok(h)) start(h, 0, at); heat = -1; } if (nodes[b]) ramp(nodes[b].g, .85, .15); }
   if (s === 'pause') for (const n in nodes) if (/^s[0-9a]_/.test(n)) ramp(nodes[n].g, n.endsWith('base') ? .25 : 0, .15);
   if (s === 'quiet' || s === 'over' || s === 'stop' || s === 'dawn') songs();
   const st = { over:'music_over', stop:'music_stop', dawn:'music_dawn' }[s]; if (st){ if (ok(st)){ if (!stopSting) stopSting = once(st, .9); } else decode(st); }
@@ -53,7 +58,7 @@ const REELS = { in:['music_intro','intro_amb'], out:['music_outro','outro_amb'],
 export const readyReel = act => { REELS[act].forEach(grab); if (ac) REELS[act].forEach(n => decode(n)); };
 export function film(t, act = 'in'){
   const [score, amb] = REELS[act];
-  if (!ac || ac.state !== 'running' || !ok(score) || !ok(amb)) return;
+  if (!ac || ac.state !== 'running') return; if (!ok(score) || !ok(amb)){ decode(score); decode(amb); return; }
   if (reel && Math.abs(ac.currentTime-reel.t0-t) < .3) return; if (reel) cutFilm(.05);
   const src = [score, amb].map((n, i) => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; g.gain.value = 0; s.connect(g).connect(i ? fx : mus); s.start(0, Math.min(t, s.buffer.duration-.05)); ramp(g, i ? .62 : .72, .04); return { s, g }; }); reel = { t0:ac.currentTime-t, src };
 }

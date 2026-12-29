@@ -108,3 +108,4 @@ Everybody's head started as MakeHuman's base head (`src/blender/base_head.npz`, 
 Keep a zombie under 9000 triangles; there can be many.
 Faces in the game: `mug()` for the driver (shout, grin, blink), `faces()` for the passengers (blink, fear when one of the dead is near, smile when home). Zombies' jaws are still `dead.js`.
 Cards: `portrait.py` grows the same hair strand by strand on the same head. `wrap()`, `sling()` and `packstraps()` in `characters.py` lay a strap on whatever is under it, all the way round.
+Phones (`low` in main.js): the people's paint is loaded at 70 per cent, and the passengers have no expressions (a mesh that size with expressions was left out altogether on one). Unpacked music is big: `decode()` in audio.js tries again when the phone says no, and `spare()` lets go of the menu's and the films' music during a game.
