@@ -1,17 +1,34 @@
-import { motion } from "./motion.mjs";
+import { motion, lengths } from "./motion.mjs";
 let finishTime = null;
 const ctx = document.querySelector("canvas").getContext("2d");
-const sheets = ["tiffany", "roxie"].map((name) => {
-  const img = new Image();
-  img.src = name + "-motion.webp";
-  return img;
-});
+const sheets = ["tiffany", "roxie"].map((id) =>
+  Object.fromEntries(
+    Object.keys(lengths).map((name) => {
+      const img = new Image();
+      img.src = "./sprites/" + id + "/" + name + ".webp";
+      return [name, img];
+    }),
+  ),
+);
+export const loaded = Promise.all(
+  sheets.flatMap((set) => Object.values(set).map((img) => img.decode())),
+);
 let reactions = [];
 export function react(e) {
   if (!e) {
     reactions = [];
     finishTime = null;
-  } else if (["hit", "block", "ultimate"].includes(e.type))
+  } else if (
+    [
+      "hit",
+      "block",
+      "ultimate",
+      "cancel",
+      "counter",
+      "attack",
+      "charge",
+    ].includes(e.type)
+  )
     reactions[e.fighter] = e;
 }
 const backdrop = document.createElement("canvas");
@@ -111,26 +128,8 @@ export function stage(g, paused, countdown) {
   ctx.translate(w / 2, base);
   ctx.scale(scale, scale);
   ctx.translate(-480, -463);
-  const enemy = g.fighters[1],
-    player = g.fighters[0];
   if (!paused && countdown > 0)
     caption(countdown > 600 ? "READY" : "FIGHT!", 55, "#ffda54");
-  else if (!paused && g.winner === null && player.state === "idle") {
-    if (
-      ["attack", "counter"].includes(enemy.state) &&
-      enemy.until - g.now <= g.c.blockWindow
-    ) {
-      caption("BLOCK NOW", 55, "#ffda54");
-      ctx.fillStyle = "#ffda54";
-      ctx.fillRect(
-        365,
-        68,
-        (230 * (enemy.until - g.now)) /
-          Math.min(g.c.blockWindow, enemy.until - enemy.started),
-        6,
-      );
-    } else if (player.counterUntil >= g.now) caption("COUNTER!", 55, "#69ffdb");
-  }
   if (g.winner !== null) finishTime ??= performance.now();
   const visualTime =
     countdown === null && !paused
@@ -138,14 +137,16 @@ export function stage(g, paused, countdown) {
       : g.now +
         (finishTime === null
           ? 0
-          : Math.min(700, performance.now() - finishTime));
+          : Math.min(1800, performance.now() - finishTime));
   g.fighters.forEach((f, i) => {
     const dir = i ? -1 : 1;
-    const [frame, advance = 0, lift = 0, warning] = motion(
+    const { name, frame, advance, lift } = motion(
       f,
       reactions[i],
-      visualTime + i * (f.state === "idle" && !reactions[i] ? 300 : 0),
+      visualTime,
       g.c.counterWindow,
+      finishTime === null ? null : visualTime - g.now,
+      i * 300,
     );
     ctx.save();
     ctx.translate(480 - dir * (139 - advance), 463);
@@ -154,25 +155,9 @@ export function stage(g, paused, countdown) {
     ctx.beginPath();
     ctx.ellipse(0, -6, 141, 16, 0, 0, 7);
     ctx.fill();
-    if (warning !== undefined) {
-      ctx.shadowColor = i ? "#ffb125" : "#ff6894";
-      ctx.shadowBlur = 6 + warning * 24;
-    } else if (f.state === "charge" || frame === 31) {
-      ctx.shadowColor = "#ffda48";
-      ctx.shadowBlur = 20 + 30 * Math.abs(Math.sin(g.now / 90));
-    }
-    if (sheets[i].naturalWidth)
-      ctx.drawImage(
-        sheets[i],
-        (frame % 4) * 320,
-        Math.floor(frame / 4) * 400,
-        320,
-        400,
-        -160,
-        -400 - lift,
-        320,
-        400,
-      );
+    const img = sheets[i][name];
+    if (img.naturalWidth)
+      ctx.drawImage(img, frame * 320, 0, 320, 400, -160, -400 - lift, 320, 400);
     ctx.restore();
   });
   if (paused || g.winner !== null)
@@ -181,17 +166,5 @@ export function stage(g, paused, countdown) {
       68,
       "#ffda54",
     );
-  else
-    for (const e of reactions)
-      if (e && g.now - e.time < 220 && e.type === "hit")
-        caption(
-          e.type === "block"
-            ? "BLOCK!"
-            : e.height === "ultimate"
-              ? "ULTIMATE!"
-              : "−" + e.damage,
-          62,
-          "#fff",
-        );
   ctx.restore();
 }

@@ -1,58 +1,83 @@
-const strikes = {
-  high: { prep: [0, 1, 2, 4, 3], swing: [4, 5, 6], back: [6, 5, 7, 1, 0] },
-  mid: { prep: [0, 1, 2, 11, 8], swing: [8, 9, 10], back: [10, 9, 11, 7, 0] },
-  low: {
-    prep: [0, 1, 12, 8, 13],
-    swing: [13, 14, 15],
-    back: [15, 14, 13, 12, 0],
-  },
+export const lengths = {
+  idle: 6,
+  attackHigh: 6,
+  attackMid: 6,
+  attackLow: 6,
+  blockHigh: 4,
+  blockMid: 4,
+  blockLow: 4,
+  hitHigh: 4,
+  hitMid: 4,
+  hitLow: 4,
+  counter: 6,
+  buildup: 8,
+  ultimate: 12,
+  cancel: 4,
+  exhausted: 6,
+  victory: 6,
+  knockout: 6,
 };
-function sample(frames, p) {
-  return frames[
-    Math.min(frames.length - 1, Math.floor(Math.max(0, p) * frames.length))
-  ];
+function sequence(name, progress, advance = 0, lift = 0) {
+  const frame = Math.floor(
+    Math.min(0.99999, Math.max(0, progress)) * lengths[name],
+  );
+  return { name, frame, advance, lift };
 }
-export function motion(f, e, now, windowMs) {
+const heights = { high: "High", mid: "Mid", low: "Low", ultimate: "High" };
+export function motion(f, e, now, windowMs, finish = null, offset = 0) {
   const age = now - e?.time,
     elapsed = now - f.started,
     duration = f.until - f.started;
-  const p = elapsed / (duration || 1),
-    path = strikes[f.height];
-  if (f.state === "knockout")
-    return [sample([23, 24, 25, 26, 27], elapsed / 620), -12];
+  const p = elapsed / (duration || 1);
+  if (f.state === "knockout") return sequence("knockout", elapsed / 840, -10);
+  if (finish !== null && finish >= 480)
+    return sequence("victory", (finish - 480) / 1100);
   if (f.state === "attack" || f.state === "counter") {
+    const name =
+      f.state === "counter" ? "counter" : "attack" + heights[f.height];
     const windup = Math.max(1, duration - 100);
     if (elapsed < windup) {
       const phase = elapsed / windup;
-      return [sample(path.prep, phase), -12 * Math.sin(phase * 1.57), 0, phase];
+      return sequence(
+        name,
+        phase < 0.12 ? 0 : phase < 0.47 ? 1 / 6 : 2 / 6,
+        -12 * Math.sin(phase * 1.57),
+      );
     }
     const swing = (elapsed - windup) / 100;
-    return [sample(path.swing, swing), -12 + 130 * (1 - (1 - swing) ** 3)];
+    return sequence(name, 3 / 6, -12 + 130 * (1 - (1 - swing) ** 3));
   }
-  if (f.state === "recovery") return [sample(path.back, p), 118 * (1 - p) ** 2];
-  if (f.state === "charge")
-    return [
-      sample([1, 2, 12, 13, 29], elapsed / 500),
-      Math.sin(now / 25) * p * 3,
-    ];
-  if (age < 360 && e.type === "hit")
-    return [
-      sample([23, 24, 25, 26, 12], age / 360),
-      -15 * Math.sin((age / 360) * Math.PI),
-    ];
-  if (age < 450 && e.type === "ultimate")
-    return [
-      sample([30, 31, 31, 3, 4, 1], age / 450),
-      137 * Math.min(1, age / 75, (450 - age) / 200),
-      15 * Math.sin((age / 450) * Math.PI),
-    ];
-  if (f.state === "exhausted")
-    return [
-      sample([26, 28, 28, 28, 28, 28, 12], p),
-      0,
-      2 * Math.sin(elapsed / 140),
-    ];
+  if (f.state === "recovery") {
+    const name =
+      e?.type === "counter" ? "counter" : "attack" + heights[f.height];
+    return sequence(
+      name,
+      p < 0.17 ? 0.5 : p < 0.68 ? 4 / 6 : 5 / 6,
+      118 * (1 - p) ** 2,
+    );
+  }
+  if (f.state === "charge") {
+    const launch = Math.max(1, duration - 280);
+    if (elapsed < launch) return sequence("buildup", elapsed / launch);
+    const q = (elapsed - launch) / 280;
+    return sequence("ultimate", (q * 7) / 12, 138 * q * q, 16 * q);
+  }
+  if (age < 440 && e.type === "hit")
+    return sequence(
+      "hit" + heights[e.height],
+      age / 440,
+      -15 * Math.sin((age / 440) * Math.PI),
+    );
+  if (age < 480 && e.type === "ultimate")
+    return sequence(
+      "ultimate",
+      (7 + (5 * age) / 480) / 12,
+      138 * Math.min(1, (480 - age) / 330),
+      16 * Math.max(0, 1 - age / 200),
+    );
+  if (f.state === "exhausted") return sequence("exhausted", p);
   if (age < windowMs && e.type === "block")
-    return [sample([20, 21, 22, 22, 21], age / windowMs)];
-  return [sample([16, 17, 18, 19, 18, 17], (now % 1500) / 1500)];
+    return sequence("block" + heights[e.height], age / windowMs);
+  if (age < 300 && e.type === "cancel") return sequence("cancel", age / 300);
+  return sequence("idle", ((now + offset) % 1500) / 1500);
 }

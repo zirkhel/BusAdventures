@@ -17,7 +17,6 @@
           Health <meter id="h0" max="100"></meter>Stamina
           <meter id="s0" max="100"></meter>
         </p>
-        <div class="pose" id="p0"></div>
       </div>
       <div class="fighter">
         <b>Roxie / CPU</b>
@@ -25,7 +24,6 @@
           Health <meter id="h1" max="100"></meter>Stamina
           <meter id="s1" max="100"></meter>
         </p>
-        <div class="pose" id="p1"></div>
       </div>
     </div>
     <canvas></canvas
@@ -58,7 +56,7 @@
   </main>
   <script type="module">
     import { Combat, defaults } from "./engine.mjs";
-    import { stage, react } from "./stage.mjs";
+    import { stage, react, loaded } from "./stage.mjs";
     import { opponent } from "./ai.mjs";
     let countdown, cpu;
     const $ = (id) => document.getElementById(id);
@@ -210,15 +208,6 @@
         $("h" + i).value = f.hp;
         $("s" + i).max = g.c.stamina;
         $("s" + i).value = f.sp;
-        $("p" + i).textContent =
-          f.state.toUpperCase() +
-          (f.state === "charge"
-            ? " " +
-              Math.round(100 * (1 - (f.until - g.now) / g.c.chargeMs)) +
-              "%"
-            : f.state === "attack" || f.state === "counter"
-              ? " " + f.height
-              : "");
       }
       while (seen < g.events.length) {
         const e = g.events[seen++];
@@ -244,7 +233,8 @@
       requestAnimationFrame(frame);
     }
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden && !paused && g.winner === null) $("pause").click();
+      if (document.hidden && g && !paused && g.winner === null)
+        $("pause").click();
     });
     button.addEventListener("touchstart", (e) => e.preventDefault(), {
       passive: false,
@@ -264,6 +254,16 @@
         press();
       }
     });
+    reset();
+    button.disabled = true;
+    $("status").textContent = "Loading fighters…";
+    try {
+      await loaded;
+    } catch (err) {
+      $("status").textContent = "Could not load fighters. Reload to retry.";
+      throw err;
+    }
+    button.disabled = false;
     button.focus();
     reset();
     requestAnimationFrame(frame);
