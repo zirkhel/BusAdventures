@@ -5,7 +5,7 @@ const PAD = .15, LEN = { s0:34.285714285714285, s1:99.3103448275862, s2:68.57142
 let ac, master, mus, fx, idx = null, want = null, now = null, heat = -1, stopSting = null;
 const raw = {}, buf = {}, nodes = {}, tries = {};
 const mode = () => window.BASound ? BASound.mode() : 'all', ramp = (g, v, t) => g.gain.setTargetAtTime(v, ac.currentTime, t);
-const len = n => LEN[n] || LEN[n.slice(0,2)], ok = n => !!buf[n] && buf[n] !== 'loading', gone = n => !buf[n] && tries[n] >= 5;
+const len = n => LEN[n] || LEN[n.slice(0,2)], ok = n => !!buf[n] && buf[n] !== 'loading', gone = n => !ok(n) && tries[n] >= 4;
 const grab = n => raw[n] ||= fetch('assets/'+n+'.mp3'+(n === 'sfx' ? SFXV : /^sa_/.test(n) ? '?v=3' : '')).then(r => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); });
 let early = null;                              // unpacks sound before the first touch, so the intro is never silent
 export function load(){ try { early = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 44100, 44100); ['sfx','music_intro','intro_amb','music_menu'].forEach(decode); } catch (e) { early = null; } ['sfx','music_menu','music_intro','intro_amb','s1_base','s1_heat','rain'].forEach(grab); fetch('assets/sfx.json'+SFXV).then(r => r.json()).then(j => { idx = j; }); }
@@ -14,8 +14,15 @@ export const fetchSong = song => { grab(song+'_base').catch(() => {}); grab(song
 /** Fetch a song early, e.g. while the result is on screen. */
 export function prepare(song){ [song+'_base', song+'_heat'].forEach(n => { grab(n); if (ac) decode(n); }); }
 // Unpacked music is big, and a phone may say no. Then it is tried again a little later, a few times, after letting go of what is not in use.
-function decode(n){ if (buf[n]) return; buf[n] = 'loading'; grab(n).then(b => new Promise((y, x) => (ac || early).decodeAudioData(b.slice(0), y, x))).then(b => { buf[n] = b; tries[n] = 0; if (want && ac) scene(want.s, want.song, true); })
-  .catch(e => { console.warn('sound', n, e?.message || e); if (e?.name !== 'EncodingError') delete raw[n]; tries[n] = (tries[n] || 0)+1; spare(); if (tries[n] < 5) setTimeout(() => { delete buf[n]; if (wanted(n)) decode(n); }, 700*tries[n]); else { buf[n] = null; if (want && ac) scene(want.s, want.song, true); } }); }
+// One at a time, what is wanted now first: unpacking eight songs at once is more than some phones have room for.
+const line = []; let busy = false, trouble = '';
+function decode(n){ if (buf[n]) return; buf[n] = 'loading'; line.push(n); next(); }
+function next(){ if (busy || !line.length) return; const s = want?.s, now_ = n => s === 'game' ? n.slice(0,3) === want.song+'_' : s === 'menu' ? n === 'music_menu' : false, i = Math.max(0, [line.findIndex(n => n === 'sfx'), line.findIndex(n => now_(n) && n.endsWith('base')), line.findIndex(now_)].find(q => q >= 0) ?? 0), n = line.splice(i, 1)[0]; busy = true;
+  const over = () => { busy = false; next(); };
+  grab(n).then(b => new Promise((y, x) => (ac || early).decodeAudioData(b.slice(0), y, x))).then(b => { buf[n] = b; tries[n] = 0; over(); if (want && ac) scene(want.s, want.song, true); })
+  .catch(e => { console.warn('sound', n, e?.message || e); if (n.startsWith('s') || n.startsWith('music')) trouble = n+': '+(e?.message || e?.name || 'no answer'); if (e?.name !== 'EncodingError') delete raw[n]; tries[n] = (tries[n] || 0)+1; spare(); setTimeout(() => { delete buf[n]; if (wanted(n)) decode(n); }, Math.min(6000, 700*tries[n])); over(); if (want && ac && gone(n)) scene(want.s, want.song, true); }); }
+/** Why the music is not there, in the browser's own words, or nothing. */
+export const why = () => ac && mode() === 'all' && !Object.keys(nodes).some(n => /^(music|s[0-9a]_)/.test(n)) ? trouble || (ac.state !== 'running' ? 'audio '+ac.state : '') : '';
 const wanted = n => !want || !/^s[0-9a]_/.test(n) || n.slice(0,2) === want.song || n.startsWith('s0');
 /** Let go of the menu's and the films' music while a game is on. The files are still here and are unpacked again when needed. */
 function spare(){ if (want?.s !== 'game' || reel) return; for (const n of ['music_menu','music_intro','intro_amb','music_outro','outro_amb','music_ride','ride_amb','music_dawn']) if (ok(n) && !nodes[n]) delete buf[n]; }
@@ -23,7 +30,7 @@ export function unlock(){
   if (!ac){
     ac = new (window.AudioContext || window.webkitAudioContext)(); const c = ac.createDynamicsCompressor(); c.threshold.value = -9; c.ratio.value = 5; c.release.value = .18; c.connect(ac.destination);
     master = ac.createGain(); master.connect(c); mus = ac.createGain(); low = ac.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 160; low.gain.value = 0; mus.connect(low).connect(master); fx = ac.createGain(); fx.gain.value = .85; fx.connect(master); apply(); if (window.BASound) BASound.onChange(apply);
-    ['sfx','music_intro','intro_amb','music_menu','rain','s1_base','s1_heat','music_over','music_stop','wind'].forEach(decode);
+    ['sfx','music_menu','music_intro','intro_amb','rain','wind','s1_base','s1_heat','music_over','music_stop'].forEach(decode);
   }
   if (ac.state !== 'running' && !document.hidden) return ac.resume();
 }
@@ -35,7 +42,7 @@ function apply(){ if (ac){ const all = mode() === 'all'; ramp(master, mode() ===
 document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 // The music at the bus stops goes a little faster, and so a little higher, for every stop.
 let pace = 1; export const setPace = v => { pace = v; };
-function start(n, vol, at, bus){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; if (n.startsWith('s0')) s.playbackRate.value = pace; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD+len(n); g.gain.value = 0; s.connect(g).connect(bus || mus); const t0 = at || ac.currentTime; s.start(t0, PAD); ramp(g, vol, .25); return nodes[n] = { s, g, t0 }; }
+function start(n, vol, at, bus, into = 0){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; if (n.startsWith('s0')) s.playbackRate.value = pace; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD+len(n); g.gain.value = 0; s.connect(g).connect(bus || mus); const t0 = at || ac.currentTime; s.start(t0, PAD+into); ramp(g, vol, .25); return nodes[n] = { s, g, t0 }; }
 /** Where in the song we are, in seconds, as it is heard: for anything that has to land on the beat. null when nothing plays. */
 export const place = song => { const o = nodes[song+'_base']; return !o || ac.state !== 'running' || mode() !== 'all' ? null : Math.max(0, ac.currentTime-o.t0-(ac.outputLatency || ac.baseLatency || 0)) % len(song); };
 function stop(n, t){ const o = nodes[n]; if (o){ ramp(o.g, 0, t); o.s.stop(ac.currentTime+t*6); delete nodes[n]; } }
@@ -45,8 +52,8 @@ export function scene(s, song, retry){
   want = { s, song }; if (!ac) return; const key = s+(song||''); if (key === now && !retry) return; const fresh = key !== now; now = key; { const c = song === 's9' || song === 'sa'; if (club !== c){ club = c; apply(); } }
   if (fresh && stopSting && s !== 'quiet'){ stopSting(); stopSting = null; }
   if (s === 'menu'){ songs(); if (ok('music_menu')){ if (!nodes.music_menu) start('music_menu', .9); } else decode('music_menu'); } else stop('music_menu', .3);
-  if (s === 'game'){ songs(song); const b = song+'_base', h = song+'_heat'; for (const n of Object.keys(buf)) if (/^s[0-9a]_/.test(n) && n.slice(0,2) !== song && n.slice(0,2) !== 's0' && !nodes[n]) delete buf[n]; if (fresh){ spare(); tries[b] = tries[h] = 0; } if (!gone(b)) decode(b); if (!gone(h)) decode(h);
-    if (ok(b) && (ok(h) || gone(h)) && !nodes[b]){ const at = ac.currentTime+.06; start(b, .85, at); if (ok(h)) start(h, 0, at); heat = -1; } if (nodes[b]) ramp(nodes[b].g, .85, .15); }
+  if (s === 'game'){ songs(song); const b = song+'_base', h = song+'_heat'; for (const n of Object.keys(buf)) if (/^s[0-9a]_/.test(n) && n.slice(0,2) !== song && n.slice(0,2) !== 's0' && !nodes[n]) delete buf[n]; if (fresh){ spare(); tries[b] = tries[h] = 0; } decode(b); decode(h);
+    if (ok(b) && !nodes[b]){ const at = ac.currentTime+.06; start(b, .85, at); if (ok(h)) start(h, 0, at); heat = -1; } else if (nodes[b] && ok(h) && !nodes[h]){ const at = ac.currentTime+.06, o = start(h, 0, at, null, (at-nodes[b].t0)%len(b)); o.t0 = nodes[b].t0; heat = -1; } if (nodes[b]) ramp(nodes[b].g, .85, .15); }
   if (s === 'pause') for (const n in nodes) if (/^s[0-9a]_/.test(n)) ramp(nodes[n].g, n.endsWith('base') ? .25 : 0, .15);
   if (s === 'quiet' || s === 'over' || s === 'stop' || s === 'dawn') songs();
   const st = { over:'music_over', stop:'music_stop', dawn:'music_dawn' }[s]; if (st){ if (ok(st)){ if (!stopSting) stopSting = once(st, .9); } else decode(st); }
