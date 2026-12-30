@@ -117,9 +117,9 @@
             "rows": 4,
             "fps": 8,
             "frameAspect": "307 / 512",
-            "x": 30,
-            "y": 84,
-            "h": 50,
+            "x": 26,
+            "y": 86,
+            "h": 48,
             "z": 4
           }
         },
@@ -136,9 +136,9 @@
             "rows": 4,
             "fps": 8,
             "frameAspect": "214 / 512",
-            "x": 44,
-            "y": 83,
-            "h": 50,
+            "x": 49,
+            "y": 86,
+            "h": 49,
             "z": 4
           }
         },
@@ -352,7 +352,7 @@
           "name": "Fox Village Sign",
           "rarity": "epic",
           "effect": "The village sign with the fox. Those who can read it know who really runs the village.",
-          "visual": { "src": "assets/upgrades/village-sign.webp", "x": 95, "y": 61, "h": 22, "z": 1 }
+          "visual": { "src": "assets/upgrades/village-sign.webp", "x": 91, "y": 62, "h": 19, "z": 1 }
         }
       ],
       "events": [
@@ -620,7 +620,7 @@
           "rarity": "common",
           "role": "Monk",
           "bio": "A monk with questionable self-discipline. Meditates for hours, mostly with his eyes closed and snoring.",
-          "sprite": { "src": "assets/sprites/temple-sora.webp", "frames": 6, "fps": 5, "x": 24, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/temple-sora.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 23, "y": 87, "h": 42, "z": 4}
         },
         {
           "id": "temple.ren",
@@ -628,7 +628,7 @@
           "rarity": "rare",
           "role": "Silent Mover",
           "bio": "An expert in silent movement who walks through the mountain fog without leaving footprints. Nobody knows how. Nobody dares to ask.",
-          "sprite": { "src": "assets/sprites/temple-ren.webp", "frames": 6, "fps": 5, "x": 48, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/temple-ren.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 14, "frameAspect": "1 / 1", "x": 48, "y": 88, "h": 50, "z": 4}
         },
         {
           "id": "temple.onryu",
@@ -636,7 +636,7 @@
           "rarity": "epic",
           "role": "Keeper of Forbidden Arts",
           "bio": "Guardian of the clan's forbidden techniques. Has lived on the mountain longer than the temple has stood there.",
-          "sprite": { "src": "assets/sprites/temple-onryu.webp", "frames": 6, "fps": 5, "x": 74, "y": 88, "h": 50, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/temple-onryu.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 72, "y": 87, "h": 47, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -645,21 +645,21 @@
           "name": "Meditation Bell",
           "rarity": "common",
           "effect": "Rings once at dawn. Rings twice when Brother Sora falls asleep.",
-          "visual": { "char": "🔔", "x": 12, "y": 60, "h": 14, "z": 1 }
+          "visual": { "src": "assets/upgrades/temple-bell.webp", "x": 12, "y": 60, "h": 14, "z": 1 }
         },
         {
           "id": "temple.library",
           "name": "Sacred Scroll Library",
           "rarity": "rare",
           "effect": "Ten thousand scrolls. A ladder that wobbles. Read at your own risk.",
-          "visual": { "char": "📚", "x": 88, "y": 80, "h": 14, "z": 2 }
+          "visual": { "src": "assets/upgrades/temple-library.webp", "x": 91, "y": 83, "h": 13, "z": 2 }
         },
         {
           "id": "temple.altar",
           "name": "Shadow Technique Altar",
           "rarity": "epic",
           "effect": "The shadows here move a little on their own. Students are told this is normal.",
-          "visual": { "char": "⛩️", "x": 62, "y": 30, "h": 14, "z": 1 }
+          "visual": { "src": "assets/upgrades/temple-altar.webp", "x": 62, "y": 30, "h": 14, "z": 1 }
         }
       ],
       "events": [
@@ -757,7 +757,7 @@
           "rarity": "common",
           "role": "Deserter",
           "bio": "A foot soldier who walked away from the war and knows every path around the camp. Changed sides twice. Swears this one is final.",
-          "sprite": { "src": "assets/sprites/camp-jin.webp", "frames": 6, "fps": 5, "x": 24, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/camp-jin.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 24, "y": 88, "h": 50, "z": 4}
         },
         {
           "id": "camp.takeshi",
@@ -765,7 +765,7 @@
           "rarity": "rare",
           "role": "Saboteur",
           "bio": "A sabotage expert behind an iron mask. Bridges collapse, wheels fall off and arrows go missing wherever he passes.",
-          "sprite": { "src": "assets/sprites/camp-takeshi.webp", "frames": 6, "fps": 5, "x": 48, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/camp-takeshi.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 48, "y": 88, "h": 50, "z": 4}
         },
         {
           "id": "camp.lotus",
@@ -773,7 +773,7 @@
           "rarity": "epic",
           "role": "Feared Operative",
           "bio": "The clan's most feared operative. Warlords sleep with their swords. It does not help.",
-          "sprite": { "src": "assets/sprites/camp-lotus.webp", "frames": 6, "fps": 5, "x": 74, "y": 88, "h": 50, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/camp-lotus.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 14, "frameAspect": "1 / 1", "x": 74, "y": 88, "h": 50, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -782,21 +782,21 @@
           "name": "Weapon Cache",
           "rarity": "common",
           "effect": "Hidden under the latrine. Nobody ever looks there.",
-          "visual": { "char": "🗡️", "x": 12, "y": 80, "h": 14, "z": 5 }
+          "visual": { "src": "assets/upgrades/camp-cache.webp", "x": 10, "y": 85, "h": 13, "z": 5 }
         },
         {
           "id": "camp.workshop",
           "name": "Sabotage Workshop",
           "rarity": "rare",
           "effect": "Loosens wheels, cracks bowstrings and swaps the general’s tea for something much worse.",
-          "visual": { "char": "🔧", "x": 88, "y": 80, "h": 14, "z": 2 }
+          "visual": { "src": "assets/upgrades/camp-workshop.webp", "x": 88, "y": 80, "h": 14, "z": 2 }
         },
         {
           "id": "camp.map",
           "name": "Warlord Intelligence Map",
           "rarity": "epic",
           "effect": "Every camp, every path, every guard rotation. Even the warlords do not have this map.",
-          "visual": { "char": "🗺️", "x": 72, "y": 30, "h": 14, "z": 1 }
+          "visual": { "src": "assets/upgrades/camp-map.webp", "x": 72, "y": 30, "h": 14, "z": 1 }
         }
       ],
       "events": [
@@ -894,7 +894,7 @@
           "rarity": "common",
           "role": "Courier",
           "bio": "A courier who always finds a shortcut, usually through someone else’s house. Delivers in half the time and leaves the door open.",
-          "sprite": { "src": "assets/sprites/network-neko.webp", "frames": 6, "fps": 5, "x": 24, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/network-neko.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 14, "frameAspect": "1 / 1", "x": 25, "y": 87, "h": 44, "z": 4}
         },
         {
           "id": "network.mei",
@@ -902,7 +902,7 @@
           "rarity": "rare",
           "role": "Codebreaker",
           "bio": "A master of codes and intelligence. Writes her shopping lists in three ciphers. Nobody has ever found out what she buys.",
-          "sprite": { "src": "assets/sprites/network-mei.webp", "frames": 6, "fps": 5, "x": 48, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/network-mei.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 48, "y": 88, "h": 50, "z": 4}
         },
         {
           "id": "network.faceless",
@@ -910,7 +910,7 @@
           "rarity": "epic",
           "role": "Spymaster",
           "bio": "The mysterious leader of a spy network that reaches every province. Has a different face for every meeting, and none of them are real.",
-          "sprite": { "src": "assets/sprites/network-faceless.webp", "frames": 6, "fps": 5, "x": 74, "y": 88, "h": 50, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/network-faceless.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 74, "y": 88, "h": 50, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -919,21 +919,21 @@
           "name": "Messenger Pigeon Station",
           "rarity": "common",
           "effect": "Forty pigeons, forty provinces. One pigeon only ever flies to the bakery.",
-          "visual": { "char": "🕊️", "x": 12, "y": 80, "h": 14, "z": 5 }
+          "visual": { "src": "assets/upgrades/network-pigeons.webp", "x": 12, "y": 80, "h": 14, "z": 5 }
         },
         {
           "id": "network.desk",
           "name": "Cipher Desk",
           "rarity": "rare",
           "effect": "Codes, counter-codes and a very good lamp.",
-          "visual": { "char": "🔐", "x": 88, "y": 80, "h": 12, "z": 2 }
+          "visual": { "src": "assets/upgrades/network-desk.webp", "x": 88, "y": 80, "h": 12, "z": 2 }
         },
         {
           "id": "network.table",
           "name": "Underground Command Table",
           "rarity": "epic",
           "effect": "A map of Japan carved in stone. Every province has a little clan flag. Most are hidden.",
-          "visual": { "char": "🗾", "x": 50, "y": 46, "h": 14, "z": 1 }
+          "visual": { "src": "assets/upgrades/network-table.webp", "x": 50, "y": 46, "h": 14, "z": 1 }
         }
       ],
       "events": [
@@ -1031,7 +1031,7 @@
           "rarity": "common",
           "role": "Guard Captain",
           "bio": "Loyal and uncompromising. Has not left his post in eleven years. Lunch is delivered.",
-          "sprite": { "src": "assets/sprites/fortress-daichi.webp", "frames": 6, "fps": 5, "x": 24, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/fortress-daichi.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 23, "y": 87, "h": 44, "z": 4}
         },
         {
           "id": "fortress.aya",
@@ -1039,7 +1039,7 @@
           "rarity": "rare",
           "role": "Elite Warrior",
           "bio": "An elite warrior with two ninjatō and no patience. Trains with forty students at once, to make it fair for them.",
-          "sprite": { "src": "assets/sprites/fortress-aya.webp", "frames": 6, "fps": 5, "x": 48, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/fortress-aya.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 14, "frameAspect": "1 / 1", "x": 49, "y": 88, "h": 44, "z": 4}
         },
         {
           "id": "fortress.shirogane",
@@ -1047,7 +1047,7 @@
           "rarity": "epic",
           "role": "Clan Lord",
           "bio": "A legendary clan leader and strategist. Has planned for every possible attack and several impossible ones.",
-          "sprite": { "src": "assets/sprites/fortress-shirogane.webp", "frames": 6, "fps": 5, "x": 74, "y": 88, "h": 50, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/fortress-shirogane.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 75, "y": 87, "h": 46, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -1056,21 +1056,21 @@
           "name": "Fortress Watchtower",
           "rarity": "common",
           "effect": "Sees three valleys away. Daichi still prefers to check personally.",
-          "visual": { "char": "🏯", "x": 12, "y": 60, "h": 14, "z": 1 }
+          "visual": { "src": "assets/upgrades/fortress-tower.webp", "x": 12, "y": 60, "h": 14, "z": 1 }
         },
         {
           "id": "fortress.dojo",
           "name": "Elite Dojo",
           "rarity": "rare",
           "effect": "The floors are polished by a thousand fallen students.",
-          "visual": { "char": "🥋", "x": 88, "y": 80, "h": 14, "z": 2 }
+          "visual": { "src": "assets/upgrades/fortress-dojo.webp", "x": 88, "y": 80, "h": 14, "z": 2 }
         },
         {
           "id": "fortress.banner",
           "name": "Clan War Banner",
           "rarity": "epic",
           "effect": "Black silk, silver crest. Raised once, enemies lower theirs.",
-          "visual": { "char": "🎌", "x": 50, "y": 24, "h": 12, "z": 1 }
+          "visual": { "src": "assets/upgrades/fortress-banner.webp", "x": 50, "y": 24, "h": 12, "z": 1 }
         }
       ],
       "events": [
@@ -1168,7 +1168,7 @@
           "rarity": "common",
           "role": "Diplomat",
           "bio": "A diplomat who never reveals who he represents. Every court in Japan trusts him, which is exactly the problem.",
-          "sprite": { "src": "assets/sprites/empire-envoy.webp", "frames": 6, "fps": 5, "x": 24, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/empire-envoy.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 24, "y": 88, "h": 50, "z": 4}
         },
         {
           "id": "empire.blades",
@@ -1176,7 +1176,7 @@
           "rarity": "rare",
           "role": "Elite Commander",
           "bio": "Leader of the clan's elite operations. Her blades are named after the generals who doubted her.",
-          "sprite": { "src": "assets/sprites/empire-blades.webp", "frames": 6, "fps": 5, "x": 48, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/empire-blades.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 48, "y": 88, "h": 50, "z": 4}
         },
         {
           "id": "empire.eternal",
@@ -1184,7 +1184,7 @@
           "rarity": "epic",
           "role": "Supreme Leader",
           "bio": "The mythical supreme leader of the ninja empire. Some say there has always been an Eternal Shadow. Some say there has always been the same one.",
-          "sprite": { "src": "assets/sprites/empire-eternal.webp", "frames": 6, "fps": 5, "x": 74, "y": 88, "h": 50, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/empire-eternal.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 74, "y": 88, "h": 50, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -1193,21 +1193,21 @@
           "name": "Imperial Intelligence Archive",
           "rarity": "common",
           "effect": "Every secret of every clan for three hundred years. Alphabetised.",
-          "visual": { "char": "🗄️", "x": 12, "y": 80, "h": 14, "z": 5 }
+          "visual": { "src": "assets/upgrades/empire-archive.webp", "x": 12, "y": 80, "h": 14, "z": 5 }
         },
         {
           "id": "empire.shrine",
           "name": "Legendary Weapon Shrine",
           "rarity": "rare",
           "effect": "Swords of fallen masters. They hum quietly at night.",
-          "visual": { "char": "⚔️", "x": 88, "y": 80, "h": 14, "z": 2 }
+          "visual": { "src": "assets/upgrades/empire-shrine.webp", "x": 88, "y": 80, "h": 14, "z": 2 }
         },
         {
           "id": "empire.throne",
           "name": "Throne of Shadows",
           "rarity": "epic",
           "effect": "Nobody has seen anyone sit on it. Everybody bows to it anyway.",
-          "visual": { "char": "🪑", "x": 50, "y": 62, "h": 14, "z": 1 }
+          "visual": { "src": "assets/upgrades/empire-throne.webp", "x": 60, "y": 74, "h": 22, "z": 1 }
         }
       ],
       "events": [

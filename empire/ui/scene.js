@@ -29,7 +29,7 @@ function startLoop() {
       // again, so detached sprites are only skipped. They are removed by releaseScene().
       if (!s.el.isConnected) continue;
       if (!s.visible || s.paused) continue;
-      const pos = ((now - s.t0) / 1000) * s.fps;
+      const pos = s.start + Math.max(0, now - s.t0) * s.fps / 1000;
       const frame = Math.floor(pos) % s.frames;
       if (s.blend) {
         // Hold the pose, then fade into the next one during the last `blend` share of the frame.
@@ -88,7 +88,7 @@ export function mediaType(m) {
 }
 
 /** Create one positioned layer element. `asset(src)` resolves paths relative to the theme. */
-export function makeLayer(m, asset, extraClass = '') {
+export function makeLayer(m, asset, extraClass = '', phase = Math.random(), speed = 1) {
   const type = mediaType(m);
   let el;
   if (type === 'sprite') {
@@ -113,7 +113,12 @@ export function makeLayer(m, asset, extraClass = '') {
       img.onload = () => { el.style.aspectRatio = `${img.naturalWidth / g.cols} / ${img.naturalHeight / g.rows}`; };
       img.src = asset(m.src);
     }
-    const s = { el, a, b, g, blend, frames: g.frames, fps: m.fps || 8, t0: performance.now() - Math.random() * 1000, frame: -1, visible: true };
+    const start = phase * g.frames;
+    const frame = Math.floor(start);
+    paintFrame(a || el, frame, g);
+    if (b) paintFrame(b, (frame + 1) % g.frames, g);
+    const s = { el, a, b, g, blend, frames: g.frames, fps: (m.fps || 8) * speed,
+      t0: performance.now(), start, frame, visible: true };
     sprites.add(s); io?.observe(el); startLoop();
   } else if (type === 'video') {
     el = document.createElement('video');
@@ -170,10 +175,15 @@ export function renderScene(container, room, empire, asset, { justUnlocked = new
     const v = upgradeStage(up.visual, empire.upgradeLevel(up.id));
     if (v) container.appendChild(makeLayer(v, asset, 'emp-upgrade'));
   }
-  for (const ch of room.characters) {
+  // Space the actors around a full cycle, even when their sheets have different lengths.
+  const offset = Math.random();
+  const count = room.characters.length;
+  for (const [index, ch] of room.characters.entries()) {
     const m = ch.sprite || { char: '🙂', x: 50, y: 92, h: 30 };
     if (empire.charLevel(ch.id) > 0) {
-      container.appendChild(makeLayer(m, asset, 'emp-actor' + (justUnlocked.has(ch.id) ? ' emp-pop' : '')));
+      const phase = (offset + (index + Math.random() * 0.2) / count) % 1;
+      const speed = 1 + 0.07 * ((index + 0.5) / count - 0.5);
+      container.appendChild(makeLayer(m, asset, 'emp-actor' + (justUnlocked.has(ch.id) ? ' emp-pop' : ''), phase, speed));
     } else {
       const ghost = document.createElement('div');
       ghost.className = 'emp-ghost';

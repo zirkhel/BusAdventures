@@ -88,7 +88,7 @@
       "blurb": "The innkeeper says there are 'a few rats' in the cellar. There are more than a few.",
       "price": 0,
       "baseIncome": 1,
-      "background": { "src": "assets/rooms/cellar.svg" },
+      "background": { "src": "assets/rooms/cellar.webp" },
       "characters": [
         {
           "id": "cellar.rat",
@@ -96,7 +96,7 @@
           "rarity": "common",
           "role": "Vermin",
           "bio": "The size of a small dog and twice as rude. Eats cheese, rope and the occasional boot.",
-          "sprite": { "src": "assets/sprites/cellar-rat.webp", "frames": 6, "fps": 7, "x": 26, "y": 86, "h": 66, "z": 4 }
+          "sprite": {"src": "assets/sprites/cellar-rat.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 12, "frameAspect": "1 / 1", "x": 26, "y": 86, "h": 32, "z": 4}
         },
         {
           "id": "cellar.swarm",
@@ -104,7 +104,7 @@
           "rarity": "rare",
           "role": "Vermin",
           "bio": "Nobody has ever counted them. Nobody has ever wanted to.",
-          "sprite": { "src": "assets/sprites/cellar-swarm.webp", "frames": 6, "fps": 8, "x": 52, "y": 88, "h": 62, "z": 4 }
+          "sprite": {"src": "assets/sprites/cellar-swarm.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 14, "frameAspect": "1 / 1", "x": 52, "y": 88, "h": 28, "z": 4}
         },
         {
           "id": "cellar.king",
@@ -112,7 +112,7 @@
           "rarity": "epic",
           "role": "Boss",
           "bio": "Wears a bottle cap crown and a cape made from the innkeeper's best napkin. Rules the cellar with a tiny iron paw.",
-          "sprite": { "src": "assets/sprites/cellar-king.webp", "frames": 6, "fps": 6, "x": 77, "y": 86, "h": 78, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/cellar-king.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 12, "frameAspect": "1 / 1", "x": 77, "y": 86, "h": 41, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -135,9 +135,9 @@
           "rarity": "rare",
           "effect": "The oldest trick in the dungeon. Still works.",
           "visual": {
-            "x": 42,
-            "y": 80,
-            "h": 11,
+            "x": 39,
+            "y": 88,
+            "h": 10,
             "z": 5,
             "stages": [{ "minLevel": 1, "src": "assets/upgrades/cellar-trap.svg" }, { "minLevel": 5, "src": "assets/upgrades/cellar-trap-deluxe.svg" }]
           }
@@ -245,7 +245,7 @@
       "blurb": "Travellers keep losing their purses on the forest road. The goblins keep finding them.",
       "price": 2000,
       "baseIncome": 8,
-      "background": { "src": "assets/rooms/woods.svg" },
+      "background": { "src": "assets/rooms/woods.webp" },
       "characters": [
         {
           "id": "woods.scout",
@@ -253,7 +253,7 @@
           "rarity": "common",
           "role": "Goblin",
           "bio": "Quick, sneaky and terrible at keeping secrets. Shouts 'I'm not here!' when found.",
-          "sprite": { "src": "assets/sprites/woods-scout.webp", "frames": 6, "fps": 7, "x": 28, "y": 88, "h": 48, "z": 4 }
+          "sprite": {"src": "assets/sprites/woods-scout.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 14, "frameAspect": "1 / 1", "x": 26, "y": 88, "h": 42, "z": 4}
         },
         {
           "id": "woods.archer",
@@ -261,7 +261,7 @@
           "rarity": "rare",
           "role": "Goblin",
           "bio": "Has hit a target exactly once. Talks about it constantly.",
-          "sprite": { "src": "assets/sprites/woods-archer.webp", "frames": 6, "fps": 6, "x": 50, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/woods-archer.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 12, "frameAspect": "1 / 1", "x": 49, "y": 87, "h": 43, "z": 4}
         },
         {
           "id": "woods.chief",
@@ -269,7 +269,7 @@
           "rarity": "epic",
           "role": "Boss",
           "bio": "Wears a crown he stole from a scarecrow. Rules by being the loudest goblin in the woods.",
-          "sprite": { "src": "assets/sprites/woods-chief.webp", "frames": 6, "fps": 6, "x": 74, "y": 88, "h": 58, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/woods-chief.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 12, "frameAspect": "1 / 1", "x": 73, "y": 88, "h": 45, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -279,9 +279,9 @@
           "rarity": "common",
           "effect": "Warm, smoky and visible for miles.",
           "visual": {
-            "x": 40,
-            "y": 74,
-            "h": 18,
+            "x": 37,
+            "y": 82,
+            "h": 15,
             "z": 1,
             "stages": [{ "minLevel": 1, "src": "assets/upgrades/woods-fire.svg" }, { "minLevel": 5, "src": "assets/upgrades/woods-fire-deluxe.svg" }]
           }
@@ -292,9 +292,9 @@
           "rarity": "rare",
           "effect": "Everybody's purse, all in one convenient pile.",
           "visual": {
-            "x": 88,
-            "y": 78,
-            "h": 22,
+            "x": 92,
+            "y": 87,
+            "h": 16,
             "z": 1,
             "stages": [{ "minLevel": 1, "src": "assets/upgrades/woods-loot.svg" }, { "minLevel": 5, "src": "assets/upgrades/woods-loot-deluxe.svg" }]
           }
@@ -402,7 +402,7 @@
       "blurb": "Something rattles in the old crypt every night. The priest has stopped going there.",
       "price": 90000,
       "baseIncome": 60,
-      "background": { "src": "assets/rooms/crypt.svg" },
+      "background": { "src": "assets/rooms/crypt.webp" },
       "characters": [
         {
           "id": "crypt.skeleton",
@@ -410,7 +410,7 @@
           "rarity": "common",
           "role": "Undead",
           "bio": "Has been guarding this crypt for three hundred years. Has forgotten what he is guarding.",
-          "sprite": { "src": "assets/sprites/crypt-skeleton.webp", "frames": 6, "fps": 6, "x": 27, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/crypt-skeleton.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 12, "frameAspect": "1 / 1", "x": 27, "y": 88, "h": 50, "z": 4}
         },
         {
           "id": "crypt.ghost",
@@ -418,7 +418,7 @@
           "rarity": "rare",
           "role": "Undead",
           "bio": "Not evil, just very upset about something nobody can quite make out.",
-          "sprite": { "src": "assets/sprites/crypt-ghost.webp", "frames": 6, "fps": 5, "x": 52, "y": 86, "h": 46, "z": 4 }
+          "sprite": {"src": "assets/sprites/crypt-ghost.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 52, "y": 86, "h": 46, "z": 4}
         },
         {
           "id": "crypt.lich",
@@ -426,7 +426,7 @@
           "rarity": "epic",
           "role": "Boss",
           "bio": "Gave up life for eternal power and now mostly uses it to rearrange the coffins.",
-          "sprite": { "src": "assets/sprites/crypt-lich.webp", "frames": 6, "fps": 5, "x": 75, "y": 88, "h": 58, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/crypt-lich.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 73, "y": 88, "h": 49, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -436,9 +436,9 @@
           "rarity": "common",
           "effect": "Everything is less spooky with candles. Slightly.",
           "visual": {
-            "x": 50,
-            "y": 68,
-            "h": 13,
+            "x": 39,
+            "y": 84,
+            "h": 12,
             "z": 1,
             "stages": [{ "minLevel": 1, "src": "assets/upgrades/crypt-candles.svg" }, { "minLevel": 5, "src": "assets/upgrades/crypt-candles-deluxe.svg" }]
           }
@@ -462,9 +462,9 @@
           "rarity": "epic",
           "effect": "Glows green. Hums at night. Do not lick.",
           "visual": {
-            "x": 89,
-            "y": 70,
-            "h": 30,
+            "x": 90,
+            "y": 83,
+            "h": 21,
             "z": 1,
             "stages": [{ "minLevel": 1, "src": "assets/upgrades/crypt-altar.svg" }, { "minLevel": 5, "src": "assets/upgrades/crypt-altar-deluxe.svg" }]
           }
@@ -555,7 +555,7 @@
       "blurb": "The only way over the mountains. The toll is three gold, or your lunch, or you.",
       "price": 6000000,
       "baseIncome": 500,
-      "background": { "src": "assets/rooms/bridge.svg" },
+      "background": { "src": "assets/rooms/bridge.webp" },
       "characters": [
         {
           "id": "bridge.wolf",
@@ -563,7 +563,7 @@
           "rarity": "common",
           "role": "Beast",
           "bio": "Follows travellers for miles, just to see if they drop anything.",
-          "sprite": { "src": "assets/sprites/bridge-wolf.webp", "frames": 6, "fps": 7, "x": 24, "y": 88, "h": 46, "z": 4 }
+          "sprite": {"src": "assets/sprites/bridge-wolf.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 12, "frameAspect": "1 / 1", "x": 28, "y": 86, "h": 37, "z": 4}
         },
         {
           "id": "bridge.troll",
@@ -571,7 +571,7 @@
           "rarity": "rare",
           "role": "Troll",
           "bio": "Has collected tolls for four hundred years and has never once paid tax.",
-          "sprite": { "src": "assets/sprites/bridge-troll.webp", "frames": 6, "fps": 5, "x": 50, "y": 88, "h": 62, "z": 4 }
+          "sprite": {"src": "assets/sprites/bridge-troll.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 51, "y": 88, "h": 46, "z": 4}
         },
         {
           "id": "bridge.golem",
@@ -579,7 +579,7 @@
           "rarity": "epic",
           "role": "Boss",
           "bio": "Built by a wizard to guard the bridge. The wizard left. The golem did not get the memo.",
-          "sprite": { "src": "assets/sprites/bridge-golem.webp", "frames": 6, "fps": 4, "x": 77, "y": 88, "h": 64, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/bridge-golem.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 74, "y": 86, "h": 43, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -589,9 +589,9 @@
           "rarity": "common",
           "effect": "Clear prices. No haggling. Some biting.",
           "visual": {
-            "x": 8,
-            "y": 90,
-            "h": 40,
+            "x": 10,
+            "y": 84,
+            "h": 28,
             "z": 2,
             "stages": [{ "minLevel": 1, "src": "assets/upgrades/bridge-sign.svg" }, { "minLevel": 5, "src": "assets/upgrades/bridge-sign-deluxe.svg" }]
           }
@@ -603,8 +603,8 @@
           "effect": "Four hundred years of tolls. It is heavy.",
           "visual": {
             "x": 92,
-            "y": 90,
-            "h": 20,
+            "y": 86,
+            "h": 16,
             "z": 5,
             "stages": [{ "minLevel": 1, "src": "assets/upgrades/bridge-chest.svg" }, { "minLevel": 5, "src": "assets/upgrades/bridge-chest-deluxe.svg" }]
           }
@@ -616,8 +616,8 @@
           "effect": "Old magic that keeps the bridge standing. Mostly.",
           "visual": {
             "x": 62,
-            "y": 66,
-            "h": 34,
+            "y": 67,
+            "h": 22,
             "z": 1,
             "stages": [{ "minLevel": 1, "src": "assets/upgrades/bridge-rune.svg" }, { "minLevel": 5, "src": "assets/upgrades/bridge-rune-deluxe.svg" }]
           }
@@ -712,7 +712,7 @@
       "blurb": "Lights flicker in the tower all night. The neighbours want to know who keeps turning their sheep blue.",
       "price": 400000000,
       "baseIncome": 4000,
-      "background": { "src": "assets/rooms/tower.svg" },
+      "background": { "src": "assets/rooms/tower.webp" },
       "characters": [
         {
           "id": "tower.imp",
@@ -720,7 +720,7 @@
           "rarity": "common",
           "role": "Demon",
           "bio": "Summoned by accident. Refuses to leave. Steals socks.",
-          "sprite": { "src": "assets/sprites/tower-imp.webp", "frames": 6, "fps": 8, "x": 24, "y": 80, "h": 42, "z": 4 }
+          "sprite": {"src": "assets/sprites/tower-imp.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 12, "frameAspect": "1 / 1", "x": 24, "y": 80, "h": 42, "z": 4}
         },
         {
           "id": "tower.armor",
@@ -728,7 +728,7 @@
           "rarity": "rare",
           "role": "Construct",
           "bio": "An empty suit of armour that takes its guard duty very seriously.",
-          "sprite": { "src": "assets/sprites/tower-armor.webp", "frames": 6, "fps": 5, "x": 48, "y": 88, "h": 56, "z": 4 }
+          "sprite": {"src": "assets/sprites/tower-armor.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 49, "y": 88, "h": 48, "z": 4}
         },
         {
           "id": "tower.wizard",
@@ -736,7 +736,7 @@
           "rarity": "epic",
           "role": "Boss",
           "bio": "Turned his own beard into a squirrel once. It is still in there somewhere.",
-          "sprite": { "src": "assets/sprites/tower-wizard.webp", "frames": 6, "fps": 5, "x": 74, "y": 88, "h": 58, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/tower-wizard.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 73, "y": 88, "h": 48, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -746,9 +746,9 @@
           "rarity": "common",
           "effect": "Ten thousand books. Three of them are useful.",
           "visual": {
-            "x": 9,
-            "y": 72,
-            "h": 50,
+            "x": 10,
+            "y": 74,
+            "h": 36,
             "z": 1,
             "stages": [{ "minLevel": 1, "src": "assets/upgrades/tower-books.svg" }, { "minLevel": 5, "src": "assets/upgrades/tower-books-deluxe.svg" }]
           }
@@ -759,9 +759,9 @@
           "rarity": "rare",
           "effect": "Shows the future. The future is usually foggy.",
           "visual": {
-            "x": 91,
-            "y": 90,
-            "h": 28,
+            "x": 92,
+            "y": 86,
+            "h": 21,
             "z": 5,
             "stages": [{ "minLevel": 1, "src": "assets/upgrades/tower-orb.svg" }, { "minLevel": 5, "src": "assets/upgrades/tower-orb-deluxe.svg" }]
           }
@@ -869,7 +869,7 @@
       "blurb": "At the end of every road there is a dragon. This one is sitting on all the gold.",
       "price": 30000000000,
       "baseIncome": 32000,
-      "background": { "src": "assets/rooms/lair.svg" },
+      "background": { "src": "assets/rooms/lair.webp" },
       "characters": [
         {
           "id": "lair.kobold",
@@ -877,7 +877,7 @@
           "rarity": "common",
           "role": "Dragonkin",
           "bio": "Polishes the dragon's gold. Counts it twice. Gets it wrong both times.",
-          "sprite": { "src": "assets/sprites/lair-kobold.webp", "frames": 6, "fps": 7, "x": 20, "y": 88, "h": 42, "z": 4 }
+          "sprite": {"src": "assets/sprites/lair-kobold.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 12, "frameAspect": "1 / 1", "x": 23, "y": 88, "h": 38, "z": 4}
         },
         {
           "id": "lair.wyvern",
@@ -885,7 +885,7 @@
           "rarity": "rare",
           "role": "Dragonkin",
           "bio": "The dragon's smaller cousin. Very sensitive about it.",
-          "sprite": { "src": "assets/sprites/lair-wyvern.webp", "frames": 6, "fps": 6, "x": 44, "y": 88, "h": 54, "z": 4 }
+          "sprite": {"src": "assets/sprites/lair-wyvern.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 12, "frameAspect": "1 / 1", "x": 46, "y": 85, "h": 44, "z": 4}
         },
         {
           "id": "lair.dragon",
@@ -893,7 +893,7 @@
           "rarity": "epic",
           "role": "Final boss",
           "bio": "Older than the mountains, richer than the kingdom, and not in the mood.",
-          "sprite": { "src": "assets/sprites/lair-dragon.webp", "frames": 6, "fps": 6, "x": 72, "y": 88, "h": 70, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/lair-dragon.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 12, "frameAspect": "1 / 1", "x": 73, "y": 88, "h": 51, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -903,9 +903,9 @@
           "rarity": "common",
           "effect": "Every coin anyone ever lost ended up here.",
           "visual": {
-            "x": 87,
-            "y": 80,
-            "h": 22,
+            "x": 89,
+            "y": 85,
+            "h": 16,
             "z": 1,
             "stages": [{ "minLevel": 1, "src": "assets/upgrades/lair-gold.svg" }, { "minLevel": 5, "src": "assets/upgrades/lair-gold-deluxe.svg" }]
           }

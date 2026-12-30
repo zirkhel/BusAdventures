@@ -112,8 +112,8 @@
             "columns": 6,
             "rows": 4,
             "fps": 8,
-            "frameAspect": "282 / 512",
-            "x": 85.5,
+            "frameAspect": "1 / 1",
+            "x": 83.5,
             "y": 89,
             "h": 50,
             "z": 4
@@ -131,9 +131,9 @@
             "columns": 6,
             "rows": 4,
             "fps": 8,
-            "frameAspect": "268 / 512",
+            "frameAspect": "1 / 1",
             "x": 62,
-            "y": 75.5,
+            "y": 85,
             "h": 50,
             "z": 4
           }
@@ -150,7 +150,7 @@
             "columns": 6,
             "rows": 4,
             "fps": 8,
-            "frameAspect": "338 / 512",
+            "frameAspect": "1 / 1",
             "x": 29,
             "y": 87.5,
             "h": 50,
@@ -289,7 +289,7 @@
       "blurb": "Rooms by the hour, towels by request, questions never.",
       "price": 2000,
       "baseIncome": 8,
-      "background": { "src": "assets/rooms/motel.svg" },
+      "background": { "src": "assets/rooms/motel.webp" },
       "characters": [
         {
           "id": "motel.doris",
@@ -297,7 +297,7 @@
           "rarity": "common",
           "role": "Night Receptionist",
           "bio": "Hands out keys, towels and zero judgement. Has seen everything twice and wrote none of it down.",
-          "sprite": { "src": "assets/sprites/motel-doris.webp", "frames": 6, "fps": 5, "x": 24, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/motel-doris.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 24, "y": 88, "h": 50, "z": 4}
         },
         {
           "id": "motel.dwayne",
@@ -305,7 +305,7 @@
           "rarity": "rare",
           "role": "Room Service",
           "bio": "Knocks three times, looks at the ceiling, says nothing. Tips gratefully received.",
-          "sprite": { "src": "assets/sprites/motel-dwayne.webp", "frames": 6, "fps": 5, "x": 48, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/motel-dwayne.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 47, "y": 88, "h": 46, "z": 4}
         },
         {
           "id": "motel.candy",
@@ -313,7 +313,7 @@
           "rarity": "epic",
           "role": "Motel Legend",
           "bio": "Has a room named after her. Room 14. The neon sign misspells her name and she likes it better that way.",
-          "sprite": { "src": "assets/sprites/motel-candy.webp", "frames": 6, "fps": 5, "x": 74, "y": 88, "h": 50, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/motel-candy.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 74, "y": 88, "h": 50, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -322,21 +322,21 @@
           "name": "Coin-Op Bed",
           "rarity": "common",
           "effect": "25 cents for five minutes of vibration. Retro. Questionable. Popular.",
-          "visual": { "char": "🛏️", "x": 12, "y": 88, "h": 16, "z": 2 }
+          "visual": { "src": "assets/upgrades/motel-bed.webp", "x": 10, "y": 86, "h": 13, "z": 2 }
         },
         {
           "id": "motel.ice",
           "name": "Ice Machine",
           "rarity": "rare",
           "effect": "Makes a terrible noise all night. Nobody complains.",
-          "visual": { "char": "🧊", "x": 90, "y": 86, "h": 14, "z": 2 }
+          "visual": { "src": "assets/upgrades/motel-ice.webp", "x": 90, "y": 86, "h": 14, "z": 2 }
         },
         {
           "id": "motel.tub",
           "name": "Heart-Shaped Tub",
           "rarity": "epic",
           "effect": "Room 14 only. Booked until 2031.",
-          "visual": { "char": "🛁", "x": 62, "y": 88, "h": 16, "z": 2 }
+          "visual": { "src": "assets/upgrades/motel-tub.webp", "x": 62, "y": 85, "h": 12, "z": 2 }
         }
       ],
       "events": [
@@ -424,7 +424,7 @@
       "blurb": "A rented flat, a ring light and a dream. Mostly the ring light.",
       "price": 90000,
       "baseIncome": 60,
-      "background": { "src": "assets/rooms/studio.svg" },
+      "background": { "src": "assets/rooms/studio.webp" },
       "characters": [
         {
           "id": "studio.rita",
@@ -432,7 +432,7 @@
           "rarity": "common",
           "role": "Content Creator",
           "bio": "Started filming 'for fun'. Now has an accountant, three lighting setups and a very specific posting schedule.",
-          "sprite": { "src": "assets/sprites/studio-rita.webp", "frames": 6, "fps": 5, "x": 26, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/studio-rita.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 26, "y": 88, "h": 50, "z": 4}
         },
         {
           "id": "studio.dave",
@@ -440,7 +440,7 @@
           "rarity": "rare",
           "role": "Cameraman & Editor",
           "bio": "Has edited four thousand hours of footage and still says 'wow' at the blooper reel.",
-          "sprite": { "src": "assets/sprites/studio-dave.webp", "frames": 6, "fps": 5, "x": 50, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/studio-dave.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 50, "y": 88, "h": 50, "z": 4}
         },
         {
           "id": "studio.algo",
@@ -448,7 +448,7 @@
           "rarity": "epic",
           "role": "Top Creator",
           "bio": "Understands the algorithm better than the people who wrote it. Posts at 19:03 sharp. Never 19:04.",
-          "sprite": { "src": "assets/sprites/studio-algo.webp", "frames": 6, "fps": 5, "x": 74, "y": 88, "h": 50, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/studio-algo.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 74, "y": 88, "h": 50, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -457,21 +457,21 @@
           "name": "Ring Light",
           "rarity": "common",
           "effect": "Flattering from every angle except the electricity bill.",
-          "visual": { "char": "🔆", "x": 86, "y": 46, "h": 16, "z": 1 }
+          "visual": { "src": "assets/upgrades/studio-ring.webp", "x": 90, "y": 78, "h": 23, "z": 1 }
         },
         {
           "id": "studio.cam",
           "name": "Camcorder",
           "rarity": "rare",
           "effect": "Second hand, first rate.",
-          "visual": { "char": "📹", "x": 12, "y": 88, "h": 12, "z": 5 }
+          "visual": { "src": "assets/upgrades/studio-cam.webp", "x": 12, "y": 88, "h": 12, "z": 5 }
         },
         {
           "id": "studio.subs",
           "name": "Subscriber Wall",
           "rarity": "epic",
           "effect": "A screen that shows the subscriber count. Rita watches it more than the content.",
-          "visual": { "char": "📈", "x": 50, "y": 22, "h": 16, "z": 1 }
+          "visual": { "src": "assets/upgrades/studio-subs.webp", "x": 50, "y": 22, "h": 16, "z": 1 }
         }
       ],
       "events": [
@@ -566,7 +566,7 @@
       "blurb": "Twelve creators, one pool, forty cameras and a very complicated shared calendar.",
       "price": 6000000,
       "baseIncome": 500,
-      "background": { "src": "assets/rooms/mansion.svg" },
+      "background": { "src": "assets/rooms/mansion.webp" },
       "characters": [
         {
           "id": "mansion.brandon",
@@ -574,7 +574,7 @@
           "rarity": "common",
           "role": "Pool Boy & Influencer",
           "bio": "Got famous for cleaning the pool without a shirt. Still cleans the pool. Still no shirt.",
-          "sprite": { "src": "assets/sprites/mansion-brandon.webp", "frames": 6, "fps": 5, "x": 24, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/mansion-brandon.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 25, "y": 88, "h": 45, "z": 4}
         },
         {
           "id": "mansion.sasha",
@@ -582,7 +582,7 @@
           "rarity": "rare",
           "role": "House Manager",
           "bio": "Runs the house with one shared calendar and zero patience. Knows who is filming where, always.",
-          "sprite": { "src": "assets/sprites/mansion-sasha.webp", "frames": 6, "fps": 5, "x": 48, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/mansion-sasha.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 48, "y": 88, "h": 50, "z": 4}
         },
         {
           "id": "mansion.valentina",
@@ -590,7 +590,7 @@
           "rarity": "epic",
           "role": "Mansion Owner",
           "bio": "Bought the mansion in cash, renamed it after herself and charges rent in followers.",
-          "sprite": { "src": "assets/sprites/mansion-valentina.webp", "frames": 6, "fps": 5, "x": 74, "y": 88, "h": 50, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/mansion-valentina.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 74, "y": 88, "h": 50, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -599,21 +599,21 @@
           "name": "Hot Tub",
           "rarity": "common",
           "effect": "Always warm, never empty.",
-          "visual": { "char": "♨️", "x": 12, "y": 90, "h": 14, "z": 5 }
+          "visual": { "src": "assets/upgrades/mansion-hottub.webp", "x": 12, "y": 90, "h": 14, "z": 5 }
         },
         {
           "id": "mansion.champagne",
           "name": "Champagne Tower",
           "rarity": "rare",
           "effect": "Built for the camera, knocked over by the camera.",
-          "visual": { "char": "🍾", "x": 90, "y": 88, "h": 16, "z": 2 }
+          "visual": { "src": "assets/upgrades/mansion-champagne.webp", "x": 90, "y": 88, "h": 16, "z": 2 }
         },
         {
           "id": "mansion.pool",
           "name": "Infinity Pool",
           "rarity": "epic",
           "effect": "The water goes on forever. So does the content.",
-          "visual": { "char": "🏝️", "x": 60, "y": 62, "h": 14, "z": 1 }
+          "visual": { "src": "assets/upgrades/mansion-pool.webp", "x": 60, "y": 62, "h": 14, "z": 1 }
         }
       ],
       "events": [
@@ -707,7 +707,7 @@
       "blurb": "Discreet, exclusive and run like a Swiss bank. Rules for clients, freedom for the staff.",
       "price": 400000000,
       "baseIncome": 4000,
-      "background": { "src": "assets/rooms/agency.svg" },
+      "background": { "src": "assets/rooms/agency.webp" },
       "characters": [
         {
           "id": "agency.chad",
@@ -715,7 +715,7 @@
           "rarity": "common",
           "role": "Companion",
           "bio": "Laughs at every joke, remembers every name and bills by the hour. Excellent listener. Terrible at karaoke.",
-          "sprite": { "src": "assets/sprites/agency-chad.webp", "frames": 6, "fps": 5, "x": 24, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/agency-chad.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 24, "y": 88, "h": 50, "z": 4}
         },
         {
           "id": "agency.ledger",
@@ -723,7 +723,7 @@
           "rarity": "rare",
           "role": "Booking Manager",
           "bio": "Runs the calendar, the contracts and the safety checks. Clients who misbehave get one warning and a lifetime ban.",
-          "sprite": { "src": "assets/sprites/agency-ledger.webp", "frames": 6, "fps": 5, "x": 48, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/agency-ledger.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 48, "y": 88, "h": 50, "z": 4}
         },
         {
           "id": "agency.contessa",
@@ -731,7 +731,7 @@
           "rarity": "epic",
           "role": "Agency Founder",
           "bio": "Former opera singer, current CEO. Every client signs her rules. Every employee sets their own.",
-          "sprite": { "src": "assets/sprites/agency-contessa.webp", "frames": 6, "fps": 5, "x": 74, "y": 88, "h": 50, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/agency-contessa.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 71, "y": 88, "h": 46, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -740,21 +740,21 @@
           "name": "Business Cards",
           "rarity": "common",
           "effect": "Embossed, scented and completely vague about what the business is.",
-          "visual": { "char": "📇", "x": 12, "y": 88, "h": 12, "z": 5 }
+          "visual": { "src": "assets/upgrades/agency-cards.webp", "x": 12, "y": 88, "h": 12, "z": 5 }
         },
         {
           "id": "agency.limo",
           "name": "Limousine",
           "rarity": "rare",
           "effect": "Tinted windows, a driver who never looks back.",
-          "visual": { "char": "🚘", "x": 88, "y": 88, "h": 16, "z": 2 }
+          "visual": { "src": "assets/upgrades/agency-limo.webp", "x": 89, "y": 85, "h": 11, "z": 2 }
         },
         {
           "id": "agency.blackcard",
           "name": "Black Card",
           "rarity": "epic",
           "effect": "Only accepted in places that don't have prices.",
-          "visual": { "char": "💳", "x": 50, "y": 26, "h": 12, "z": 1 }
+          "visual": { "src": "assets/upgrades/agency-blackcard.webp", "x": 50, "y": 26, "h": 12, "z": 1 }
         }
       ],
       "events": [
@@ -847,7 +847,7 @@
       "blurb": "Velvet seats, loud music, one golden rule: look, don't touch.",
       "price": 30000000000,
       "baseIncome": 32000,
-      "background": { "src": "assets/rooms/club.svg" },
+      "background": { "src": "assets/rooms/club.webp" },
       "characters": [
         {
           "id": "club.bubbles",
@@ -855,7 +855,7 @@
           "rarity": "common",
           "role": "Dancer",
           "bio": "Paying for nursing school one song at a time. Has better upper-body strength than the bouncers.",
-          "sprite": { "src": "assets/sprites/club-bubbles.webp", "frames": 6, "fps": 5, "x": 28, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/club-bubbles.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 14, "frameAspect": "1 / 1", "x": 37, "y": 88, "h": 45, "z": 4}
         },
         {
           "id": "club.tony",
@@ -863,7 +863,7 @@
           "rarity": "rare",
           "role": "Bouncer",
           "bio": "Two rules: no touching, no exceptions. There is a third rule. Nobody has needed to learn it.",
-          "sprite": { "src": "assets/sprites/club-tony.webp", "frames": 6, "fps": 5, "x": 14, "y": 88, "h": 58, "z": 4 }
+          "sprite": {"src": "assets/sprites/club-tony.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 16, "y": 88, "h": 49, "z": 4}
         },
         {
           "id": "club.desiree",
@@ -871,7 +871,7 @@
           "rarity": "epic",
           "role": "Headliner",
           "bio": "Three-time pole fitness champion. The club changes its schedule around her, not the other way round.",
-          "sprite": { "src": "assets/sprites/club-desiree.webp", "frames": 6, "fps": 5, "x": 62, "y": 88, "h": 50, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/club-desiree.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 14, "frameAspect": "1 / 1", "x": 64, "y": 88, "h": 46, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -880,21 +880,21 @@
           "name": "Disco Ball",
           "rarity": "common",
           "effect": "Seventies technology. Timeless results.",
-          "visual": { "char": "🪩", "x": 50, "y": 14, "h": 12, "z": 1 }
+          "visual": { "src": "assets/upgrades/club-disco.webp", "x": 50, "y": 14, "h": 12, "z": 1 }
         },
         {
           "id": "club.moneygun",
           "name": "Money Gun",
           "rarity": "rare",
           "effect": "Fires notes at the stage. Mostly used by people who should not have one.",
-          "visual": { "char": "💸", "x": 86, "y": 86, "h": 14, "z": 5 }
+          "visual": { "src": "assets/upgrades/club-moneygun.webp", "x": 86, "y": 86, "h": 14, "z": 5 }
         },
         {
           "id": "club.vip",
           "name": "VIP Booth",
           "rarity": "epic",
           "effect": "Velvet, gold and a two-bottle minimum.",
-          "visual": { "char": "🛋️", "x": 88, "y": 70, "h": 16, "z": 1 }
+          "visual": { "src": "assets/upgrades/club-vip.webp", "x": 87, "y": 79, "h": 16, "z": 1 }
         }
       ],
       "events": [
@@ -988,7 +988,7 @@
       "blurb": "Professional sets, professional crews, professionally bad dialogue.",
       "price": 2400000000000,
       "baseIncome": 256000,
-      "background": { "src": "assets/rooms/film.svg" },
+      "background": { "src": "assets/rooms/film.webp" },
       "characters": [
         {
           "id": "film.rod",
@@ -996,7 +996,7 @@
           "rarity": "common",
           "role": "Leading Man",
           "bio": "Has starred in three hundred films and memorised none of the lines. Has never needed to.",
-          "sprite": { "src": "assets/sprites/film-rod.webp", "frames": 6, "fps": 5, "x": 26, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/film-rod.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 26, "y": 88, "h": 50, "z": 4}
         },
         {
           "id": "film.penny",
@@ -1004,7 +1004,7 @@
           "rarity": "rare",
           "role": "Producer",
           "bio": "Makes a film for forty thousand and makes it look like forty-one. Pays everyone on time, which makes her a legend in this business.",
-          "sprite": { "src": "assets/sprites/film-penny.webp", "frames": 6, "fps": 5, "x": 48, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/film-penny.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 49, "y": 88, "h": 45, "z": 4}
         },
         {
           "id": "film.luc",
@@ -1012,7 +1012,7 @@
           "rarity": "epic",
           "role": "Auteur Director",
           "bio": "Calls every scene 'a meditation on longing'. Wears a beret indoors. Has an award nobody else has heard of.",
-          "sprite": { "src": "assets/sprites/film-luc.webp", "frames": 6, "fps": 5, "x": 74, "y": 88, "h": 50, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/film-luc.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 73, "y": 88, "h": 45, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -1021,21 +1021,21 @@
           "name": "Clapperboard",
           "rarity": "common",
           "effect": "Scene 1, take 47. Rod forgot his line again.",
-          "visual": { "char": "🎬", "x": 12, "y": 88, "h": 12, "z": 5 }
+          "visual": { "src": "assets/upgrades/film-clapper.webp", "x": 12, "y": 88, "h": 12, "z": 5 }
         },
         {
           "id": "film.camera",
           "name": "Cinema Camera",
           "rarity": "rare",
           "effect": "Rented by the hour, insured by the minute.",
-          "visual": { "char": "🎥", "x": 88, "y": 74, "h": 16, "z": 2 }
+          "visual": { "src": "assets/upgrades/film-camera.webp", "x": 91, "y": 85, "h": 19, "z": 2 }
         },
         {
           "id": "film.award",
           "name": "Golden Statue",
           "rarity": "epic",
           "effect": "Best Lighting in a Supporting Role, 2019.",
-          "visual": { "char": "🏆", "x": 50, "y": 22, "h": 14, "z": 1 }
+          "visual": { "src": "assets/upgrades/film-award.webp", "x": 50, "y": 22, "h": 14, "z": 1 }
         }
       ],
       "events": [
@@ -1128,7 +1128,7 @@
       "blurb": "A listed company, a streaming platform and a board meeting full of very serious pie charts.",
       "price": 200000000000000,
       "baseIncome": 2000000,
-      "background": { "src": "assets/rooms/media.svg" },
+      "background": { "src": "assets/rooms/media.webp" },
       "characters": [
         {
           "id": "media.kevin",
@@ -1136,7 +1136,7 @@
           "rarity": "common",
           "role": "Social Media Intern",
           "bio": "Runs forty accounts from one phone. Has seen things. Is fine. Probably.",
-          "sprite": { "src": "assets/sprites/media-kevin.webp", "frames": 6, "fps": 5, "x": 24, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/media-kevin.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 24, "y": 88, "h": 50, "z": 4}
         },
         {
           "id": "media.sheila",
@@ -1144,7 +1144,7 @@
           "rarity": "rare",
           "role": "CFO",
           "bio": "Explains the business to investors with pie charts and a perfectly straight face.",
-          "sprite": { "src": "assets/sprites/media-sheila.webp", "frames": 6, "fps": 5, "x": 48, "y": 88, "h": 50, "z": 4 }
+          "sprite": {"src": "assets/sprites/media-sheila.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 48, "y": 88, "h": 50, "z": 4}
         },
         {
           "id": "media.baroness",
@@ -1152,7 +1152,7 @@
           "rarity": "epic",
           "role": "Founder & CEO",
           "bio": "Started in the alley with a lamp and a folding chair. Now owns the alley, the block and a streaming platform.",
-          "sprite": { "src": "assets/sprites/media-baroness.webp", "frames": 6, "fps": 5, "x": 74, "y": 88, "h": 50, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/media-baroness.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 74, "y": 88, "h": 50, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -1161,21 +1161,21 @@
           "name": "Server Farm",
           "rarity": "common",
           "effect": "Ten thousand servers, all running hot.",
-          "visual": { "char": "🖥️", "x": 12, "y": 88, "h": 14, "z": 5 }
+          "visual": { "src": "assets/upgrades/media-servers.webp", "x": 10, "y": 87, "h": 13, "z": 5 }
         },
         {
           "id": "media.ticker",
           "name": "Stock Ticker",
           "rarity": "rare",
           "effect": "Goes up. Mostly.",
-          "visual": { "char": "📈", "x": 88, "y": 60, "h": 14, "z": 1 }
+          "visual": { "src": "assets/upgrades/media-ticker.webp", "x": 88, "y": 60, "h": 14, "z": 1 }
         },
         {
           "id": "media.jet",
           "name": "Private Jet",
           "rarity": "epic",
           "effect": "For board meetings at 40,000 feet.",
-          "visual": { "char": "🛩️", "x": 62, "y": 20, "h": 14, "z": 1 }
+          "visual": { "src": "assets/upgrades/media-jet.webp", "x": 62, "y": 20, "h": 14, "z": 1 }
         }
       ],
       "events": [

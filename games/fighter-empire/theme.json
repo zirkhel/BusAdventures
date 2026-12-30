@@ -114,7 +114,7 @@
           "name": "Bookmaker Stall",
           "rarity": "rare",
           "effect": "Somebody has to take the bets.",
-          "visual": { "x": 88, "y": 81.5, "h": 48, "z": 2, "stages": [{ "minLevel": 1, "src": "assets/upgrades/alley-bookie.webp" }] }
+          "visual": { "x": 86, "y": 81, "h": 41, "z": 2, "stages": [{ "minLevel": 1, "src": "assets/upgrades/alley-bookie.webp" }] }
         },
         {
           "id": "alley.neon",
@@ -216,7 +216,7 @@
       "blurb": "Sweat, leather and a coach who has never once smiled.",
       "price": 2000,
       "baseIncome": 8,
-      "background": { "src": "assets/rooms/gym.svg" },
+      "background": { "src": "assets/rooms/gym.webp" },
       "characters": [
         {
           "id": "gym.ray",
@@ -224,7 +224,7 @@
           "rarity": "common",
           "role": "Boxer",
           "bio": "First week in a real gym. Enthusiastic, polite, and mostly punching air. Give him time.",
-          "sprite": { "src": "assets/sprites/gym-ray.webp", "frames": 6, "fps": 7, "x": 34, "y": 92, "h": 40, "z": 4 }
+          "sprite": {"src": "assets/sprites/gym-ray.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 14, "frameAspect": "1 / 1", "x": 37, "y": 88, "h": 42, "z": 4}
         },
         {
           "id": "gym.dolores",
@@ -232,7 +232,7 @@
           "rarity": "rare",
           "role": "Coach",
           "bio": "Forty years in the corner. Has never smiled, never sat down, and never lost a clipboard.",
-          "sprite": { "src": "assets/sprites/gym-dolores.webp", "frames": 6, "fps": 3, "x": 14, "y": 90, "h": 40, "z": 3 }
+          "sprite": {"src": "assets/sprites/gym-dolores.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 15, "y": 87, "h": 42, "z": 3}
         },
         {
           "id": "gym.jackson",
@@ -240,7 +240,7 @@
           "rarity": "epic",
           "role": "Boxer",
           "bio": "Took a hook from a heavyweight in '09 and asked if that was the warm-up. The jaw is mostly metaphorical.",
-          "sprite": { "src": "assets/sprites/gym-jackson.webp", "frames": 6, "fps": 7, "x": 58, "y": 92, "h": 43, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/gym-jackson.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 14, "frameAspect": "1 / 1", "x": 63, "y": 89, "h": 45, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -276,9 +276,9 @@
           "rarity": "epic",
           "effect": "A proper ring. With ropes.",
           "visual": {
-            "x": 47,
-            "y": 97,
-            "h": 46,
+            "x": 49,
+            "y": 79,
+            "h": 39,
             "z": 1,
             "stages": [{ "minLevel": 1, "src": "assets/upgrades/gym-ring.svg" }, { "minLevel": 5, "src": "assets/upgrades/gym-ring-deluxe.svg" }]
           }
@@ -375,7 +375,7 @@
       "blurb": "Beach, sunset, and elbows you will feel tomorrow.",
       "price": 90000,
       "baseIncome": 60,
-      "background": { "src": "assets/rooms/thai.svg" },
+      "background": { "src": "assets/rooms/thai.webp" },
       "characters": [
         {
           "id": "thai.bob",
@@ -383,7 +383,7 @@
           "rarity": "common",
           "role": "Tourist",
           "bio": "Came for the beach, stayed for the fights. Still has not figured out which fighter is which.",
-          "sprite": { "src": "assets/sprites/thai-bob.webp", "frames": 6, "fps": 4, "x": 84, "y": 90, "h": 40, "z": 3, "flip": true }
+          "sprite": {"src": "assets/sprites/thai-bob.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 84, "y": 90, "h": 40, "z": 3, "flip": true}
         },
         {
           "id": "thai.elbow",
@@ -391,7 +391,7 @@
           "rarity": "rare",
           "role": "Fighter",
           "bio": "Elbows sharp enough to slice mango. The resort's most polite and most terrifying employee.",
-          "sprite": { "src": "assets/sprites/thai-elbow.webp", "frames": 6, "fps": 7, "x": 38, "y": 93, "h": 42, "z": 4 }
+          "sprite": {"src": "assets/sprites/thai-elbow.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 14, "frameAspect": "1 / 1", "x": 38, "y": 93, "h": 42, "z": 4}
         },
         {
           "id": "thai.nong",
@@ -399,7 +399,7 @@
           "rarity": "epic",
           "role": "Fighter",
           "bio": "So fast the spectators argue about whether the kick happened at all. The replay says it did.",
-          "sprite": { "src": "assets/sprites/thai-nong.webp", "frames": 6, "fps": 8, "x": 60, "y": 93, "h": 42, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/thai-nong.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 14, "frameAspect": "1 / 1", "x": 60, "y": 93, "h": 42, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -410,8 +410,8 @@
           "effect": "Coconut-based morale.",
           "visual": {
             "x": 14,
-            "y": 80,
-            "h": 40,
+            "y": 79,
+            "h": 34,
             "z": 2,
             "stages": [{ "minLevel": 1, "src": "assets/upgrades/thai-bar.svg" }, { "minLevel": 5, "src": "assets/upgrades/thai-bar-deluxe.svg" }]
           }
@@ -533,7 +533,7 @@
       "blurb": "Wax on, sweep floor, ask no questions.",
       "price": 6000000,
       "baseIncome": 500,
-      "background": { "src": "assets/rooms/dojo.svg" },
+      "background": { "src": "assets/rooms/dojo.webp" },
       "characters": [
         {
           "id": "dojo.student",
@@ -541,7 +541,7 @@
           "rarity": "common",
           "role": "Student",
           "bio": "Has been sweeping the same floor for three years. Claims he is learning. The floor is very clean.",
-          "sprite": { "src": "assets/sprites/dojo-student.webp", "frames": 6, "fps": 4, "x": 18, "y": 92, "h": 40, "z": 4 }
+          "sprite": {"src": "assets/sprites/dojo-student.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 18, "y": 92, "h": 40, "z": 4}
         },
         {
           "id": "dojo.lin",
@@ -549,7 +549,7 @@
           "rarity": "rare",
           "role": "Master",
           "bio": "Nobody knows how old he is. He does not either. Teaches by sighing at the right moments.",
-          "sprite": { "src": "assets/sprites/dojo-lin.webp", "frames": 6, "fps": 3, "x": 50, "y": 86, "h": 37, "z": 3 }
+          "sprite": {"src": "assets/sprites/dojo-lin.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 48, "y": 89, "h": 41, "z": 3}
         },
         {
           "id": "dojo.mei",
@@ -557,7 +557,7 @@
           "rarity": "epic",
           "role": "Fighter",
           "bio": "Stands on one leg for hours. Kicks with the other one. Has never once lost her balance or her patience.",
-          "sprite": { "src": "assets/sprites/dojo-mei.webp", "frames": 6, "fps": 5, "x": 72, "y": 93, "h": 42, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/dojo-mei.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 72, "y": 93, "h": 42, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -691,7 +691,7 @@
       "blurb": "Twenty thousand seats and a smoke machine. The empire has arrived.",
       "price": 400000000,
       "baseIncome": 4000,
-      "background": { "src": "assets/rooms/arena.svg" },
+      "background": { "src": "assets/rooms/arena.webp" },
       "characters": [
         {
           "id": "arena.announcer",
@@ -699,7 +699,7 @@
           "rarity": "common",
           "role": "Announcer",
           "bio": "The voice that makes twenty thousand people scream a name. Practises in the shower. Neighbours have complained.",
-          "sprite": { "src": "assets/sprites/arena-announcer.webp", "frames": 6, "fps": 4, "x": 14, "y": 90, "h": 40, "z": 3 }
+          "sprite": {"src": "assets/sprites/arena-announcer.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 14, "y": 90, "h": 40, "z": 3}
         },
         {
           "id": "arena.gus",
@@ -707,7 +707,7 @@
           "rarity": "rare",
           "role": "Fighter",
           "bio": "If the fight goes to the floor, it is already over. Gus likes the floor. The floor likes Gus.",
-          "sprite": { "src": "assets/sprites/arena-gus.webp", "frames": 6, "fps": 7, "x": 40, "y": 92, "h": 42, "z": 4 }
+          "sprite": {"src": "assets/sprites/arena-gus.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 12, "frameAspect": "1 / 1", "x": 40, "y": 92, "h": 42, "z": 4}
         },
         {
           "id": "arena.champ",
@@ -715,7 +715,7 @@
           "rarity": "epic",
           "role": "Fighter",
           "bio": "Undefeated. Unbothered. Has a belt for every day of the week and a tailor just for the belts.",
-          "sprite": { "src": "assets/sprites/arena-champ.webp", "frames": 6, "fps": 7, "x": 64, "y": 92, "h": 45, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/arena-champ.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 12, "frameAspect": "1 / 1", "x": 64, "y": 92, "h": 45, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -752,8 +752,8 @@
           "effect": "Nobody leaves until somebody wins.",
           "visual": {
             "x": 50,
-            "y": 96,
-            "h": 42,
+            "y": 87,
+            "h": 40,
             "z": 2,
             "stages": [{ "minLevel": 1, "src": "assets/upgrades/arena-cage.svg" }, { "minLevel": 5, "src": "assets/upgrades/arena-cage-deluxe.svg" }]
           }
@@ -850,7 +850,7 @@
       "blurb": "Eighty thousand fans, floodlights and one belt that matters. This is the top.",
       "price": 30000000000,
       "baseIncome": 32000,
-      "background": { "src": "assets/rooms/stadium.svg" },
+      "background": { "src": "assets/rooms/stadium.webp" },
       "characters": [
         {
           "id": "stadium.carlos",
@@ -858,7 +858,7 @@
           "rarity": "common",
           "role": "Cornerman",
           "bio": "Has a towel, a bucket and an answer for everything. The answer is usually: keep your hands up.",
-          "sprite": { "src": "assets/sprites/stadium-carlos.webp", "frames": 6, "fps": 3, "x": 14, "y": 90, "h": 40, "z": 3 }
+          "sprite": {"src": "assets/sprites/stadium-carlos.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 14, "y": 90, "h": 40, "z": 3}
         },
         {
           "id": "stadium.contender",
@@ -866,7 +866,7 @@
           "rarity": "rare",
           "role": "Fighter",
           "bio": "Fought her way up from a back alley just like yours. Nobody has to tell her anything twice.",
-          "sprite": { "src": "assets/sprites/stadium-contender.webp", "frames": 6, "fps": 7, "x": 40, "y": 92, "h": 42, "z": 4 }
+          "sprite": {"src": "assets/sprites/stadium-contender.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 14, "frameAspect": "1 / 1", "x": 40, "y": 92, "h": 42, "z": 4}
         },
         {
           "id": "stadium.legend",
@@ -874,7 +874,7 @@
           "rarity": "epic",
           "role": "Fighter",
           "bio": "Retired three times. Came back three times. The stadium chants his name before he even walks out.",
-          "sprite": { "src": "assets/sprites/stadium-legend.webp", "frames": 6, "fps": 7, "x": 64, "y": 92, "h": 46, "z": 4, "flip": true }
+          "sprite": {"src": "assets/sprites/stadium-legend.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 12, "frameAspect": "1 / 1", "x": 64, "y": 92, "h": 46, "z": 4, "flip": true}
         }
       ],
       "upgrades": [

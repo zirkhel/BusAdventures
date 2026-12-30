@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "bus-empire",
   "name": "Bus Empire",
-  "tagline": "Proof that the engine does not care what you build. Emoji art, no image files.",
+  "tagline": "From a lonely bus stop to a fleet of your own.",
   "currency": { "name": "Tickets", "symbol": "🎫" },
   "economy": {
     "startCoins": 20,
@@ -41,28 +41,28 @@
       "blurb": "A pole, a sign, a timetable that lies.",
       "price": 0,
       "baseIncome": 1,
-      "background": { "color": "linear-gradient(#9bd1f5 0 62%, #6c757d 62% 70%, #3d4248 70%)" },
+      "background": { "src": "assets/rooms/stop.webp" },
       "characters": [
         {
           "id": "stop.commuter",
           "name": "Tired Commuter",
           "rarity": "common",
           "bio": "Has waited at this stop every weekday for eleven years. Has hope. Should not.",
-          "sprite": { "char": "🧍", "x": 30, "y": 70, "h": 30, "z": 3 }
+          "sprite": {"src": "assets/sprites/stop-commuter.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 29, "y": 86, "h": 43, "z": 3}
         },
         {
           "id": "stop.pensioner",
           "name": "Pensioner with Opinions",
           "rarity": "rare",
           "bio": "Knows the timetable by heart and will tell you exactly how wrong it is.",
-          "sprite": { "char": "🧓", "x": 48, "y": 70, "h": 26, "z": 3 }
+          "sprite": {"src": "assets/sprites/stop-pensioner.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 46, "y": 86, "h": 41, "z": 3}
         },
         {
           "id": "stop.stranger",
           "name": "Man Who Is Always There",
           "rarity": "epic",
           "bio": "Always there. Never boards. Nobody remembers him arriving.",
-          "sprite": { "char": "🕴️", "x": 82, "y": 70, "h": 30, "z": 2 }
+          "sprite": {"src": "assets/sprites/stop-stranger.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 82, "y": 86, "h": 46, "z": 2}
         }
       ],
       "upgrades": [
@@ -70,21 +70,21 @@
           "id": "stop.bench",
           "name": "Bench",
           "effect": "Sitting is a luxury.",
-          "visual": { "char": "🪑", "x": 64, "y": 70, "h": 18, "z": 1 },
+          "visual": { "src": "assets/upgrades/bench.webp", "x": 63, "y": 82, "h": 15, "z": 1 },
           "rarity": "common"
         },
         {
           "id": "stop.shelter",
           "name": "Rain Shelter",
           "effect": "Mostly keeps the rain off.",
-          "visual": { "x": 15, "y": 70, "h": 45, "z": 1, "stages": [{ "minLevel": 1, "char": "🚏" }, { "minLevel": 3, "char": "🏛️" }] },
+          "visual": { "x": 15, "y": 80, "h": 33, "z": 1, "stages": [{ "minLevel": 1, "src": "assets/upgrades/pole.webp" }, { "minLevel": 3, "src": "assets/upgrades/shelter.webp" }] },
           "rarity": "rare"
         },
         {
           "id": "stop.timetable",
           "name": "Timetable",
           "effect": "Optimistic fiction, printed in two languages.",
-          "visual": { "char": "🗓️", "x": 92, "y": 52, "h": 14, "z": 1 },
+          "visual": { "src": "assets/upgrades/timetable.webp", "x": 92, "y": 78, "h": 32, "z": 1 },
           "rarity": "epic"
         }
       ],
@@ -129,28 +129,28 @@
       "blurb": "Where buses go to think about what they did.",
       "price": 1500,
       "baseIncome": 10,
-      "background": { "color": "linear-gradient(#2b2d42 0 60%, #8d99ae 60%)" },
+      "background": { "src": "assets/rooms/depot.webp" },
       "characters": [
         {
           "id": "depot.mechanic",
           "name": "Mechanic",
           "rarity": "common",
           "bio": "Can fix any bus with a wrench and a stern look. Mostly the look.",
-          "sprite": { "char": "🧑‍🔧", "x": 25, "y": 92, "h": 28, "z": 4 }
+          "sprite": {"src": "assets/sprites/depot-mechanic.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 25, "y": 86, "h": 46, "z": 4}
         },
         {
           "id": "depot.driver",
           "name": "Veteran Driver",
           "rarity": "rare",
           "bio": "Thirty years on route 7. Waves at every other driver. They do not wave back.",
-          "sprite": { "char": "🧑‍✈️", "x": 45, "y": 92, "h": 28, "z": 4 }
+          "sprite": {"src": "assets/sprites/depot-driver.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 45, "y": 86, "h": 46, "z": 4}
         },
         {
           "id": "depot.inspector",
           "name": "Ticket Inspector",
           "rarity": "epic",
           "bio": "Checks tickets with the calm of a judge and the speed of a glacier.",
-          "sprite": { "char": "👮", "x": 88, "y": 92, "h": 28, "z": 4 }
+          "sprite": {"src": "assets/sprites/depot-inspector.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 86, "y": 86, "h": 43, "z": 4}
         }
       ],
       "upgrades": [
@@ -158,21 +158,21 @@
           "id": "depot.fuel",
           "name": "Fuel Pump",
           "effect": "Diesel, sadly.",
-          "visual": { "char": "⛽", "x": 8, "y": 90, "h": 26, "z": 2 },
+          "visual": { "src": "assets/upgrades/pump.webp", "x": 8, "y": 90, "h": 26, "z": 2 },
           "rarity": "common"
         },
         {
           "id": "depot.coffee",
           "name": "Coffee Machine",
           "effect": "Fuel for the drivers. Also diesel, sadly.",
-          "visual": { "char": "☕", "x": 55, "y": 62, "h": 12, "z": 1 },
+          "visual": { "src": "assets/upgrades/coffee.webp", "x": 36, "y": 90, "h": 11, "z": 1 },
           "rarity": "rare"
         },
         {
           "id": "depot.bus",
           "name": "Another Bus",
           "effect": "Same route, more buses.",
-          "visual": { "char": "🚌", "x": 66, "y": 90, "h": 38, "z": 2 },
+          "visual": { "src": "assets/upgrades/bus.webp", "x": 67, "y": 84, "h": 38, "z": 2 },
           "rarity": "epic"
         }
       ],
