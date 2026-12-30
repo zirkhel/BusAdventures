@@ -48,7 +48,7 @@ class Head:
         ex = {} if h.dead else dict(blink=BLINK, fear=FEAR, smile=SMILE); rel = h.rel = mine(base); h.dl = {n:mine(base+apply(v0,e))-rel for n, e in ex.items()}; h.KEYS = list(h.dl); h.k = h.S*np.linalg.norm(L-R)/.0765      # k: size against the driver's
         k = h.k; hf = [f for f in F['body'].tolist() if min(rel[a][2] for a in f) > -.20*k and max(abs(rel[a][0]) for a in f) < .112*k and max(rel[a][2]+.150*k-.35*max(0,rel[a][1]-.05*k) for a in f) > -.03*k]
         ids = h.ids = np.unique([a for f in hf for a in f]); re = {a:i for i, a in enumerate(ids)}; h.hf = [[re[a] for a in f] for f in hf]
-        ext = dict(lips=LIPS[ids], ears=EARS[ids], **{n:d[ids] for n, d in h.dl.items()}); h.v1, h.n1, h.f1, h.x1 = sub(rel[ids], h.hf, 1, ext); h.v3, h.n3, h.f3, h.x3 = sub(rel[ids], h.hf, 3, dict(lips=LIPS[ids], ears=EARS[ids]))
+        ext = dict(lips=LIPS[ids], ears=EARS[ids], **{n:d[ids] for n, d in h.dl.items()}); h.v1, h.n1, h.f1, h.x1 = sub(rel[ids], h.hf, 1, ext); h.v3, h.n3, h.f3, h.x3 = sub(rel[ids], h.hf, r.get('fine',3), dict(lips=LIPS[ids], ears=EARS[ids]))
         h.T1, h.T3 = cKDTree(h.v1), cKDTree(h.v3); h.bv = BVHTree.FromPolygons([Vector(a) for a in h.v1], h.f1); h.ao1 = h.occl(h.v1, h.n1); h.TC = (rel[UP_].mean(0)+rel[LO_].mean(0))/2
         h.EC = [mine(np.array([q]))[0] for q in (L,R)]; h.er = np.ptp(rel[np.unique(F['helper-l-eye'])][:,0])/2*.985
         # landmarks of this very face, so paint and hair land where they should
@@ -223,10 +223,9 @@ def paint_part(ob, Nt, colour, height=None, smooth=None, alpha=None, part=.5):
     tn = nz(np.stack([(g*t).sum(1),(g*b).sum(1),np.maximum((g*nn).sum(1),.05)],1)); al = np.ones(len(p)) if alpha is None else alpha(p); pt = np.full(len(p), part) if np.isscalar(part) else part()
     return dict(col=img(np.concatenate([c,al[:,None]],1)), nrm=img(tn*.5+.5), orm=img(np.stack([pt,r,m],1))), img, c, p
 
-def build(name, tris=None, morphs=True, variants=()):
-    t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = 30; from animate import animate, stab
-    J, sc, paint, tr, N, hd, s, eye = dress(name); dead = FACES_[name].get('dead',0); h = Head(name, s, paint.pal); at = Atlas(); own = []; tags = name in C.DYED; one = name in C.BOSSES+('ringmaster',); low = FACES_[name].get('low', 3600 if one else 1950 if dead else 4400)
-    if dead: morphs = False
+def grow(name, h, at, low, one=False, morphs=False, tags=False):
+    """Skin, hair, eyes and mouth as painted meshes in the atlas: [(object, follows the neck)]."""
+    own = []; dead = h.dead
     def add(n, ob, w=None, X=None): own.append((ob, w)); keys(ob, X if morphs else None)
     # skin
     v = h.rel[h.ids]; X = {k:h.dl[k][h.ids] for k in h.KEYS}; ob = bl('head', v, h.hf)
@@ -246,6 +245,12 @@ def build(name, tris=None, morphs=True, variants=()):
     at.put('eyes', o, **I, emi=emi); add('eyes', o)
     mv, mf = h.jaws(); o = bl('mouth', mv, mf); unwrap(o); I, *_ = paint_part(o, 256, h.teeth); at.put('mouth', o, **I); add('mouth', o, None, {k:np.concatenate([h.dl[k][h.mi], np.zeros((len(mv)-h.nb,3))]) for k in h.KEYS})
     if dead and len(o.data.polygons) > 260: activate(o); m = o.modifiers.new('d','DECIMATE'); m.ratio = 320/len(o.data.polygons); bpy.ops.object.modifier_apply(modifier='d')
+    return own, add
+def build(name, tris=None, morphs=True, variants=()):
+    t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); bpy.context.scene.render.fps = 30; from animate import animate, stab
+    J, sc, paint, tr, N, hd, s, eye = dress(name); dead = FACES_[name].get('dead',0); h = Head(name, s, paint.pal); at = Atlas(); own = []; tags = name in C.DYED; one = name in C.BOSSES+('ringmaster',); low = FACES_[name].get('low', 3600 if one else 1950 if dead else 4400)
+    if dead: morphs = False
+    own, add = grow(name, h, at, low, one, morphs, tags)
     if h.r.get('specs'): sv, sf = specs(h, 16, 5); o = bl('specs', sv, sf); unwrap(o); cc = H(h.r['specs'][0]); I, *_ = paint_part(o, 64, lambda p, g: (np.tile(cc,(len(p),1)), np.full(len(p),.3), np.full(len(p),1.))); at.put('specs', o, **I); add('specs', o, None, {k:np.zeros((len(sv),3)) for k in h.KEYS})
     hn = sum(sum(len(q.vertices)-2 for q in o.data.polygons) for o, _ in own)
     # the body, as it was
@@ -285,10 +290,23 @@ def build(name, tris=None, morphs=True, variants=()):
     if name in ('butcher','bouncer','cop','punk','hunter','ronin','prepper','collector','tourist','ninja'): stab(name, rig, J)
     f = f'{OUT}/h_{name}.glb'; bpy.ops.export_scene.gltf(filepath=f, export_format='GLB', export_animation_mode='NLA_TRACKS', export_image_format='WEBP', export_image_quality=80, export_optimize_animation_size=True, export_def_bones=False, export_yup=True, export_force_sampling=True)
     print('DONE', name, 'body', nb, 'head', hn, 'tris', os.path.getsize(f)//1024, 'KB', round(time.time()-t0), 's', 'keys', [q.name for q in bo.data.shape_keys.key_blocks] if bo.data.shape_keys else 0, flush=True)
+LOOSE, LOOSE_SKIN = ('walker','walker2','runner','walker3','runner2','crawler'), ('#b09c7e','#857a5c')
+def loose(names, low=1000, skin=LOOSE_SKIN):
+    """Heads without bodies, for The Last Bus: six in one picture (f_lheads), each a pickle of points round the eyes. python3 heads.py loose"""
+    global AW, AH; import pickle; keep = AW, AH, dict(RECT); AW, AH = 1536, 1024; bpy.ops.wm.read_factory_settings(use_empty=True); at = Atlas(); out = []
+    for i, n in enumerate(names):
+        x, y = i%3*512, i//3*512; RECT.update(head=(x,y,384,384), hair=(x,y+384,256,128), beard=(x+256,y+384,128,128), eyes=(x+384,y,128,128), mouth=(x+384,y+128,128,128), brows=(x+384,y+256,128,64)); J, sc, paint, *_ = dress(n); was = FACES_[n]; FACES_[n] = dict(was, skin=skin, rip=was.get('rip',0)); h = Head(n, 1.0, paint.pal); FACES_[n] = was; own, _ = grow(n, h, at, low); V_, F_, U_, N_ = [], [], [], []
+        for o, _ in own:
+            most = dict(head=700, hair=230, beard=200, brows=0, eyes=100, mouth=130).get(o.name.split('.')[0], 100); now_ = sum(len(p.vertices)-2 for p in o.data.polygons)
+            if not most: bpy.data.objects.remove(o); continue
+            if now_ > most: activate(o); m = o.modifiers.new('d','DECIMATE'); m.ratio = most/now_; bpy.ops.object.modifier_apply(modifier='d')
+            b = len(V_); me = o.data; uv = me.uv_layers.active.data; V_ += [tuple(np.array(q.co)/h.k) for q in me.vertices]; N_ += [tuple(q.normal) for q in me.vertices]; F_ += [tuple(b+a for a in p.vertices) for p in me.polygons]; U_ += [[tuple(uv[l].uv) for l in p.loop_indices] for p in me.polygons]; bpy.data.objects.remove(o)
+        out.append(dict(v=V_, f=F_, uv=U_, w=h.w/h.k)); print('loose', n, sum(len(f)-2 for f in F_), 'tris', flush=True)
+    at.m['emi'] *= .45; [Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8)[::-1]).save(f'{OUT}/f_lheads_{k}.png') for k, a in at.m.items()]; pickle.dump(out, open(f'{OUT}/lheads.pkl','wb')); AW, AH = keep[:2]; RECT.update(keep[2])
 def save_uv(ob, n, back):
     """Head UVs out of the atlas and in again, to paint the same head a second time."""
     x, y, w, h = RECT[n]; uv = ob.data.uv_layers.active.data; a = np.zeros(len(uv)*2); uv.foreach_get('uv', a); a = a.reshape(-1,2); a = (a-V(x/AW,y/AH))/V(w/AW,h/AH) if back else a*V(w/AW,h/AH)+V(x/AW,y/AH); uv.foreach_set('uv', a.ravel())
 if __name__ == '__main__':
     for n in sys.argv[1:]:
-        try: build(n)
+        try: build(n) if n != 'loose' else loose(LOOSE)
         except Exception: import traceback; traceback.print_exc()

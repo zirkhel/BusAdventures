@@ -35,7 +35,7 @@ def strands(sc, paint, p, t, D, J, rig, name):
 def coats(h, eye, X_):
     """The hair of the new heads: every coat the game wears as a shell is grown here, strand by strand, out of the face."""
     rng = np.random.default_rng(5); T = cKDTree(h.v3); M = np.array(X_); tr = np.array([t for f in h.f1 for t in ((f[0],f[1],f[2]),(f[0],f[2],f[3]))]); v = h.v1; a, b, c = v[tr[:,0]], v[tr[:,1]], v[tr[:,2]]; ar = np.linalg.norm(np.cross(b-a,c-a), axis=1)/2; k = h.k; K = 9
-    todo = h.coats()
+    todo = h.coats(); size = abs(np.linalg.det(M[:3,:3]))**(1/3)
     if h.r['scalp'] == 'buzz' or (h.r['scalp'] == 'bald' and h.name == 'bouncer'): todo.append(('fuzz', h.scalp(h.v1, h.x1['ears']), None, None))
     if h.r['stub']: todo.append(('stub', h.beardy(h.v1, h.x1['lips'], 'full'), None, None))
     if h.r['brow'] and not h.r.get('browfur',1): todo.append(('brows', h.browm(h.v1), None, None))
@@ -44,7 +44,7 @@ def coats(h, eye, X_):
         if w.sum() < 1e-7: continue
         n = int(min(60000, w.sum()*dict(hair=5.2e6,beard=5.5e6,brows=5e6,fuzz=2.2e6,stub=2.4e6)[nm]*(.5 if h.dead else 1))); i = rng.choice(len(tr), n, p=w/w.sum()); u, q = rng.random(n), rng.random(n); f = u+q > 1; u[f], q[f] = 1-u[f], 1-q[f]; P = a[i]+(b-a)[i]*u[:,None]+(c-a)[i]*q[:,None]; g = np.array(m)[tr[i]].mean(1)
         def surf(x): d, j = T.query(x); N = h.n3[j]; return ((x-h.v3[j])*N).sum(1), N
-        _, N = surf(P); cl = np.stack([noise(P/k,60,s) for s in (3,4,5)],1)*.45+np.stack([noise(P/k,260,s) for s in (6,7,8)],1)*.30; z = P[:,2]/h.top; down = np.tile(V(0,.15,-1.),(n,1)); rad = .00036*k
+        _, N = surf(P); cl = np.stack([noise(P/k,60,s) for s in (3,4,5)],1)*.45+np.stack([noise(P/k,260,s) for s in (6,7,8)],1)*.30; z = P[:,2]/h.top; down = np.tile(V(0,.15,-1.),(n,1)); rad = .00036*k*size
         if nm == 'hair': L = (.010+.016*h.r.get('hlen',1.))*(.65+.35*g); up = z > .55; down[up] = V(0,-.9,.05) if h.name in ('raincoat','ronin') else V(.35,.9,.1); want = .0052*h.r.get('hlen',1.)*np.ones(n)
         elif nm == 'beard': L = np.clip(th(P)*1.6+(dn(P) if callable(dn) else 0)*1.15,.006,.075)*(.55+.45*g); want = np.minimum(th(P)*k,.014); down = np.stack([-P[:,0]*3*(h.r['beard'] != 'moustache')+np.sign(P[:,0])*.9*(h.r['beard'] == 'moustache'),np.full(n,-.12),np.full(n,-1.)],1)
         elif nm == 'brows': L = np.full(n,.0085 if h.r.get('browfur',1) else .0060); want = np.full(n,.0011); down = np.stack([np.sign(P[:,0]),np.zeros(n),np.full(n,.30)],1); rad *= .85
@@ -61,12 +61,13 @@ def coats(h, eye, X_):
             s = (pick >= lo)&(pick < hi); q = int(s.sum())
             if not q: continue
             hc = bpy.data.hair_curves.new('h'); hc.add_curves([K]*q); hc.position_data.foreach_set('vector', pw.reshape(n,K,3)[s].astype(np.float32).ravel()); at = hc.attributes.get('radius') or hc.attributes.new('radius','FLOAT','POINT'); at.data.foreach_set('value', np.tile(np.linspace(1,.3,K)*rad,q).astype(np.float32)); o = bpy.data.objects.new('hair',hc); bpy.context.collection.objects.link(o); m_ = bpy.data.materials.new('hair'); m_.use_nodes = True; nt = m_.node_tree; nt.nodes.clear(); hb = nt.nodes.new('ShaderNodeBsdfHairPrincipled'); hb.parametrization = 'COLOR'; hb.inputs['Color'].default_value = (*lin(np.clip(cs[t]*.62,0,1)),1); hb.inputs['Roughness'].default_value = .34; hb.inputs['Radial Roughness'].default_value = .5; ou = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(hb.outputs[0],ou.inputs[0]); o.data.materials.append(m_)
-def new_head(name, h, eye, rig, mat):
+def new_head(name, h, eye, rig, mat, at=None):
     """The same face as in the game, with every wrinkle as real shape."""
     P = h.v3+h.n3*h.detail(h.v3)[:,None]; tr = np.array([t for f in h.f3 for t in ((f[0],f[1],f[2]),(f[0],f[2],f[3]))]); fn = np.cross(P[tr[:,1]]-P[tr[:,0]],P[tr[:,2]]-P[tr[:,0]]); N = np.zeros_like(P); [np.add.at(N,tr[:,i],fn) for i in range(3)]; N /= np.linalg.norm(N,axis=1)[:,None]+1e-12
     def ob_(n, p, t, col, ro, coat, kin):
         o = bl_mesh(n, p+eye, t); me = o.data; me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool)); attr(me,'col',lin(np.clip(col,0,1))); attr(me,'par',np.stack([ro,np.zeros(len(p)),coat],1)); attr(me,'kin',np.tile(V(*kin),(len(p),1))); x = me.attributes.new('rest','FLOAT_VECTOR','POINT'); x.data.foreach_set('vector',p.astype(np.float32).ravel()); me.materials.append(mat); k = h.k; w = step(p[:,2]-.25*p[:,1],-.165*k,-.115*k) if n.endswith('head') else np.ones(len(p)); A = o.vertex_groups.new(name='head'); B = o.vertex_groups.new(name='neck')
         for lv in np.unique(np.round(w,2)): j = np.nonzero(np.round(w,2) == lv)[0].tolist(); A.add(j,float(lv),'REPLACE') if lv > 0 else None; B.add(j,float(1-lv),'REPLACE') if lv < 1 else None
+        if rig is None: o.matrix_world = Matrix(at.tolist()); return o
         o.parent = rig; m = o.modifiers.new('rig','ARMATURE'); m.object = rig; return o
     c, r, _ = h.skin(P, N); wt = h.wound(P) if h.dead else np.zeros(len(P)); lp = h.blend(h.T1,h.x1['lips'],P); ob_(name+'_head', P, tr, c, r, np.clip(.35*step(lp,.5,.9)+.6*wt,0,1), KIND['skin'])
     if h.r.get('specs'):
@@ -219,7 +220,31 @@ SHOT = dict(
   gasser=([('walker','walk',.25,34,-.02,0,None,VR['walker'][2],'gasser')],1.56,1.45,2.35,'#ff8a3a',.75), guard=([('guard','walk',.3,14,0,0,None,None,'guard')],1.62,1.50,2.3,'#5b9bea',.75),
   courier=([('runner','ride',.1,46,0,0,None,VR['runner'][0],'courier')],1.30,1.00,4.3,'#5b9bea',0), couple=([('walker','walk',.2,4,-.27,.25,None,VR['walker'][1],''),('bride','walk',.5,-22,.26,-.05,None,None,'')],1.50,1.32,2.95,'#ff8ab0',.70), boss=([('boss','walk',.3,14,0,0,None,None,'')],2.02,1.83,3.9,'#ff9a3a',.62),
   ringmaster=([('ringmaster','idle',.05,16,.12,0,hold(R=((-.52,-.42,1.78),(-1,.3,-.7),(-.25,-.1,1)),head=(4,0,-14)),None,'ringmaster')],2.10,1.98,4.0,'#ff6ab4',.60), bellringer=([('bellringer','walk',.3,14,-.10,0,None,None,'bellringer')],2.12,1.86,4.6,'#7dff9a',.55))
+def last_bus():
+    """The boss of them all: the bus as it is in the game, and every face on it the way it is on the other cards."""
+    import lastbus as LB, copy, pickle; from PIL import Image, ImageDraw, ImageFont
+    bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f'{OUT}/end_raw.glb'); keep_ = {o.name:o for o in bpy.data.objects if o.name in ('lb_body','lb_upper','lb_fore')}; [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name not in keep_]
+    S = Matrix.Translation((0,0,0)) @ Matrix.Rotation(radians(9),4,'Z') @ Matrix.Scale(.42,4); parts = [('lbody',0,S,keep_['lb_body'])]
+    for x, up, out, el in ((-1,-1.12,.50,-.75),(1,-.62,.62,-.55)):
+        A = S @ Matrix.Translation((x*1.52,-1.55,2.15)) @ Matrix.Scale(x,4,(1,0,0)) @ Matrix.Rotation(-out,4,'Y') @ Matrix.Rotation(up,4,'X'); E = A @ Matrix.Translation((0,.04,-1.42)) @ Matrix.Rotation(el,4,'X')
+        for n, f, M in (('upper',2,A),('fore',4,E)): o = keep_['lb_'+n].copy(); o.data = o.data.copy(); bpy.context.collection.objects.link(o); parts.append(('l'+n,f,M,o))
+    [bpy.data.objects.remove(keep_['lb_'+n]) for n in ('upper','fore')]
+    for _, _, M, o in parts: o.parent = None; o.matrix_world = M
+    for m in bpy.data.materials:
+        if m.name.startswith('f_l') and m.use_nodes: b = m.node_tree.nodes.get('Principled BSDF'); b.inputs['Subsurface Weight'].default_value = .10; b.inputs['Subsurface Scale'].default_value = .02; b.inputs['Coat Weight'].default_value = .15
+    H_ = {}; mat = flesh_and_cloth(True)
+    for n in HD.LOOSE: was = HD.FACES_[n]; HD.FACES_[n] = dict(was, skin=HD.LOOSE_SKIN, fine=2); pal = HD.dress(n)[2].pal; H_[n] = HD.Head(n, 1.0, pal); HD.FACES_[n] = was; print('face', n, flush=True)
+    for part, first, M, _ in parts:
+        for i, (c, q, look, stuck) in enumerate(pickle.load(open(f'{OUT}/fair_{part}.pkl','rb'))['heads']):
+            h = copy.copy(H_[HD.LOOSE[(first+i)%len(HD.LOOSE)]]); T = np.array(M)@LB.place(c, q, look, h.w/h.k)@np.diag((1/h.k,1/h.k,1/h.k,1)); nm = f'{part}{first}{i}{int(M[0][0]*1e4)}'
+            if stuck: h.v3 = LB.bent(h.v3/h.k)*h.k; h.v1 = LB.bent(h.v1/h.k)*h.k; h.T3 = cKDTree(h.v3); h.T1 = cKDTree(h.v1)
+            new_head(nm, h, np.zeros(3), None, mat, T); coats(h, np.zeros(3), T)
+            for e in h.EC: o = eyeball(f'{nm}_eye{e[0]:.3f}', (0,0,0), h.er, h.r['sclera'], 1.1); o.matrix_world = Matrix(T.tolist()) @ Matrix.Translation(tuple(e))
+    im = Image.new('L',(96,20)); d = ImageDraw.Draw(im); d.text((48,10),'LAST BUS',fill=255,font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf',17),anchor='mm'); a = np.asarray(im) > 110; k = 10; big = np.zeros((200,960,3)); big[...] = (.05,.035,.025); Y, X_ = np.mgrid[0:200,0:960]; dot = np.hypot(Y%k-4.5,X_%k-4.5) < 3.7; big[dot] = (.15,.09,.05); big[dot&a[Y//k,X_//k]] = (1,.66,.24)
+    Image.fromarray((big*255).astype(np.uint8)).save(f'{OUT}/led.png'); ti = bpy.data.images.load(f'{OUT}/led.png'); me = bpy.data.meshes.new('led'); y = -2.63; me.from_pydata([(-.84,y,2.615),(.84,y,2.615),(.84,y,2.985),(-.84,y,2.985)],[],[(0,1,2,3)]); uv = me.uv_layers.new(name='UVMap').data; [setattr(uv[i],'uv',c) for i, c in enumerate(((0,0),(1,0),(1,1),(0,1)))]; o = bpy.data.objects.new('led',me); bpy.context.collection.objects.link(o); o.matrix_world = S; m = bpy.data.materials.new('led'); m.use_nodes = True; nt = m.node_tree; t = nt.nodes.new('ShaderNodeTexImage'); t.image = ti; b = nt.nodes['Principled BSDF']; nt.links.new(t.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 3.2; b.inputs['Base Color'].default_value = (0,0,0,1); me.materials.append(m)
+    studio((0,-7.6,1.55), (.02,-.6,.90), 17.6, '#ff5a4a', 1.5); f = f'{OUT}/p_lastbus.png'; bpy.context.scene.render.filepath = f; bpy.ops.render.render(write_still=True); print('DONE lastbus', flush=True)
 def shoot(name):
+    if name == 'lastbus': return last_bus()
     who, cz, lz, dist, rim, low = SHOT[name]; bpy.ops.wm.read_factory_settings(use_empty=True); PROPS.clear(); n = 0
     for fig, clip, ph, turn, x, y, ex, look, kit in who:
         was = set(bpy.data.objects); rig, J, ob = build(fig, clip, ph, extra=ex, look=look, low=low, vox=.0050 if len(who) > 1 or fig in DEAD_ else .0044); gear(kit, rig, J, ''); M = Matrix.Translation((x,y,0)) @ Matrix.Rotation(radians(turn),4,'Z'); n += len(ob.data.vertices)

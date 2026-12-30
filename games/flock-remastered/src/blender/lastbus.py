@@ -13,10 +13,23 @@ def flesh(name, p, g, c):
     a = mix(a, H('#5a0d10'), step(fbm(p*V(1,1,.35),2.6,4,215),.20,.30)*.85); return a*(1+.16*f)[:,None]
 def folds_():
     return {'flesh': lambda p,d: .035*fbm(p,2.2,3)+(.012*ridge(p,5.5,221)+.006*noise(p,34,3) if d else 0), 'limb': lambda p,d: .010*fbm(p,6,3)+(.004*noise(p,40,3) if d else 0), 'clothA': lambda p,d: .016*fbm(p*V(1,1,.6),7,3), 'clothB': lambda p,d: .016*fbm(p*V(1,1,.6),7,5), 'clothC': lambda p,d: .016*fbm(p*V(1,1,.6),7,7)}
-def head(s, c, q, look, m='limb', open_=.5):
-    """A head of size q at c, facing along look, mouth open."""
-    c, d = np.array(c,float), np.array(look,float); d = d/np.linalg.norm(d); u = np.array((0,0,1.)); r = np.cross(d,u); r = r/np.linalg.norm(r); u = np.cross(r,d); P = lambda x,y,z: tuple(c+(r*x+d*y+u*z)*q)
-    s.ell(m,X,P(0,0,.10),(.105*q,)*3,.05*q); s.cone(m,X,P(0,.03,.06),P(0,.045,-.07),.078*q,.052*q,.04*q); s.cone(m,X,P(0,.10,.055),P(0,.125,.005),.014*q,.020*q,.02*q); [s.cut(P(e*.040,.105,.060),(.024*q,)*3,.012*q) for e in (-1,1)]; s.cut(P(0,.105,-.045),(.030*q,.040*q,(.018+.03*open_)*q),.012*q); [s.ell('eye',X,P(e*.040,.080,.060),(.013*q,)*3,.001) for e in (-1,1)]
+def head(s, c, q, look, m='limb', open_=.5, stuck=1):
+    """Where a head of size q goes, facing along look. The heads themselves are the ones from heads.py (loose), put on in seat(). stuck: grown out of the metal, so the neck goes straight back into it."""
+    s.heads = getattr(s,'heads',[])+[(tuple(c), q, tuple(look), stuck)]
+    if stuck: d = np.array(look,float); d /= np.linalg.norm(d); p = np.array(c,float); s.ell('flesh',X,tuple(p-d*.085*q+V(0,0,-.055*q)),(.135*q,.135*q,.150*q),.16*q); s.ell(m,X,tuple(p-d*.015*q+V(0,0,-.075*q)),(.078*q,.078*q,.075*q),.07*q)       # the flesh they come out of
+def bent(v):
+    """The neck of somebody who is stuck goes straight back into the metal. The chin stays where it is."""
+    v = np.array(v); lo = np.clip(-.105-v[:,2],0,None)*np.clip((v[:,1]-.005)/.045,0,1); v[:,1] += lo*2.2; v[:,2] += lo*.5; return v
+def place(c, q, look, w):
+    """Where a head (points round the eyes, x right, y back, w wide) ends up: 4x4."""
+    d = np.array(look,float); d /= np.linalg.norm(d); u = np.array((0,0,1.)); r = np.cross(d,u); r /= np.linalg.norm(r); u = np.cross(r,d); k = .112*q/w; M = np.eye(4); M[:3,0] = -r*k; M[:3,1] = -d*k; M[:3,2] = u*k; M[:3,3] = np.array(c)+d*.090*q+u*.065*q; return M
+def seat(L, first=0):
+    """All the heads of one part as one mesh: points, faces, corners of the picture."""
+    import pickle; H_ = pickle.load(open(f'{OUT}/lheads.pkl','rb')); vs, fs, us = [], [], []
+    for i, (c, q, look, stuck) in enumerate(L):
+        h = H_[(first+i)%len(H_)]; M = place(c, q, look, h['w']); v = bent(h['v']) if stuck else np.array(h['v'])
+        b = len(vs); vs += [tuple(p) for p in v@M[:3,:3].T+M[:3,3]]; fs += [tuple(b+a for a in f) for f in h['f']]; us += h['uv']
+    return vs, fs, us
 def arm_(s, a, e, h, q=1, m='limb', spread=1.0):
     """An ordinary arm, shoulder to elbow to hand, fingers wide."""
     a, e, h = [np.array(v,float) for v in (a,e,h)]; s.cone(m,X,tuple(a),tuple(e),.058*q,.044*q,.05*q); s.cone(m,X,tuple(e),tuple(h),.044*q,.030*q,.02*q); d = h-e; d = d/np.linalg.norm(d); w = np.cross(d,(0.2,.1,1)); w = w/np.linalg.norm(w); n = np.cross(w,d); s.ell(m,X,tuple(h+d*.035*q),(.040*q,)*3,.02*q)
@@ -24,7 +37,7 @@ def arm_(s, a, e, h, q=1, m='limb', spread=1.0):
     t = h+d*.02*q-w*.035*q; s.cone(m,X,tuple(t),tuple(t+(d*.6-w*.8)*.065*q),.013*q,.009*q,.01*q)
 def rider(s, hip, chest, look, arms, cloth='clothA', q=1.25):
     """Somebody who is stuck in it to the waist."""
-    hip, chest = np.array(hip,float), np.array(chest,float); d = chest-hip; d = d/np.linalg.norm(d); s.cone(cloth,X,tuple(hip),tuple(chest),.135*q,.150*q,.09); L = np.array(look,float); L = L/np.linalg.norm(L); r = np.cross(L,d); r = r/np.linalg.norm(r); s.ell(cloth,X,tuple(chest),(.17*q,.13*q,.13*q),.06*q); s.cone('limb',X,tuple(chest),tuple(chest+d*.20*q),.055*q,.045*q,.04*q); head(s, tuple(chest+d*.27*q), q, look)
+    hip, chest = np.array(hip,float), np.array(chest,float); d = chest-hip; d = d/np.linalg.norm(d); s.cone(cloth,X,tuple(hip),tuple(chest),.135*q,.150*q,.09); L = np.array(look,float); L = L/np.linalg.norm(L); r = np.cross(L,d); r = r/np.linalg.norm(r); s.ell(cloth,X,tuple(chest),(.17*q,.13*q,.13*q),.06*q); s.cone('limb',X,tuple(chest),tuple(chest+d*.20*q),.055*q,.045*q,.04*q); head(s, tuple(chest+d*.27*q), q, look, stuck=0)
     for e, el, h in arms: a = chest+r*e*.16*q+d*.03*q; s.cone(cloth,X,tuple(a),tuple(a*.5+np.array(el)*.5),.068*q,.058*q,.05*q); arm_(s, tuple(a), el, h, q)
 
 def body():
@@ -88,4 +101,4 @@ if __name__ == '__main__':
         t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); s, lo, hi, vox, tris, N, paint, more = ALL[n](); v, t = mesh_from(s, np.array(lo,float), np.array(hi,float), vox); ob = bl_mesh(n, v, t); m_ = ob.modifiers.new('w','WELD'); m_.merge_threshold = vox*.12; activate(ob); bpy.ops.object.modifier_apply(modifier='w')
         while len(ob.data.polygons) > tris*3: was = len(ob.data.polygons); m_ = ob.modifiers.new('e','DECIMATE'); m_.ratio = max(.12, tris*1.5/was); bpy.ops.object.modifier_apply(modifier='e'); print('  ', was, '->', len(ob.data.polygons), flush=True)
         reduce_unwrap(ob, tris, margin=.003); em = bake(s, ob, N, paint, f'{OUT}/f_{n}')
-        me = ob.data; uv = me.uv_layers.active.data; pickle.dump(dict(v=[tuple(x.co) for x in me.vertices], f=[tuple(p.vertices) for p in me.polygons], uv=[[tuple(uv[l].uv) for l in p.loop_indices] for p in me.polygons], n=[tuple(x.normal) for x in me.vertices], em=bool(em)), open(f'{OUT}/fair_{n}.pkl','wb')); print('DONE', n, len(t), '->', len(me.polygons), 'tris', round(time.time()-t0), 's', flush=True)
+        me = ob.data; uv = me.uv_layers.active.data; pickle.dump(dict(heads=getattr(s,'heads',[]), v=[tuple(x.co) for x in me.vertices], f=[tuple(p.vertices) for p in me.polygons], uv=[[tuple(uv[l].uv) for l in p.loop_indices] for p in me.polygons], n=[tuple(x.normal) for x in me.vertices], em=bool(em)), open(f'{OUT}/fair_{n}.pkl','wb')); print('DONE', n, len(t), '->', len(me.polygons), 'tris', round(time.time()-t0), 's', flush=True)

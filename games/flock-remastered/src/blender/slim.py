@@ -2,7 +2,7 @@
 Files from heads.py and driver.py are bigger to begin with and must go through here before pack.cjs: unpacked, everybody together should stay near 220 MB, or phones drop the music (WIDE says how wide each picture may be)."""
 import sys, io, json, struct, os
 from PIL import Image
-WIDE = {'body':dict(col=896,nrm=640,orm=448,emi=256), 'head':dict(col=832,nrm=640,orm=384), 'beard':dict(col=576,nrm=384,orm=128), 'cap':dict(col=384,nrm=256,orm=128), 'eyes':dict(col=256,nrm=64,orm=64), 'mouth':dict(col=128,nrm=64,orm=64), 'brows':dict(col=192,nrm=128,orm=64)}
+WIDE = {'f_lheads':dict(col=1152,nrm=768,orm=384,emi=384), 'body':dict(col=896,nrm=640,orm=448,emi=256), 'head':dict(col=832,nrm=640,orm=384), 'beard':dict(col=576,nrm=384,orm=128), 'cap':dict(col=384,nrm=256,orm=128), 'eyes':dict(col=256,nrm=64,orm=64), 'mouth':dict(col=128,nrm=64,orm=64), 'brows':dict(col=192,nrm=128,orm=64)}
 def wide(name):
     p, k = name.rsplit('_',1) if '_' in name else (name,'')
     if p.startswith('h_'): return dict(col=896,nrm=640,orm=448,emi=256).get(k)
