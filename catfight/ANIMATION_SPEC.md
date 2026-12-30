@@ -1,0 +1,8 @@
+# Animation contract
+Use the original two-character illustration supplied by the owner as the authoritative visual reference. Earlier generated sprite attempts changed outfits and frame counts and are rejected. Preserve hair, clothing, proportions, palette and pixel-art style. Reference image is not yet in this repository; obtain it from the owner before final art production.
+
+Each fighter has distinct expressions, moves and personality. High/mid/low describe impact zones, not specific moves: one fighter may kick high while another punches or elbows. Random variants at each height can be added later with identical gameplay timing and frame counts.
+
+Required sequences: idle, attack_high/mid/low, block_high/mid/low, hit_high/mid/low, counter, ultimate_buildup, ultimate_attack, exhausted, victory, knockout. Optional cancel/recovery transitions as needed. Start with 4–6 frames per sequence if sufficient, matching counts across fighters for equivalent sequences. Fixed cell size and foot anchor, transparent background, face right and mirror in renderer. Generate sequences separately, inspect consistency, assemble one atlas per fighter programmatically. Record frame rectangles, durations, impact and recovery markers in animations.json. Charge visuals follow actual charge progress. Guard must visibly persist through impact; exhaustion must visibly pant. Keep effects separate. Combat rules are independent of animation playback.
+
+Proposed names Tiffany and Roxie; final mapping to reference appearance is not established. Character cards are humorous fictional profiles, not mechanical advantages.
