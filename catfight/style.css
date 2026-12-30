@@ -162,4 +162,53 @@ pre {
     bottom: 0.5%;
   }
 }
-@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2) { .fighter { width: 25% } }
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2) {
+  .fighter {
+    width: 25%;
+  }
+}
+#level {
+  position: absolute;
+  bottom: 2%;
+  left: 3%;
+  pointer-events: auto;
+  font: bold 16px monospace;
+  color: #ffdb62;
+  background: #211431;
+  border: 1px solid #845783;
+  padding: 6px;
+  border-radius: 6px;
+}
+main {
+  padding-top: env(safe-area-inset-top);
+}
+details,
+#level {
+  margin-bottom: env(safe-area-inset-bottom);
+}
+#status {
+  margin-bottom: env(safe-area-inset-bottom);
+}
+@media (max-aspect-ratio: 3/4) {
+  #status {
+    bottom: 10%;
+    line-height: 1.6;
+    font-size: 14px;
+  }
+  details {
+    bottom: 2%;
+  }
+}
+@media (min-aspect-ratio: 3/4) {
+  #status {
+    max-width: 60%;
+  }
+}
+@media (max-aspect-ratio: 3/4) {
+  #status {
+    bottom: 8%;
+    max-width: 310px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+}

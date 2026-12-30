@@ -68,7 +68,7 @@ function caption(str, y, color) {
   ctx.fillStyle = color;
   ctx.fillText(str, 480, y);
 }
-export function stage(g, paused) {
+export function stage(g, paused, countdown) {
   const canvas = ctx.canvas,
     dpr = Math.min(2, devicePixelRatio);
   const w = Math.round(canvas.clientWidth * dpr),
@@ -101,7 +101,9 @@ export function stage(g, paused) {
   ctx.translate(-480, -463);
   const enemy = g.fighters[1],
     player = g.fighters[0];
-  if (!paused && g.winner === null && player.state === "idle") {
+  if (!paused && countdown > 0)
+    caption(countdown > 600 ? "READY" : "FIGHT!", 55, "#ffda54");
+  else if (!paused && g.winner === null && player.state === "idle") {
     if (
       ["attack", "counter"].includes(enemy.state) &&
       enemy.until - g.now <= g.c.blockWindow
@@ -127,12 +129,14 @@ export function stage(g, paused) {
       lift = 0;
     if (f.state === "knockout") frame = 11;
     else if (f.state === "attack" || f.state === "counter") {
+      const strike = Math.max(0, 1 - (f.until - g.now) / 100);
       frame =
-        p < 0.18 ? 1 : p < 0.79 ? 2 : { high: 3, mid: 4, low: 5 }[f.height];
-      advance =
-        p < 0.68
-          ? -14 * Math.sin(p * 4)
-          : 115 * Math.min(1, ((p - 0.68) / 0.29) ** 2);
+        strike > 0 ? { high: 3, mid: 4, low: 5 }[f.height] : p < 0.18 ? 1 : 2;
+      advance = -14 * Math.min(1, p * 3) + 129 * strike ** 2;
+    } else if (f.state === "recovery") {
+      frame =
+        p < 0.4 ? { high: 3, mid: 4, low: 5 }[f.height] : p < 0.72 ? 2 : 1;
+      advance = 115 * (1 - p) ** 2;
     } else if (f.state === "charge") {
       frame = p < 0.18 ? 1 : 8;
       advance = 4 * Math.sin(g.now / 18);

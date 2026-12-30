@@ -7,16 +7,17 @@ export const defaults = Object.freeze({
   counterCost: 8,
   chargeCost: 15,
   ultimateCost: 20,
-  attackMs: 850,
-  counterMs: 600,
-  chargeMs: 1800,
-  exhaustMs: 2000,
+  attackMs: 800,
+  recoveryMs: 450,
+  counterMs: 450,
+  chargeMs: 2500,
+  exhaustMs: 3000,
   recoveryStamina: 30,
   damage: 8,
   counterDamage: 12,
   ultimateDamage: 35,
   blockWindow: 750,
-  counterWindow: 550,
+  counterWindow: 500,
 });
 export class Combat {
   constructor(config = {}, random = Math.random) {
@@ -138,11 +139,12 @@ export class Combat {
         const { i, state, height } = x,
           f = this.fighters[i];
         if (f.state !== state) continue;
-        if (state === "exhausted") {
+        if (state === "recovery") this.state(i, "idle");
+        else if (state === "exhausted") {
           f.sp = Math.min(this.c.stamina, this.c.recoveryStamina);
           this.state(i, "idle");
         } else if (state === "attack" || state === "counter") {
-          this.state(i, "idle");
+          this.state(i, "recovery", this.c.recoveryMs);
           this.hit(
             1 - i,
             state === "counter" ? this.c.counterDamage : this.c.damage,
