@@ -29,6 +29,19 @@ function loadSound() {
 }
 const snd = (name, o) => window.BASound?.play(name, o);
 
+// Temporary phone review. Turn off to return to the untouched normal saves.
+const ROOM_PREVIEW = true;
+
+function unlockPreview(empire) {
+  if (!ROOM_PREVIEW) return;
+  for (const room of empire.roomList) {
+    empire.state.rooms[room.id] ??= { level: 1, upgrades: {} };
+    for (const ch of room.characters) {
+      empire.state.characters[ch.id] ||= 1;
+    }
+  }
+}
+
 export async function mountEmpire(root, themeUrl) {
   loadSound();
   const theme = await (await fetch(themeUrl)).json();
@@ -37,6 +50,11 @@ export async function mountEmpire(root, themeUrl) {
   if (errors.length) {
     root.innerHTML = `<pre class="emp-error">Theme errors:\n${errors.map(esc).join('\n')}</pre>`;
     return;
+  }
+  if (ROOM_PREVIEW) {
+    theme.previewOf = theme.id;
+    theme.id += '-room-preview';
+    theme.name += ' (Test)';
   }
   const app = new EmpireApp(root, theme, themeUrl);
   app.start();
@@ -64,6 +82,11 @@ class EmpireApp {
 
   start() {
     const { empire, offline, isNew } = loadEmpire(this.theme);
+    if (ROOM_PREVIEW && isNew) {
+      const normal = loadEmpire({ ...this.theme, id: this.theme.previewOf });
+      empire.state = { ...normal.empire.state, themeId: this.theme.id };
+    }
+    unlockPreview(empire);
     this.empire = empire;
     this.applyPalette();
     this.buildShell();
@@ -75,7 +98,7 @@ class EmpireApp {
     addEventListener('popstate', e => { this.pushedRoom = !!e.state?.room; this.showView(e.state?.room || null); });
     this.renderRooms();
     if (offline && offline.earned > 0 && offline.awaySeconds > AWAY_S) this.showWelcomeBack(offline);
-    else if (isNew) this.showHelp();
+    else if (isNew && !ROOM_PREVIEW) this.showHelp();
     this.lastTick = Date.now();
     this.lastSave = Date.now();
     setInterval(() => this.tick(), TICK_MS);
@@ -779,6 +802,7 @@ class EmpireApp {
     const r = this.empire.prestige();
     this.closeModal();
     if (!r.ok) return this.toast(this.reasonText(r));
+    unlockPreview(this.empire);
     snd('win');
     this.save();
     this.renderRooms();
@@ -824,6 +848,7 @@ class EmpireApp {
     if (!txt) return this.toast('Paste a save first');
     try {
       this.empire = importSave(this.theme, txt);
+      unlockPreview(this.empire);
       this.save(); this.closeModal(); this.renderRooms(); this.toast('Save imported');
     } catch (e) { this.toast('Import failed: ' + e.message); }
   }
