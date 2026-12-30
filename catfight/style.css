@@ -1,0 +1,128 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at top, #301743, #090815 75%);
+  color: #fff;
+  font: 15px system-ui;
+  min-height: 100vh;
+}
+main {
+  max-width: 760px;
+  margin: auto;
+  padding: 14px;
+  text-align: center;
+}
+header,
+.arena {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+a,
+small,
+summary {
+  color: #92efff;
+  text-decoration: none;
+  font: bold 12px monospace;
+  letter-spacing: 1px;
+}
+h1 {
+  font: italic 1000 clamp(38px, 7vh, 74px)/1 system-ui;
+  letter-spacing: -0.07em;
+  margin: 8px;
+  text-shadow: 3px 4px #95164a;
+}
+span {
+  color: #ff437d;
+}
+.fighter {
+  width: 48%;
+  text-align: left;
+  --color: #ff5276;
+}
+.fighter:last-child {
+  text-align: right;
+  --color: #c98aff;
+}
+b,
+.pose {
+  font: bold 15px monospace;
+  color: var(--color);
+  text-transform: uppercase;
+}
+.fighter p {
+  margin: 4px 0;
+  font-size: 0;
+}
+meter {
+  display: block;
+  width: 100%;
+  appearance: none;
+  height: 16px;
+}
+meter + meter {
+  height: 8px;
+  --color: #65fce7;
+}
+meter::-webkit-meter-bar {
+  background: #312940;
+  border: 0;
+  border-radius: 0;
+}
+meter::-webkit-meter-optimum-value {
+  background: var(--color);
+}
+.fighter:last-child meter {
+  transform: scaleX(-1);
+}
+canvas {
+  width: 100%;
+  display: block;
+  margin: 8px auto 0;
+  max-height: 46vh;
+  object-fit: contain;
+}
+button {
+  background: #29213e;
+  color: white;
+  border: 0;
+  padding: 12px 20px;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+}
+#fight {
+  width: 100%;
+  padding: 22px 0;
+  touch-action: none;
+  user-select: none;
+  background: #ffcf51;
+  color: #241325;
+  font: 900 italic clamp(15px, 3vw, 22px) system-ui;
+  box-shadow: 0 5px #ba5229;
+}
+#fight:active {
+  transform: translateY(3px);
+  background: white;
+}
+#status {
+  color: #eadbf9;
+  min-height: 2.5em;
+}
+details {
+  margin: 18px auto;
+  text-align: left;
+}
+label {
+  display: inline-block;
+  margin: 8px;
+}
+input {
+  width: 75px;
+}
+pre {
+  max-height: 160px;
+  overflow: auto;
+}

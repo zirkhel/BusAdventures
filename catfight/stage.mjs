@@ -1,0 +1,141 @@
+const ctx = document.querySelector("canvas").getContext("2d");
+const sheets = ["tiffany", "roxie"].map((name) => {
+  const img = new Image();
+  img.src = name + ".webp";
+  return img;
+});
+let reactions = [];
+export function react(e) {
+  if (!e) reactions = [];
+  else if (["hit", "block", "ultimate"].includes(e.type))
+    reactions[e.fighter] = e;
+}
+const backdrop = document.createElement("canvas");
+backdrop.width = 960;
+backdrop.height = 500;
+const bg = backdrop.getContext("2d");
+const sky = bg.createLinearGradient(0, 0, 0, 500);
+["#0c0b29", "#502067", "#fa497f", "#25204b", "#100c24"].forEach((c, i) =>
+  sky.addColorStop(i / 4, c),
+);
+bg.fillStyle = sky;
+bg.fillRect(0, 0, 960, 500);
+bg.fillStyle = "#ffcb79";
+bg.beginPath();
+bg.arc(480, 195, 123, 0, 7);
+bg.fill();
+for (let y = 160; y < 320; y += 17) {
+  bg.fillStyle = "#e34a76";
+  bg.fillRect(350, y, 260, (y - 140) / 15);
+}
+for (let i = 0; i < 24; i++) {
+  let top = 110 + Math.floor(150 * Math.sin(i * 41) ** 2);
+  bg.fillStyle = "#191332";
+  bg.fillRect(i * 41, top, 42, 390 - top);
+  for (let j = top + 9; j < 355; j += 17)
+    for (let k = 0; k < 3; k++) {
+      bg.fillStyle = (j + k * 7) % 5 ? "#39215c" : "#f369a1";
+      bg.fillRect(i * 41 + 5 + k * 12, j, 6, 8);
+    }
+}
+bg.fillStyle = "#100d22";
+bg.fillRect(0, 358, 960, 40);
+for (let y of [305, 344, 388]) {
+  bg.fillStyle = "#ff539d";
+  bg.fillRect(0, y, 960, 4);
+}
+bg.strokeStyle = "#623379";
+for (let x = -1000; x < 2000; x += 120) {
+  bg.beginPath();
+  bg.moveTo(480 + (x - 480) * 0.38, 396);
+  bg.lineTo(x, 500);
+  bg.stroke();
+}
+for (let y of [404, 419, 440, 470]) {
+  bg.fillStyle = "#623379";
+  bg.fillRect(0, y, 960, 2);
+}
+function caption(str, y, color) {
+  ctx.font = "italic 1000 48px system-ui";
+  ctx.textAlign = "center";
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = "#150b25";
+  ctx.strokeText(str, 480, y);
+  ctx.fillStyle = color;
+  ctx.fillText(str, 480, y);
+}
+export function stage(g, paused) {
+  ctx.drawImage(backdrop, 0, 0);
+  g.fighters.forEach((f, i) => {
+    const e = reactions[i],
+      age = g.now - e?.time,
+      dir = i ? -1 : 1;
+    const p = (g.now - f.started) / (f.until - f.started || 1);
+    let frame = 0,
+      advance = 0,
+      lift = 0;
+    if (f.state === "knockout") frame = 11;
+    else if (f.state === "attack" || f.state === "counter") {
+      frame =
+        p < 0.23 ? 1 : p < 0.64 ? 2 : { high: 3, mid: 4, low: 5 }[f.height];
+      advance = p < 0.64 ? -14 : 145 * Math.min(1, (p - 0.64) * 4);
+    } else if (f.state === "charge") {
+      frame = p < 0.18 ? 1 : 8;
+      advance = 4 * Math.sin(g.now / 18);
+    } else if (age < 220 && e.type === "hit") {
+      frame = 7;
+      advance = -50 * (1 - age / 220);
+    } else if (age < 200 && e.type === "ultimate") {
+      frame = 9;
+      advance = 180;
+      lift = 20;
+    } else if (f.state === "exhausted") frame = 10;
+    else if (age < 250 && e.type === "block") frame = 6;
+    else {
+      frame = Math.floor(g.now / 650 + i) % 2;
+      lift = 3 * Math.sin(g.now / 115 + i);
+    }
+    ctx.save();
+    ctx.translate(480 - dir * (172 - advance), 463);
+    ctx.scale(dir, 1);
+    ctx.fillStyle = "#08051dbb";
+    ctx.beginPath();
+    ctx.ellipse(0, -6, 141, 16, 0, 0, 7);
+    ctx.fill();
+    if (f.state === "charge" || frame === 9) {
+      ctx.shadowColor = "#ffda48";
+      ctx.shadowBlur = 20 + 30 * Math.abs(Math.sin(g.now / 90));
+    }
+    if (sheets[i].naturalWidth)
+      ctx.drawImage(
+        sheets[i],
+        (frame % 4) * 320,
+        Math.floor(frame / 4) * 400,
+        320,
+        400,
+        -160,
+        -400 - lift,
+        320,
+        400,
+      );
+    ctx.restore();
+  });
+  if (paused || g.winner !== null)
+    caption(
+      paused ? "PAUSED" : g.winner ? "ROXIE WINS" : "YOU WIN",
+      68,
+      "#ffda54",
+    );
+  else
+    for (const e of reactions)
+      if (e && g.now - e.time < 220 && e.type !== "ultimate")
+        caption(
+          e.type === "block"
+            ? "BLOCK!"
+            : e.height === "ultimate"
+              ? "ULTIMATE!"
+              : "−" + e.damage,
+          62,
+          "#fff",
+        );
+}

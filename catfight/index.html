@@ -1,13 +1,264 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catfight prototype</title><style>body{background:#17151c;color:#fff;font:16px system-ui;margin:16px}main{max-width:700px;margin:auto}.arena{display:flex;justify-content:space-around;gap:12px;padding:30px 0}.fighter{width:48%;text-align:center}meter{width:100%;height:22px}.pose{font-size:24px;font-weight:bold;min-height:60px}button{font:inherit;padding:14px;background:#ddd;color:#111;border:0;border-radius:8px}#fight{width:100%;height:120px;touch-action:none;user-select:none;background:#f4bd65;font-weight:bold}label{display:block;margin:8px}input{width:90px;font:inherit}pre{white-space:pre-wrap;max-height:180px;overflow:auto}</style><main><h1>CATFIGHT</h1><p>One Touch, No Class — combat prototype</p><div class="arena"><div class="fighter"><b>Tiffany / You</b><p>Health <meter id="h0" max="100"></meter>Stamina <meter id="s0" max="100"></meter></p><div class="pose" id="p0"></div></div><div class="fighter"><b>Roxie / CPU</b><p>Health <meter id="h1" max="100"></meter>Stamina <meter id="s1" max="100"></meter></p><div class="pose" id="p1"></div></div></div><button id="fight">TAP / HOLD</button><p id="status" aria-live="polite">Tap to attack or block. Hold to charge; release to cancel.</p><button id="restart">Restart / apply settings</button> <button id="pause">Pause</button><details><summary>Developer tuning</summary><div id="settings"></div><label>AI <select id="ai"><option>balanced</option><option>aggressive</option><option>defensive</option><option>trickster</option></select></label></details><pre id="log"></pre></main><script type="module">
-import {Combat,defaults} from './engine.mjs';
-const $=id=>document.getElementById(id);let g,paused=false,down=null,charged=false,last=performance.now(),nextAI=0,seen=0,lines=[],pointer=null;const holdThreshold=180;
-for(const key of Object.keys(defaults)){const l=document.createElement('label');l.textContent=key+' ';const n=document.createElement('input');n.type='number';n.min='0';n.step='any';n.value=defaults[key];n.id='cfg-'+key;l.append(n);$('settings').append(l);}
-function reset(){const c={};for(const key of Object.keys(defaults)){const v=Number($('cfg-'+key).value);c[key]=Number.isFinite(v)?Math.max(0,Math.min(10000,v)):defaults[key];}for(const k of ['health','stamina','attackMs','counterMs','chargeMs','exhaustMs'])c[k]=Math.max(1,c[k]);c.recoveryStamina=Math.min(c.stamina,c.recoveryStamina);g=new Combat(c);down=null;pointer=null;charged=false;nextAI=400;seen=0;lines=[];paused=false;$('pause').textContent='Pause';$('status').textContent='Tap to attack or block. Hold to charge; release to cancel.';last=performance.now();}
-function press(){if(paused||g.winner!==null||down!==null)return;down=g.now;charged=false;}
-function release(cancel=false){if(down===null)return;if(charged)g.release(0);else if(!cancel&&!paused)g.tap(0);down=null;charged=false;}
-const button=$('fight');button.addEventListener('pointerdown',e=>{if(pointer!==null)return;pointer=e.pointerId;button.setPointerCapture(pointer);press();});button.addEventListener('pointerup',e=>{if(e.pointerId===pointer){release();pointer=null;}});for(const type of ['pointercancel','lostpointercapture'])button.addEventListener(type,e=>{if(e.pointerId===pointer){release(true);pointer=null;}});button.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();press();}});button.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();release();}});button.addEventListener('blur',()=>release(true));
-$('restart').onclick=reset;$('pause').onclick=()=>{release(true);paused=!paused;$('pause').textContent=paused?'Resume':'Pause';};
-function cpu(){const a=g.fighters[1],p=g.fighters[0],mode=$('ai').value;if(a.state==='charge'&&mode==='trickster'&&['attack','counter'].includes(p.state)){g.release(1);return;}if(a.state!=='idle')return;if(['attack','counter'].includes(p.state)&&p.until-g.now<=g.c.blockWindow){if(Math.random()<(mode==='defensive'?.95:.75))g.tap(1);return;}if(g.now<nextAI)return;nextAI=g.now+ (mode==='aggressive'?220:mode==='defensive'?650:400)+Math.random()*250;if(a.counterUntil>=g.now){g.tap(1);return;}if(a.sp<25)return;if(p.state==='charge'){g.tap(1);return;}if(Math.random()<(mode==='trickster'?.35:.12))g.hold(1);else if(Math.random()<.75)g.tap(1);}
-function frame(t){const dt=Math.min(50,t-last);last=t;if(!paused&&g.winner===null){if(down!==null&&!charged&&g.now-down>=holdThreshold){charged=true;g.hold(0);}cpu();g.tick(dt);}for(let i=0;i<2;i++){const f=g.fighters[i];$('h'+i).max=g.c.health;$('h'+i).value=f.hp;$('s'+i).max=g.c.stamina;$('s'+i).value=f.sp;$('p'+i).textContent=f.state.toUpperCase()+(f.state==='charge'?' '+Math.round(100*(1-(f.until-g.now)/g.c.chargeMs))+'%':f.state==='attack'||f.state==='counter'?' '+f.height:'');}while(seen<g.events.length){const e=g.events[seen++];lines.push(Math.round(e.time)+'ms P'+(e.fighter+1)+' '+e.type+(e.height?' '+e.height:''));}lines=lines.slice(-20);$('log').textContent=lines.join('\n');if(g.winner!==null)$('status').textContent=g.winner===0?'You win!':'Roxie wins!';requestAnimationFrame(frame);}
-reset();requestAnimationFrame(frame);
-</script></html>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Catfight prototype</title
+  ><link rel="stylesheet" href="style.css" />
+  <main>
+    <header>
+      <a href="../#in-development">‹ BUS ADVENTURES</a
+      ><small>ONE TOUCH, NO CLASS</small>
+    </header>
+    <h1>CAT<span>FIGHT</span></h1>
+    <div class="arena">
+      <div class="fighter">
+        <b>Tiffany / You</b>
+        <p>
+          Health <meter id="h0" max="100"></meter>Stamina
+          <meter id="s0" max="100"></meter>
+        </p>
+        <div class="pose" id="p0"></div>
+      </div>
+      <div class="fighter">
+        <b>Roxie / CPU</b>
+        <p>
+          Health <meter id="h1" max="100"></meter>Stamina
+          <meter id="s1" max="100"></meter>
+        </p>
+        <div class="pose" id="p1"></div>
+      </div>
+    </div>
+    <canvas width="960" height="500"></canvas
+    ><button id="fight">TAP TO FIGHT · HOLD TO CHARGE</button>
+    <p id="status" aria-live="polite">
+      Tap to attack or block. Tap again to counter. Hold 2s for an ultimate,
+      release early to bluff.
+    </p>
+    <button id="restart">Restart / apply settings</button>
+    <button id="pause">Pause</button>
+    <details>
+      <summary>Developer tuning</summary>
+      <div id="settings"></div>
+      <label
+        >AI
+        <select id="ai">
+          <option>balanced</option>
+          <option>aggressive</option>
+          <option>defensive</option>
+          <option>trickster</option>
+        </select></label
+      >
+      <pre id="log"></pre>
+    </details>
+  </main>
+  <script type="module">
+    import { Combat, defaults } from "./engine.mjs";
+    import { stage, react } from "./stage.mjs";
+    let started = false,
+      tried = null;
+    const $ = (id) => document.getElementById(id);
+    let g,
+      paused = false,
+      down = null,
+      charged = false,
+      last = performance.now(),
+      nextAI = 0,
+      seen = 0,
+      lines = [],
+      pointer = null;
+    const holdThreshold = 180;
+    for (const key of Object.keys(defaults)) {
+      const l = document.createElement("label");
+      l.textContent = key + " ";
+      const n = document.createElement("input");
+      n.type = "number";
+      n.min = "0";
+      n.step = "any";
+      n.value = defaults[key];
+      n.id = "cfg-" + key;
+      l.append(n);
+      $("settings").append(l);
+    }
+    function reset() {
+      const c = {};
+      for (const key of Object.keys(defaults)) {
+        const v = Number($("cfg-" + key).value);
+        c[key] = Number.isFinite(v)
+          ? Math.max(0, Math.min(10000, v))
+          : defaults[key];
+      }
+      for (const k of [
+        "health",
+        "stamina",
+        "attackMs",
+        "counterMs",
+        "chargeMs",
+        "exhaustMs",
+      ])
+        c[k] = Math.max(1, c[k]);
+      c.recoveryStamina = Math.min(c.stamina, c.recoveryStamina);
+      g = new Combat(c);
+      started = false;
+      tried = null;
+      react(null);
+      down = null;
+      pointer = null;
+      charged = false;
+      nextAI = 400;
+      seen = 0;
+      lines = [];
+      paused = false;
+      $("pause").textContent = "Pause";
+      $("status").textContent =
+        "Tap to attack or block. Tap again to counter. Hold 2s for an ultimate, release early to bluff.";
+      last = performance.now();
+    }
+    function press() {
+      if (paused || g.winner !== null || down !== null) return;
+      started = true;
+      down = g.now;
+      charged = false;
+    }
+    function release(cancel = false) {
+      if (down === null) return;
+      if (charged) g.release(0);
+      else if (!cancel && !paused) g.tap(0);
+      down = null;
+      charged = false;
+    }
+    const button = $("fight");
+    button.addEventListener("pointerdown", (e) => {
+      if (pointer !== null) return;
+      pointer = e.pointerId;
+      button.setPointerCapture(pointer);
+      press();
+    });
+    button.addEventListener("pointerup", (e) => {
+      if (e.pointerId === pointer) {
+        release();
+        pointer = null;
+      }
+    });
+    for (const type of ["pointercancel", "lostpointercapture"])
+      button.addEventListener(type, (e) => {
+        if (e.pointerId === pointer) {
+          release(true);
+          pointer = null;
+        }
+      });
+    button.addEventListener("keydown", (e) => {
+      if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+        e.preventDefault();
+        press();
+      }
+    });
+    button.addEventListener("keyup", (e) => {
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        release();
+      }
+    });
+    button.addEventListener("blur", () => release(true));
+    $("restart").onclick = reset;
+    $("pause").onclick = () => {
+      release(true);
+      paused = !paused;
+      $("pause").textContent = paused ? "Resume" : "Pause";
+    };
+    function cpu() {
+      const a = g.fighters[1],
+        p = g.fighters[0],
+        mode = $("ai").value;
+      if (
+        a.state === "charge" &&
+        mode === "trickster" &&
+        ["attack", "counter"].includes(p.state)
+      ) {
+        g.release(1);
+        return;
+      }
+      if (a.state !== "idle") return;
+      if (
+        ["attack", "counter"].includes(p.state) &&
+        p.until - g.now <= g.c.blockWindow
+      ) {
+        if (p.until - g.now > 100 || tried === p.started) return;
+        tried = p.started;
+        if (Math.random() < (mode === "defensive" ? 0.95 : 0.75)) {
+          g.tap(1);
+          nextAI = g.now + 165;
+        }
+        return;
+      }
+      if (g.now < nextAI) return;
+      nextAI =
+        g.now +
+        (mode === "aggressive" ? 220 : mode === "defensive" ? 650 : 400) +
+        Math.random() * 250;
+      if (a.counterUntil >= g.now) {
+        g.tap(1);
+        return;
+      }
+      if (a.sp < Math.min(25, g.c.stamina)) return;
+      if (p.state === "charge") {
+        g.tap(1);
+        return;
+      }
+      if (Math.random() < (mode === "trickster" ? 0.35 : 0.12)) g.hold(1);
+      else if (Math.random() < 0.75) g.tap(1);
+    }
+    function frame(t) {
+      const dt = Math.max(0, Math.min(50, t - last));
+      last = t;
+      if (!paused && g.winner === null) {
+        if (down !== null && !charged && g.now - down >= holdThreshold) {
+          charged = true;
+          g.hold(0);
+        }
+        if (started) cpu();
+        g.tick(dt);
+      }
+      for (let i = 0; i < 2; i++) {
+        const f = g.fighters[i];
+        $("h" + i).max = g.c.health;
+        $("h" + i).value = f.hp;
+        $("s" + i).max = g.c.stamina;
+        $("s" + i).value = f.sp;
+        $("p" + i).textContent =
+          f.state.toUpperCase() +
+          (f.state === "charge"
+            ? " " +
+              Math.round(100 * (1 - (f.until - g.now) / g.c.chargeMs)) +
+              "%"
+            : f.state === "attack" || f.state === "counter"
+              ? " " + f.height
+              : "");
+      }
+      while (seen < g.events.length) {
+        const e = g.events[seen++];
+        react(e);
+        lines.push(
+          Math.round(e.time) +
+            "ms P" +
+            (e.fighter + 1) +
+            " " +
+            e.type +
+            (e.height ? " " + e.height : ""),
+        );
+      }
+      stage(g, paused);
+      lines = lines.slice(-20);
+      $("log").textContent = lines.join("\n");
+      if (g.winner !== null)
+        $("status").textContent = g.winner === 0 ? "You win!" : "Roxie wins!";
+      requestAnimationFrame(frame);
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && !paused && g.winner === null) $("pause").click();
+    });
+    button.oncontextmenu = (e) => e.preventDefault();
+    reset();
+    requestAnimationFrame(frame);
+  </script>
+</html>
