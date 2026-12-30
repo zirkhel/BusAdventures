@@ -58,11 +58,19 @@ function ease(t) {
   t = Math.max(0, Math.min(1, t));
   return t * t * (3 - 2 * t);
 }
-function punch(name, t, reach) {
+// Move the feet before the fast arm extension, arriving at contact on the damage tick.
+function approach(elapsed, duration) {
+  const step = Math.min(275, duration * 0.55);
+  return (
+    -7 * ease(elapsed / (duration - step)) +
+    125 * ease((elapsed - duration + step) / step)
+  );
+}
+function punch(name, t, advance) {
   return sequence(
     name,
     t < 0.42 ? (name === "counter" ? 2 : 4) / 6 : 3 / 6,
-    -12 + (reach + 12) * ease(t),
+    advance,
     3 * Math.sin(Math.PI * t),
   );
 }
@@ -89,21 +97,23 @@ export function motion(
   if (f.state === "knockout") return sequence("knockout", elapsed / 840, -10);
   if (finish !== null && finish >= 480)
     return sequence("victory", (finish - 480) / 1100);
-  if (e?.type === "parried" && age < 340) {
+  if (e?.type === "parried" && age < 445) {
     const name =
       e.strike === "counter" ? "counter" : "attack" + heights[e.height];
     const duration =
       e.strike === "counter" ? config.counterMs : config.attackMs;
     const elapsedAtBlock = e.time - e.started;
-    const progress = Math.max(
-      0,
-      Math.min(1, 1 - (duration - elapsedAtBlock) / 100),
-    );
-    const remaining = 100 * (1 - progress);
-    const reach = 100 + 18 * ease(progress);
-    if (age < remaining) return punch(name, progress + age / 100, reach);
-    const hold = remaining + 70;
-    return recoil(name, Math.max(0, age - hold) / (340 - hold), reach);
+    const from = approach(elapsedAtBlock, duration);
+    const remaining = Math.min(170, Math.max(1, duration - elapsedAtBlock));
+    const reach = Math.max(100, from);
+    if (age < remaining) {
+      const t = age / remaining;
+      const advance = from + (reach - from) * ease(t);
+      if (remaining - age > 100) return sequence(name, 2 / 6, advance);
+      return punch(name, 1 - (remaining - age) / 100, advance);
+    }
+    const hold = remaining + 45;
+    return recoil(name, Math.max(0, age - hold) / (445 - hold), reach);
   }
   if (f.state === "attack" || f.state === "counter") {
     const name =
@@ -114,12 +124,12 @@ export function motion(
       return sequence(
         name,
         phase < 0.08 ? 0 : phase < 0.4 ? 1 / 6 : 2 / 6,
-        -12 * ease(phase) + 9 * Math.sin(phase * Math.PI),
+        approach(elapsed, duration),
         -4 * Math.sin(phase * Math.PI),
       );
     }
     const swing = (elapsed - windup) / 100;
-    return punch(name, swing, 118);
+    return punch(name, swing, approach(elapsed, duration));
   }
   if (f.state === "recovery") {
     const name =
@@ -153,11 +163,13 @@ export function motion(
       -9 * Math.sin(Math.PI * ease((age - 80) / 210)),
     );
   if (age < 300 && e.type === "cancel") return sequence("cancel", age / 300);
-  const phase = ((now + offset) * Math.PI) / 750;
-  return sequence(
-    "idle",
-    ((now + offset) % 1500) / 1500,
-    3 * Math.sin(phase),
-    2 * Math.sin(phase * 2),
-  );
+  // Keep the guard planted. Reverse at the apex instead of snapping between stances.
+  const phase = ((now + offset) * Math.PI) / 900;
+  const frame = [1, 2, 3, 4, 3, 2][Math.floor((now + offset) / 300) % 6];
+  return {
+    name: "idle",
+    frame,
+    advance: 4 * Math.sin(phase),
+    lift: 2 * (1 - Math.cos(phase)),
+  };
 }

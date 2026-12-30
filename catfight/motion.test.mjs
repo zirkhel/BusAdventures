@@ -93,12 +93,36 @@ for (const delay of [180, 400, 700, 790])
       for (const e of g.events) recordMotion(events, e);
       const pose = (t) =>
         motion(g.fighters[attacker], events[attacker], delay + t, 500);
-      assert.equal(pose(105).frame, 3);
-      assert.ok(pose(105).advance >= 95);
-      assert.equal(pose(340).name, "idle");
+      assert.equal(pose(Math.min(170, 800 - delay) + 20).frame, 3);
+      assert.ok(pose(Math.min(170, 800 - delay) + 20).advance >= 95);
+      assert.equal(pose(445).name, "idle");
       assert.equal(g.fighters[1 - attacker].hp, 100);
       g.tap(1 - attacker);
       g.tap(attacker);
       for (const e of g.events) recordMotion(events, e);
       assert.ok(pose(105).name.startsWith("block"));
     });
+test("footwork stays continuous when a block interrupts the windup", () => {
+  for (const delay of [180, 325, 550, 670, 760, 790]) {
+    const f = { state: "attack", started: 0, until: 800, height: "mid" };
+    const parry = {
+      type: "parried",
+      strike: "attack",
+      started: 0,
+      time: delay,
+      height: "mid",
+    };
+    let last = 0;
+    for (let t = 0; t < delay + 445; t += 8) {
+      const { advance } =
+        t < delay
+          ? motion(f, null, t, 500)
+          : motion({ state: "idle" }, parry, t, 500);
+      assert.ok(
+        Math.abs(advance - last) < 9,
+        "step at " + t + "ms after block at " + delay,
+      );
+      last = advance;
+    }
+  }
+});

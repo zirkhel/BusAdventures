@@ -110,6 +110,7 @@
 
       seen = 0;
       lines = [];
+      $("log").textContent = "";
       paused = false;
       $("pause").textContent = "Pause";
       $("status").textContent = "Choose difficulty · Press red to start";
@@ -204,11 +205,14 @@
       }
       for (let i = 0; i < 2; i++) {
         const f = g.fighters[i];
-        $("h" + i).max = g.c.health;
-        $("h" + i).value = f.hp;
-        $("s" + i).max = g.c.stamina;
-        $("s" + i).value = f.sp;
+        const hp = $("h" + i),
+          sp = $("s" + i);
+        if (hp.max !== g.c.health) hp.max = g.c.health;
+        if (sp.max !== g.c.stamina) sp.max = g.c.stamina;
+        if (hp.value !== f.hp) hp.value = f.hp;
+        if (sp.value !== Math.round(f.sp)) sp.value = Math.round(f.sp);
       }
+      const changed = seen < g.events.length;
       while (seen < g.events.length) {
         const e = g.events[seen++];
         react(e);
@@ -222,10 +226,12 @@
         );
       }
       stage(g, paused, countdown);
-      lines = lines.slice(-20);
-      $("log").textContent = lines.join("\n");
-      if (g.winner !== null) $("level").hidden = false;
-      if (g.winner !== null)
+      if (changed) {
+        lines = lines.slice(-20);
+        $("log").textContent = lines.join("\n");
+      }
+      if (changed && g.winner !== null) $("level").hidden = false;
+      if (changed && g.winner !== null)
         $("status").textContent =
           g.winner === 0
             ? "You win! Tap to replay"

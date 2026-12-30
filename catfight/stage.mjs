@@ -13,11 +13,22 @@ const sheets = ["tiffany", "roxie"].map((id) =>
 export const loaded = Promise.all(
   sheets.flatMap((set) => Object.values(set).map((img) => img.decode())),
 );
+const arena = document.createElement("canvas");
+arena.setAttribute("aria-hidden", "true");
+ctx.canvas.before(arena);
+const scenery = arena.getContext("2d", { alpha: false });
+let resized = true;
+new ResizeObserver(() => {
+  resized = true;
+}).observe(ctx.canvas);
+const positions = [0, 0];
+let lastTime = null;
 let reactions = [];
 export function react(e) {
   if (!e) {
     reactions = [];
     finishTime = null;
+    lastTime = null;
   } else recordMotion(reactions, e);
 }
 const backdrop = document.createElement("canvas");
@@ -84,35 +95,39 @@ function caption(str, y, color) {
   ctx.fillText(str, 480, y);
 }
 export function stage(g, paused, countdown) {
-  const canvas = ctx.canvas,
-    dpr = Math.min(2, devicePixelRatio);
-  const w = Math.round(canvas.clientWidth * dpr),
-    h = Math.round(canvas.clientHeight * dpr);
-  if (canvas.width !== w || canvas.height !== h) {
-    canvas.width = w;
-    canvas.height = h;
+  const canvas = ctx.canvas;
+  if (resized) {
+    const dpr = Math.min(1.5, devicePixelRatio);
+    canvas.width = arena.width = Math.round(canvas.clientWidth * dpr);
+    canvas.height = arena.height = Math.round(canvas.clientHeight * dpr);
   }
+  const w = canvas.width,
+    h = canvas.height;
   const portrait = w < h;
   const scale = portrait
     ? Math.min(w / 570, h / 850)
     : Math.min(w / 760, h / 550);
   const base = portrait ? h * 0.655 : h * 0.89;
-  const skyWidth = Math.max(w, h * 1.92);
-  ctx.drawImage(sunset, (w - skyWidth) / 2, 0, skyWidth, h);
-  const floor = base - 65 * scale;
-  const cityWidth = Math.max(w, scale * 960);
-  ctx.drawImage(
-    backdrop,
-    0,
-    0,
-    960,
-    398,
-    (w - cityWidth) / 2,
-    0,
-    cityWidth,
-    floor,
-  );
-  ctx.drawImage(backdrop, 0, 398, 960, 102, 0, floor, w, h - floor);
+  if (resized) {
+    const skyWidth = Math.max(w, h * 1.92);
+    scenery.drawImage(sunset, (w - skyWidth) / 2, 0, skyWidth, h);
+    const floor = base - 65 * scale;
+    const cityWidth = Math.max(w, scale * 960);
+    scenery.drawImage(
+      backdrop,
+      0,
+      0,
+      960,
+      398,
+      (w - cityWidth) / 2,
+      0,
+      cityWidth,
+      floor,
+    );
+    scenery.drawImage(backdrop, 0, 398, 960, 102, 0, floor, w, h - floor);
+    resized = false;
+  }
+  ctx.clearRect(0, 0, w, h);
   ctx.save();
   ctx.translate(w / 2, base);
   ctx.scale(scale, scale);
@@ -121,12 +136,17 @@ export function stage(g, paused, countdown) {
     caption(countdown > 600 ? "READY" : "FIGHT!", 55, "#ffda54");
   if (g.winner !== null) finishTime ??= performance.now();
   const visualTime =
-    countdown === null && !paused
-      ? performance.now()
-      : g.now +
-        (finishTime === null
-          ? 0
-          : Math.min(1800, performance.now() - finishTime));
+    paused && lastTime !== null
+      ? lastTime
+      : countdown !== 0 && !paused
+        ? performance.now()
+        : g.now +
+          (finishTime === null
+            ? 0
+            : Math.min(1800, performance.now() - finishTime));
+  const delta =
+    lastTime === null ? Infinity : Math.max(0, visualTime - lastTime);
+  lastTime = visualTime;
   g.fighters.forEach((f, i) => {
     const dir = i ? -1 : 1;
     const { name, frame, advance, lift } = motion(
@@ -139,7 +159,13 @@ export function stage(g, paused, countdown) {
       g.c,
     );
     ctx.save();
-    ctx.translate(480 - dir * (139 - advance), 463);
+    // Limit discontinuities when another action interrupts the return step.
+    const maxStep = delta * 1.05;
+    positions[i] += Math.max(
+      -maxStep,
+      Math.min(maxStep, advance - positions[i]),
+    );
+    ctx.translate(480 - dir * (139 - positions[i]), 463);
     ctx.scale(dir, 1);
     ctx.fillStyle = "#08051dbb";
     ctx.beginPath();
