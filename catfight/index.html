@@ -7,10 +7,9 @@
   ><link rel="stylesheet" href="style.css" />
   <main>
     <header>
-      <a href="../#in-development">‹ BUS ADVENTURES</a
-      ><small>ONE TOUCH, NO CLASS</small>
+      <a href="../#in-development">‹ EXIT</a><strong>CATFIGHT</strong
+      ><button id="pause">Pause</button>
     </header>
-    <h1>CAT<span>FIGHT</span></h1>
     <div class="arena">
       <div class="fighter">
         <b>Tiffany / You</b>
@@ -29,16 +28,15 @@
         <div class="pose" id="p1"></div>
       </div>
     </div>
-    <canvas width="960" height="500"></canvas
-    ><button id="fight">TAP TO FIGHT · HOLD TO CHARGE</button>
-    <p id="status" aria-live="polite">
-      Tap to attack or block. Tap again to counter. Hold 2s for an ultimate,
-      release early to bluff.
-    </p>
-    <button id="restart">Restart / apply settings</button>
-    <button id="pause">Pause</button>
+    <canvas
+      id="fight"
+      tabindex="0"
+      aria-label="Tap to fight or hold to charge"
+    ></canvas>
+    <p id="status" aria-live="polite"></p>
     <details>
-      <summary>Developer tuning</summary>
+      <summary>Settings</summary>
+      <button id="restart">Restart / apply settings</button>
       <div id="settings"></div>
       <label
         >AI
@@ -105,18 +103,31 @@
       down = null;
       pointer = null;
       charged = false;
-      nextAI = 400;
+      nextAI = 1300;
       seen = 0;
       lines = [];
       paused = false;
       $("pause").textContent = "Pause";
-      $("status").textContent =
-        "Tap to attack or block. Tap again to counter. Hold 2s for an ultimate, release early to bluff.";
+      $("status").textContent = "Tap anywhere to attack · Hold 2s for ultimate";
       last = performance.now();
     }
     function press() {
       if (paused || g.winner !== null || down !== null) return;
+      if (!started) {
+        nextAI = g.now + 1300;
+        $("status").textContent =
+          "Tap to block · Tap again to counter · Hold to charge";
+      }
       started = true;
+      const enemy = g.fighters[1];
+      if (
+        ["attack", "counter"].includes(enemy.state) &&
+        enemy.until - g.now <= g.c.blockWindow &&
+        g.fighters[0].state === "idle"
+      ) {
+        g.tap(0);
+        return;
+      }
       down = g.now;
       charged = false;
     }
@@ -132,6 +143,7 @@
       if (pointer !== null) return;
       pointer = e.pointerId;
       button.setPointerCapture(pointer);
+      button.focus();
       press();
     });
     button.addEventListener("pointerup", (e) => {
@@ -187,14 +199,14 @@
         tried = p.started;
         if (Math.random() < (mode === "defensive" ? 0.95 : 0.75)) {
           g.tap(1);
-          nextAI = g.now + 165;
+          nextAI = g.now + 410;
         }
         return;
       }
       if (g.now < nextAI) return;
       nextAI =
         g.now +
-        (mode === "aggressive" ? 220 : mode === "defensive" ? 650 : 400) +
+        (mode === "aggressive" ? 1150 : mode === "defensive" ? 1900 : 1500) +
         Math.random() * 250;
       if (a.counterUntil >= g.now) {
         g.tap(1);
@@ -251,13 +263,28 @@
       lines = lines.slice(-20);
       $("log").textContent = lines.join("\n");
       if (g.winner !== null)
-        $("status").textContent = g.winner === 0 ? "You win!" : "Roxie wins!";
+        $("status").textContent =
+          g.winner === 0
+            ? "You win! Tap to replay"
+            : "Roxie wins! Tap to replay";
       requestAnimationFrame(frame);
     }
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && !paused && g.winner === null) $("pause").click();
     });
     button.oncontextmenu = (e) => e.preventDefault();
+    const settings = document.querySelector("details");
+    settings.ontoggle = () => {
+      if (settings.open && !paused && g.winner === null) $("pause").click();
+    };
+    $("restart").onclick = () => {
+      settings.open = false;
+      reset();
+    };
+    button.addEventListener("pointerdown", () => {
+      if (g.winner !== null) reset();
+    });
+    button.focus();
     reset();
     requestAnimationFrame(frame);
   </script>

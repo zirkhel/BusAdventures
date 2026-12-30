@@ -7,16 +7,16 @@ export const defaults = Object.freeze({
   counterCost: 8,
   chargeCost: 15,
   ultimateCost: 20,
-  attackMs: 400,
-  counterMs: 250,
+  attackMs: 850,
+  counterMs: 600,
   chargeMs: 1800,
   exhaustMs: 2000,
   recoveryStamina: 30,
   damage: 8,
   counterDamage: 12,
   ultimateDamage: 35,
-  blockWindow: 300,
-  counterWindow: 250,
+  blockWindow: 750,
+  counterWindow: 550,
 });
 export class Combat {
   constructor(config = {}, random = Math.random) {

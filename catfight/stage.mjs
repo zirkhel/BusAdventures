@@ -14,19 +14,23 @@ const backdrop = document.createElement("canvas");
 backdrop.width = 960;
 backdrop.height = 500;
 const bg = backdrop.getContext("2d");
-const sky = bg.createLinearGradient(0, 0, 0, 500);
+const sunset = document.createElement("canvas");
+sunset.width = 960;
+sunset.height = 500;
+const sun = sunset.getContext("2d");
+const sky = sun.createLinearGradient(0, 0, 0, 500);
 ["#0c0b29", "#502067", "#fa497f", "#25204b", "#100c24"].forEach((c, i) =>
   sky.addColorStop(i / 4, c),
 );
-bg.fillStyle = sky;
-bg.fillRect(0, 0, 960, 500);
-bg.fillStyle = "#ffcb79";
-bg.beginPath();
-bg.arc(480, 195, 123, 0, 7);
-bg.fill();
+sun.fillStyle = sky;
+sun.fillRect(0, 0, 960, 500);
+sun.fillStyle = "#ffcb79";
+sun.beginPath();
+sun.arc(480, 195, 123, 0, 7);
+sun.fill();
 for (let y = 160; y < 320; y += 17) {
-  bg.fillStyle = "#e34a76";
-  bg.fillRect(350, y, 260, (y - 140) / 15);
+  sun.fillStyle = "#e34a76";
+  sun.fillRect(350, y, 260, (y - 140) / 15);
 }
 for (let i = 0; i < 24; i++) {
   let top = 110 + Math.floor(150 * Math.sin(i * 41) ** 2);
@@ -65,7 +69,54 @@ function caption(str, y, color) {
   ctx.fillText(str, 480, y);
 }
 export function stage(g, paused) {
-  ctx.drawImage(backdrop, 0, 0);
+  const canvas = ctx.canvas,
+    dpr = Math.min(2, devicePixelRatio);
+  const w = Math.round(canvas.clientWidth * dpr),
+    h = Math.round(canvas.clientHeight * dpr);
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  const scale = Math.min(w / 570, h / 550),
+    base = Math.min(h * 0.89, h * 0.62 + scale * 185);
+  const skyWidth = Math.max(w, h * 1.92);
+  ctx.drawImage(sunset, (w - skyWidth) / 2, 0, skyWidth, h);
+  const floor = base - 65 * scale;
+  const cityWidth = Math.max(w, scale * 960);
+  ctx.drawImage(
+    backdrop,
+    0,
+    0,
+    960,
+    398,
+    (w - cityWidth) / 2,
+    0,
+    cityWidth,
+    floor,
+  );
+  ctx.drawImage(backdrop, 0, 398, 960, 102, 0, floor, w, h - floor);
+  ctx.save();
+  ctx.translate(w / 2, base);
+  ctx.scale(scale, scale);
+  ctx.translate(-480, -463);
+  const enemy = g.fighters[1],
+    player = g.fighters[0];
+  if (!paused && g.winner === null && player.state === "idle") {
+    if (
+      ["attack", "counter"].includes(enemy.state) &&
+      enemy.until - g.now <= g.c.blockWindow
+    ) {
+      caption("BLOCK NOW", 55, "#ffda54");
+      ctx.fillStyle = "#ffda54";
+      ctx.fillRect(
+        365,
+        68,
+        (230 * (enemy.until - g.now)) /
+          Math.min(g.c.blockWindow, enemy.until - enemy.started),
+        6,
+      );
+    } else if (player.counterUntil >= g.now) caption("COUNTER!", 55, "#69ffdb");
+  }
   g.fighters.forEach((f, i) => {
     const e = reactions[i],
       age = g.now - e?.time,
@@ -77,26 +128,29 @@ export function stage(g, paused) {
     if (f.state === "knockout") frame = 11;
     else if (f.state === "attack" || f.state === "counter") {
       frame =
-        p < 0.23 ? 1 : p < 0.64 ? 2 : { high: 3, mid: 4, low: 5 }[f.height];
-      advance = p < 0.64 ? -14 : 145 * Math.min(1, (p - 0.64) * 4);
+        p < 0.18 ? 1 : p < 0.79 ? 2 : { high: 3, mid: 4, low: 5 }[f.height];
+      advance =
+        p < 0.68
+          ? -14 * Math.sin(p * 4)
+          : 115 * Math.min(1, ((p - 0.68) / 0.29) ** 2);
     } else if (f.state === "charge") {
       frame = p < 0.18 ? 1 : 8;
       advance = 4 * Math.sin(g.now / 18);
     } else if (age < 220 && e.type === "hit") {
       frame = 7;
-      advance = -50 * (1 - age / 220);
+      advance = -20 * (1 - age / 220);
     } else if (age < 200 && e.type === "ultimate") {
       frame = 9;
-      advance = 180;
+      advance = 135;
       lift = 20;
     } else if (f.state === "exhausted") frame = 10;
-    else if (age < 250 && e.type === "block") frame = 6;
+    else if (age < g.c.counterWindow && e.type === "block") frame = 6;
     else {
       frame = Math.floor(g.now / 650 + i) % 2;
       lift = 3 * Math.sin(g.now / 115 + i);
     }
     ctx.save();
-    ctx.translate(480 - dir * (172 - advance), 463);
+    ctx.translate(480 - dir * (139 - advance), 463);
     ctx.scale(dir, 1);
     ctx.fillStyle = "#08051dbb";
     ctx.beginPath();
@@ -128,7 +182,7 @@ export function stage(g, paused) {
     );
   else
     for (const e of reactions)
-      if (e && g.now - e.time < 220 && e.type !== "ultimate")
+      if (e && g.now - e.time < 220 && e.type === "hit")
         caption(
           e.type === "block"
             ? "BLOCK!"
@@ -138,4 +192,5 @@ export function stage(g, paused) {
           62,
           "#fff",
         );
+  ctx.restore();
 }

@@ -2,68 +2,77 @@
   box-sizing: border-box;
 }
 body {
+  background: #100c24;
+  color: white;
   margin: 0;
-  background: radial-gradient(ellipse at top, #301743, #090815 75%);
-  color: #fff;
-  font: 15px system-ui;
-  min-height: 100vh;
+  font: bold 14px monospace;
+  overflow: hidden;
 }
 main {
-  max-width: 760px;
-  margin: auto;
-  padding: 14px;
-  text-align: center;
+  position: relative;
+  height: 100dvh;
+  isolation: isolate;
+  padding: 0 3vw;
+  pointer-events: none;
+  user-select: none;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  touch-action: none;
+  pointer-events: auto;
+  outline: none;
 }
 header,
 .arena {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
 }
+header {
+  height: clamp(26px, 5vh, 52px);
+}
+strong {
+  font: italic 1000 clamp(16px, 3vh, 30px) system-ui;
+  color: #ff5589;
+}
+button,
 a,
-small,
-summary {
-  color: #92efff;
+details {
+  pointer-events: auto;
+  color: #bcf8ff;
+  background: none;
+  border: none;
+  font: inherit;
   text-decoration: none;
-  font: bold 12px monospace;
-  letter-spacing: 1px;
-}
-h1 {
-  font: italic 1000 clamp(38px, 7vh, 74px)/1 system-ui;
-  letter-spacing: -0.07em;
-  margin: 8px;
-  text-shadow: 3px 4px #95164a;
-}
-span {
-  color: #ff437d;
+  cursor: pointer;
+  padding: 6px;
 }
 .fighter {
-  width: 48%;
-  text-align: left;
-  --color: #ff5276;
+  width: 46%;
+  --color: #ff567e;
+  font-size: clamp(12px, 2vh, 20px);
+  text-shadow: 1px 2px #100c24;
 }
 .fighter:last-child {
   text-align: right;
-  --color: #c98aff;
-}
-b,
-.pose {
-  font: bold 15px monospace;
-  color: var(--color);
-  text-transform: uppercase;
+  --color: #ca91ff;
 }
 .fighter p {
-  margin: 4px 0;
   font-size: 0;
+  margin: 3px 0;
 }
 meter {
   display: block;
   width: 100%;
   appearance: none;
-  height: 16px;
+  height: clamp(7px, 1.6vh, 18px);
 }
 meter + meter {
-  height: 8px;
+  height: clamp(4px, 0.8vh, 9px);
   --color: #65fce7;
 }
 meter::-webkit-meter-bar {
@@ -77,52 +86,80 @@ meter::-webkit-meter-optimum-value {
 .fighter:last-child meter {
   transform: scaleX(-1);
 }
-canvas {
-  width: 100%;
-  display: block;
-  margin: 8px auto 0;
-  max-height: 46vh;
-  object-fit: contain;
-}
-button {
-  background: #29213e;
-  color: white;
-  border: 0;
-  padding: 12px 20px;
-  font-weight: bold;
-  border-radius: 6px;
-  cursor: pointer;
-}
-#fight {
-  width: 100%;
-  padding: 22px 0;
-  touch-action: none;
-  user-select: none;
-  background: #ffcf51;
-  color: #241325;
-  font: 900 italic clamp(15px, 3vw, 22px) system-ui;
-  box-shadow: 0 5px #ba5229;
-}
-#fight:active {
-  transform: translateY(3px);
-  background: white;
+.pose {
+  color: var(--color);
 }
 #status {
-  color: #eadbf9;
-  min-height: 2.5em;
+  position: absolute;
+  bottom: 2%;
+  left: 3%;
+  right: 3%;
+  margin: 0 auto;
+  text-align: center;
+  font-size: clamp(12px, 1.8vh, 18px);
+  text-shadow: 1px 2px black;
 }
 details {
-  margin: 18px auto;
-  text-align: left;
+  position: absolute;
+  right: 3%;
+  bottom: 7%;
+  font-size: 12px;
+}
+details[open] {
+  background: #18122afa;
+  padding: 15px;
+  width: min(94%, 430px);
+  max-height: 80%;
+  overflow: auto;
 }
 label {
   display: inline-block;
-  margin: 8px;
+  margin: 7px;
 }
 input {
-  width: 75px;
+  width: 70px;
 }
 pre {
-  max-height: 160px;
+  max-height: 110px;
   overflow: auto;
 }
+@media (max-height: 550px) {
+  .pose {
+    display: none;
+  }
+  header {
+    height: 24px;
+  }
+  #status {
+    font-size: 11px;
+    bottom: 1%;
+  }
+  details {
+    bottom: 0;
+  }
+  details[open] {
+    bottom: 6%;
+  }
+}
+@media (max-aspect-ratio: 3/4) {
+  #status {
+    bottom: 9%;
+  }
+  details {
+    bottom: 2%;
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  .fighter {
+    width: 32%;
+  }
+}
+@media (max-aspect-ratio: 3/4) {
+  #status {
+    bottom: 5.5%;
+  }
+  details {
+    bottom: 0.5%;
+  }
+}
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2) { .fighter { width: 25% } }
