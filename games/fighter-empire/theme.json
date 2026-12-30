@@ -254,7 +254,7 @@
             "y": 76,
             "h": 48,
             "z": 2,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/gym-bag.svg" }, { "minLevel": 5, "src": "assets/upgrades/gym-bag-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/gym-bag.webp" }, { "minLevel": 5, "src": "assets/upgrades/gym-bag-deluxe.webp" }]
           }
         },
         {
@@ -263,11 +263,11 @@
           "rarity": "rare",
           "effect": "Shiny proof that this gym wins things.",
           "visual": {
-            "x": 50,
-            "y": 40,
-            "h": 22,
+            "x": 49,
+            "y": 33,
+            "h": 23,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/gym-trophies.svg" }, { "minLevel": 5, "src": "assets/upgrades/gym-trophies-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/gym-trophies.webp" }, { "minLevel": 5, "src": "assets/upgrades/gym-trophies-deluxe.webp" }]
           }
         },
         {
@@ -276,11 +276,11 @@
           "rarity": "epic",
           "effect": "A proper ring. With ropes.",
           "visual": {
-            "x": 49,
-            "y": 79,
-            "h": 39,
+            "x": 48,
+            "y": 78,
+            "h": 42,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/gym-ring.svg" }, { "minLevel": 5, "src": "assets/upgrades/gym-ring-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/gym-ring.webp" }, { "minLevel": 5, "src": "assets/upgrades/gym-ring-deluxe.webp" }]
           }
         }
       ],
@@ -413,7 +413,7 @@
             "y": 79,
             "h": 34,
             "z": 2,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/thai-bar.svg" }, { "minLevel": 5, "src": "assets/upgrades/thai-bar-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/thai-bar.webp" }, { "minLevel": 5, "src": "assets/upgrades/thai-bar-deluxe.webp" }]
           }
         },
         {
@@ -423,10 +423,10 @@
           "effect": "Brings tourists in. Sometimes takes them back.",
           "visual": {
             "x": 42,
-            "y": 66,
-            "h": 13,
+            "y": 60,
+            "h": 14,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/thai-boat.svg" }, { "minLevel": 5, "src": "assets/upgrades/thai-boat-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/thai-boat.webp" }, { "minLevel": 5, "src": "assets/upgrades/thai-boat-deluxe.webp" }]
           }
         },
         {
@@ -435,11 +435,11 @@
           "rarity": "epic",
           "effect": "Sparring above the waves.",
           "visual": {
-            "x": 72,
-            "y": 68,
-            "h": 16,
+            "x": 70,
+            "y": 63,
+            "h": 19,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/thai-pier.svg" }, { "minLevel": 5, "src": "assets/upgrades/thai-pier-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/thai-pier.webp" }, { "minLevel": 5, "src": "assets/upgrades/thai-pier-deluxe.webp" }]
           }
         }
       ],
@@ -567,11 +567,11 @@
           "rarity": "common",
           "effect": "Ambience is a martial art.",
           "visual": {
-            "x": 50,
-            "y": 26,
-            "h": 22,
+            "x": 48,
+            "y": 23,
+            "h": 19,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/dojo-lanterns.svg" }, { "minLevel": 5, "src": "assets/upgrades/dojo-lanterns-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/dojo-lanterns.webp" }, { "minLevel": 5, "src": "assets/upgrades/dojo-lanterns-deluxe.webp" }]
           }
         },
         {
@@ -581,10 +581,10 @@
           "effect": "It never blocks back. Probably.",
           "visual": {
             "x": 90,
-            "y": 88,
-            "h": 44,
+            "y": 86,
+            "h": 34,
             "z": 2,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/dojo-dummy.svg" }, { "minLevel": 5, "src": "assets/upgrades/dojo-dummy-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/dojo-dummy.webp" }, { "minLevel": 5, "src": "assets/upgrades/dojo-dummy-deluxe.webp" }]
           }
         },
         {
@@ -597,7 +597,7 @@
             "y": 80,
             "h": 40,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/dojo-gong.svg" }, { "minLevel": 5, "src": "assets/upgrades/dojo-gong-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/dojo-gong.webp" }, { "minLevel": 5, "src": "assets/upgrades/dojo-gong-deluxe.webp" }]
           }
         }
       ],
@@ -729,7 +729,7 @@
             "y": 34,
             "h": 30,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/arena-screen.svg" }, { "minLevel": 5, "src": "assets/upgrades/arena-screen-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/arena-screen.webp" }, { "minLevel": 5, "src": "assets/upgrades/arena-screen-deluxe.webp" }]
           }
         },
         {
@@ -738,11 +738,11 @@
           "rarity": "rare",
           "effect": "Fire. Indoors. Legally.",
           "visual": {
-            "x": 50,
-            "y": 72,
-            "h": 40,
+            "x": 88,
+            "y": 83,
+            "h": 44,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/arena-pyro.svg" }, { "minLevel": 5, "src": "assets/upgrades/arena-pyro-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/arena-pyro.webp" }, { "minLevel": 5, "src": "assets/upgrades/arena-pyro-deluxe.webp" }]
           }
         },
         {
@@ -751,11 +751,11 @@
           "rarity": "epic",
           "effect": "Nobody leaves until somebody wins.",
           "visual": {
-            "x": 50,
-            "y": 87,
-            "h": 40,
+            "x": 49,
+            "y": 82,
+            "h": 49,
             "z": 2,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/arena-cage.svg" }, { "minLevel": 5, "src": "assets/upgrades/arena-cage-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/arena-cage.webp" }, { "minLevel": 5, "src": "assets/upgrades/arena-cage-deluxe.webp" }]
           }
         }
       ],
@@ -884,11 +884,11 @@
           "rarity": "common",
           "effect": "Eighty thousand people, one opinion.",
           "visual": {
-            "x": 50,
-            "y": 30,
-            "h": 16,
+            "x": 25,
+            "y": 26,
+            "h": 20,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/stadium-banners.svg" }, { "minLevel": 5, "src": "assets/upgrades/stadium-banners-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/stadium-banners.webp" }, { "minLevel": 5, "src": "assets/upgrades/stadium-banners-deluxe.webp" }]
           }
         },
         {
@@ -897,13 +897,13 @@
           "rarity": "rare",
           "effect": "Every walkout deserves an explosion.",
           "visual": {
-            "x": 50,
-            "y": 44,
-            "h": 36,
+            "x": 67,
+            "y": 36,
+            "h": 31,
             "z": 1,
             "stages": [
-              { "minLevel": 1, "src": "assets/upgrades/stadium-fireworks.svg" },
-              { "minLevel": 5, "src": "assets/upgrades/stadium-fireworks-deluxe.svg" }
+              { "minLevel": 1, "src": "assets/upgrades/stadium-fireworks.webp" },
+              { "minLevel": 5, "src": "assets/upgrades/stadium-fireworks-deluxe.webp" }
             ]
           }
         },
@@ -915,9 +915,9 @@
           "visual": {
             "x": 88,
             "y": 92,
-            "h": 28,
+            "h": 18.6,
             "z": 2,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/stadium-belt.svg" }, { "minLevel": 5, "src": "assets/upgrades/stadium-belt-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/stadium-belt.webp" }, { "minLevel": 5, "src": "assets/upgrades/stadium-belt-deluxe.webp" }]
           }
         }
       ],

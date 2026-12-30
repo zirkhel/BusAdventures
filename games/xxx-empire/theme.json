@@ -297,7 +297,7 @@
           "rarity": "common",
           "role": "Night Receptionist",
           "bio": "Hands out keys, towels and zero judgement. Has seen everything twice and wrote none of it down.",
-          "sprite": {"src": "assets/sprites/motel-doris.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 24, "y": 88, "h": 50, "z": 4}
+          "sprite": {"src": "assets/sprites/motel-doris.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 10, "y": 88, "h": 41, "z": 4}
         },
         {
           "id": "motel.dwayne",
@@ -305,7 +305,7 @@
           "rarity": "rare",
           "role": "Room Service",
           "bio": "Knocks three times, looks at the ceiling, says nothing. Tips gratefully received.",
-          "sprite": {"src": "assets/sprites/motel-dwayne.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 47, "y": 88, "h": 46, "z": 4}
+          "sprite": {"src": "assets/sprites/motel-dwayne.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 39, "y": 89, "h": 44, "z": 4}
         },
         {
           "id": "motel.candy",
@@ -313,7 +313,7 @@
           "rarity": "epic",
           "role": "Motel Legend",
           "bio": "Has a room named after her. Room 14. The neon sign misspells her name and she likes it better that way.",
-          "sprite": {"src": "assets/sprites/motel-candy.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 74, "y": 88, "h": 50, "z": 4, "flip": true}
+          "sprite": {"src": "assets/sprites/motel-candy.webp", "frames": 24, "columns": 6, "rows": 4, "fps": 10, "frameAspect": "1 / 1", "x": 91, "y": 90, "h": 44, "z": 4, "flip": true}
         }
       ],
       "upgrades": [
@@ -322,21 +322,21 @@
           "name": "Coin-Op Bed",
           "rarity": "common",
           "effect": "25 cents for five minutes of vibration. Retro. Questionable. Popular.",
-          "visual": { "src": "assets/upgrades/motel-bed.webp", "x": 10, "y": 86, "h": 13, "z": 2 }
+          "visual": { "src": "assets/upgrades/motel-bed.webp", "x": 23.125, "y": 64.75, "h": 36.0, "z": 2 }
         },
         {
           "id": "motel.ice",
           "name": "Ice Machine",
           "rarity": "rare",
           "effect": "Makes a terrible noise all night. Nobody complains.",
-          "visual": { "src": "assets/upgrades/motel-ice.webp", "x": 90, "y": 86, "h": 14, "z": 2 }
+          "visual": { "src": "assets/upgrades/motel-ice.webp", "x": 50.0, "y": 74.125, "h": 53.625, "z": 2 }
         },
         {
           "id": "motel.tub",
           "name": "Heart-Shaped Tub",
           "rarity": "epic",
           "effect": "Room 14 only. Booked until 2031.",
-          "visual": { "src": "assets/upgrades/motel-tub.webp", "x": 62, "y": 85, "h": 12, "z": 2 }
+          "visual": { "src": "assets/upgrades/motel-tub.webp", "x": 77.1484, "y": 68.875, "h": 34.625, "z": 2 }
         }
       ],
       "events": [
@@ -471,7 +471,7 @@
           "name": "Subscriber Wall",
           "rarity": "epic",
           "effect": "A screen that shows the subscriber count. Rita watches it more than the content.",
-          "visual": { "src": "assets/upgrades/studio-subs.webp", "x": 50, "y": 22, "h": 16, "z": 1 }
+          "visual": { "src": "assets/upgrades/studio-subs.webp", "x": 49, "y": 29, "h": 25, "z": 1 }
         }
       ],
       "events": [
@@ -606,14 +606,14 @@
           "name": "Champagne Tower",
           "rarity": "rare",
           "effect": "Built for the camera, knocked over by the camera.",
-          "visual": { "src": "assets/upgrades/mansion-champagne.webp", "x": 90, "y": 88, "h": 16, "z": 2 }
+          "visual": { "src": "assets/upgrades/mansion-champagne.webp", "x": 89, "y": 88, "h": 21, "z": 2 }
         },
         {
           "id": "mansion.pool",
           "name": "Infinity Pool",
           "rarity": "epic",
           "effect": "The water goes on forever. So does the content.",
-          "visual": { "src": "assets/upgrades/mansion-pool.webp", "x": 60, "y": 62, "h": 14, "z": 1 }
+          "visual": { "src": "assets/upgrades/mansion-pool.webp", "x": 54, "y": 72, "h": 33, "z": 1 }
         }
       ],
       "events": [
@@ -887,7 +887,7 @@
           "name": "Money Gun",
           "rarity": "rare",
           "effect": "Fires notes at the stage. Mostly used by people who should not have one.",
-          "visual": { "src": "assets/upgrades/club-moneygun.webp", "x": 86, "y": 86, "h": 14, "z": 5 }
+          "visual": { "src": "assets/upgrades/club-moneygun.webp", "x": 87, "y": 89, "h": 15, "z": 5 }
         },
         {
           "id": "club.vip",
@@ -1161,7 +1161,7 @@
           "name": "Server Farm",
           "rarity": "common",
           "effect": "Ten thousand servers, all running hot.",
-          "visual": { "src": "assets/upgrades/media-servers.webp", "x": 10, "y": 87, "h": 13, "z": 5 }
+          "visual": { "src": "assets/upgrades/media-servers.webp", "x": 10, "y": 87, "h": 23, "z": 5 }
         },
         {
           "id": "media.ticker",

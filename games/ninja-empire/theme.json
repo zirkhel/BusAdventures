@@ -645,21 +645,21 @@
           "name": "Meditation Bell",
           "rarity": "common",
           "effect": "Rings once at dawn. Rings twice when Brother Sora falls asleep.",
-          "visual": { "src": "assets/upgrades/temple-bell.webp", "x": 12, "y": 60, "h": 14, "z": 1 }
+          "visual": { "src": "assets/upgrades/temple-bell.webp", "x": 10, "y": 77, "h": 25, "z": 1 }
         },
         {
           "id": "temple.library",
           "name": "Sacred Scroll Library",
           "rarity": "rare",
           "effect": "Ten thousand scrolls. A ladder that wobbles. Read at your own risk.",
-          "visual": { "src": "assets/upgrades/temple-library.webp", "x": 91, "y": 83, "h": 13, "z": 2 }
+          "visual": { "src": "assets/upgrades/temple-library.webp", "x": 90, "y": 82, "h": 23, "z": 2 }
         },
         {
           "id": "temple.altar",
           "name": "Shadow Technique Altar",
           "rarity": "epic",
           "effect": "The shadows here move a little on their own. Students are told this is normal.",
-          "visual": { "src": "assets/upgrades/temple-altar.webp", "x": 62, "y": 30, "h": 14, "z": 1 }
+          "visual": { "src": "assets/upgrades/temple-altar.webp", "x": 59, "y": 69, "h": 24, "z": 1 }
         }
       ],
       "events": [
@@ -782,21 +782,21 @@
           "name": "Weapon Cache",
           "rarity": "common",
           "effect": "Hidden under the latrine. Nobody ever looks there.",
-          "visual": { "src": "assets/upgrades/camp-cache.webp", "x": 10, "y": 85, "h": 13, "z": 5 }
+          "visual": { "src": "assets/upgrades/camp-cache.webp", "x": 9, "y": 85, "h": 23, "z": 5 }
         },
         {
           "id": "camp.workshop",
           "name": "Sabotage Workshop",
           "rarity": "rare",
           "effect": "Loosens wheels, cracks bowstrings and swaps the general’s tea for something much worse.",
-          "visual": { "src": "assets/upgrades/camp-workshop.webp", "x": 88, "y": 80, "h": 14, "z": 2 }
+          "visual": { "src": "assets/upgrades/camp-workshop.webp", "x": 90, "y": 83, "h": 21, "z": 2 }
         },
         {
           "id": "camp.map",
           "name": "Warlord Intelligence Map",
           "rarity": "epic",
           "effect": "Every camp, every path, every guard rotation. Even the warlords do not have this map.",
-          "visual": { "src": "assets/upgrades/camp-map.webp", "x": 72, "y": 30, "h": 14, "z": 1 }
+          "visual": { "src": "assets/upgrades/camp-map.webp", "x": 74, "y": 36, "h": 23, "z": 1 }
         }
       ],
       "events": [
@@ -919,21 +919,21 @@
           "name": "Messenger Pigeon Station",
           "rarity": "common",
           "effect": "Forty pigeons, forty provinces. One pigeon only ever flies to the bakery.",
-          "visual": { "src": "assets/upgrades/network-pigeons.webp", "x": 12, "y": 80, "h": 14, "z": 5 }
+          "visual": { "src": "assets/upgrades/network-pigeons.webp", "x": 10, "y": 79, "h": 23, "z": 5 }
         },
         {
           "id": "network.desk",
           "name": "Cipher Desk",
           "rarity": "rare",
           "effect": "Codes, counter-codes and a very good lamp.",
-          "visual": { "src": "assets/upgrades/network-desk.webp", "x": 88, "y": 80, "h": 12, "z": 2 }
+          "visual": { "src": "assets/upgrades/network-desk.webp", "x": 90, "y": 83, "h": 19, "z": 2 }
         },
         {
           "id": "network.table",
           "name": "Underground Command Table",
           "rarity": "epic",
           "effect": "A map of Japan carved in stone. Every province has a little clan flag. Most are hidden.",
-          "visual": { "src": "assets/upgrades/network-table.webp", "x": 50, "y": 46, "h": 14, "z": 1 }
+          "visual": { "src": "assets/upgrades/network-table.webp", "x": 50, "y": 76, "h": 30, "z": 1 }
         }
       ],
       "events": [
@@ -1056,21 +1056,21 @@
           "name": "Fortress Watchtower",
           "rarity": "common",
           "effect": "Sees three valleys away. Daichi still prefers to check personally.",
-          "visual": { "src": "assets/upgrades/fortress-tower.webp", "x": 12, "y": 60, "h": 14, "z": 1 }
+          "visual": { "src": "assets/upgrades/fortress-tower.webp", "x": 11, "y": 65, "h": 34, "z": 1 }
         },
         {
           "id": "fortress.dojo",
           "name": "Elite Dojo",
           "rarity": "rare",
           "effect": "The floors are polished by a thousand fallen students.",
-          "visual": { "src": "assets/upgrades/fortress-dojo.webp", "x": 88, "y": 80, "h": 14, "z": 2 }
+          "visual": { "src": "assets/upgrades/fortress-dojo.webp", "x": 88, "y": 67, "h": 23, "z": 2 }
         },
         {
           "id": "fortress.banner",
           "name": "Clan War Banner",
           "rarity": "epic",
           "effect": "Black silk, silver crest. Raised once, enemies lower theirs.",
-          "visual": { "src": "assets/upgrades/fortress-banner.webp", "x": 50, "y": 24, "h": 12, "z": 1 }
+          "visual": { "src": "assets/upgrades/fortress-banner.webp", "x": 51, "y": 31, "h": 24, "z": 1 }
         }
       ],
       "events": [
@@ -1193,14 +1193,14 @@
           "name": "Imperial Intelligence Archive",
           "rarity": "common",
           "effect": "Every secret of every clan for three hundred years. Alphabetised.",
-          "visual": { "src": "assets/upgrades/empire-archive.webp", "x": 12, "y": 80, "h": 14, "z": 5 }
+          "visual": { "src": "assets/upgrades/empire-archive.webp", "x": 10, "y": 84, "h": 23, "z": 5 }
         },
         {
           "id": "empire.shrine",
           "name": "Legendary Weapon Shrine",
           "rarity": "rare",
           "effect": "Swords of fallen masters. They hum quietly at night.",
-          "visual": { "src": "assets/upgrades/empire-shrine.webp", "x": 88, "y": 80, "h": 14, "z": 2 }
+          "visual": { "src": "assets/upgrades/empire-shrine.webp", "x": 90, "y": 84, "h": 18, "z": 2 }
         },
         {
           "id": "empire.throne",

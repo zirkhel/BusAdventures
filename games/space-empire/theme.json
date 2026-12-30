@@ -126,7 +126,7 @@
             "y": 73,
             "h": 17,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/moon-solar.svg" }, { "minLevel": 5, "src": "assets/upgrades/moon-solar-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/moon-solar.webp" }, { "minLevel": 5, "src": "assets/upgrades/moon-solar-deluxe.webp" }]
           }
         },
         {
@@ -135,11 +135,11 @@
           "rarity": "rare",
           "effect": "Calls home. Mostly to complain about the food.",
           "visual": {
-            "x": 92,
-            "y": 66,
-            "h": 26,
+            "x": 90,
+            "y": 71,
+            "h": 23,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/moon-dish.svg" }, { "minLevel": 5, "src": "assets/upgrades/moon-dish-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/moon-dish.webp" }, { "minLevel": 5, "src": "assets/upgrades/moon-dish-deluxe.webp" }]
           }
         },
         {
@@ -152,7 +152,7 @@
             "y": 63,
             "h": 40,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/moon-rocket.svg" }, { "minLevel": 5, "src": "assets/upgrades/moon-rocket-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/moon-rocket.webp" }, { "minLevel": 5, "src": "assets/upgrades/moon-rocket-deluxe.webp" }]
           }
         }
       ],
@@ -278,11 +278,11 @@
           "rarity": "common",
           "effect": "Grows food, oxygen and a little hope.",
           "visual": {
-            "x": 12,
-            "y": 68,
-            "h": 22,
+            "x": 13,
+            "y": 71,
+            "h": 24,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/mars-dome.svg" }, { "minLevel": 5, "src": "assets/upgrades/mars-dome-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/mars-dome.webp" }, { "minLevel": 5, "src": "assets/upgrades/mars-dome-deluxe.webp" }]
           }
         },
         {
@@ -293,9 +293,9 @@
           "visual": {
             "x": 90,
             "y": 68,
-            "h": 32,
+            "h": 26.6,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/mars-pump.svg" }, { "minLevel": 5, "src": "assets/upgrades/mars-pump-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/mars-pump.webp" }, { "minLevel": 5, "src": "assets/upgrades/mars-pump-deluxe.webp" }]
           }
         },
         {
@@ -308,7 +308,7 @@
             "y": 68,
             "h": 54,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/mars-tower.svg" }, { "minLevel": 5, "src": "assets/upgrades/mars-tower-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/mars-tower.webp" }, { "minLevel": 5, "src": "assets/upgrades/mars-tower-deluxe.webp" }]
           }
         }
       ],
@@ -438,7 +438,7 @@
             "y": 68,
             "h": 24,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/belt-crusher.svg" }, { "minLevel": 5, "src": "assets/upgrades/belt-crusher-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/belt-crusher.webp" }, { "minLevel": 5, "src": "assets/upgrades/belt-crusher-deluxe.webp" }]
           }
         },
         {
@@ -447,11 +447,11 @@
           "rarity": "rare",
           "effect": "Neatly stacked containers full of shiny things.",
           "visual": {
-            "x": 86,
-            "y": 70,
-            "h": 20,
+            "x": 87,
+            "y": 73,
+            "h": 23,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/belt-depot.svg" }, { "minLevel": 5, "src": "assets/upgrades/belt-depot-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/belt-depot.webp" }, { "minLevel": 5, "src": "assets/upgrades/belt-depot-deluxe.webp" }]
           }
         },
         {
@@ -464,7 +464,7 @@
             "y": 68,
             "h": 40,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/belt-tractor.svg" }, { "minLevel": 5, "src": "assets/upgrades/belt-tractor-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/belt-tractor.webp" }, { "minLevel": 5, "src": "assets/upgrades/belt-tractor-deluxe.webp" }]
           }
         }
       ],
@@ -588,9 +588,9 @@
           "visual": {
             "x": 10,
             "y": 68,
-            "h": 40,
+            "h": 25.7,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/ice-drill.svg" }, { "minLevel": 5, "src": "assets/upgrades/ice-drill-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/ice-drill.webp" }, { "minLevel": 5, "src": "assets/upgrades/ice-drill-deluxe.webp" }]
           }
         },
         {
@@ -599,11 +599,11 @@
           "rarity": "rare",
           "effect": "Yellow, obviously.",
           "visual": {
-            "x": 91,
+            "x": 89,
             "y": 83,
-            "h": 14,
+            "h": 13,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/ice-sub.svg" }, { "minLevel": 5, "src": "assets/upgrades/ice-sub-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/ice-sub.webp" }, { "minLevel": 5, "src": "assets/upgrades/ice-sub-deluxe.webp" }]
           }
         },
         {
@@ -616,7 +616,7 @@
             "y": 68,
             "h": 26,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/ice-lab.svg" }, { "minLevel": 5, "src": "assets/upgrades/ice-lab-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/ice-lab.webp" }, { "minLevel": 5, "src": "assets/upgrades/ice-lab-deluxe.webp" }]
           }
         }
       ],
@@ -742,11 +742,11 @@
           "rarity": "common",
           "effect": "Swoops through the clouds and comes back full.",
           "visual": {
-            "x": 14,
+            "x": 12,
             "y": 60,
-            "h": 16,
+            "h": 18,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/gas-scoop.svg" }, { "minLevel": 5, "src": "assets/upgrades/gas-scoop-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/gas-scoop.webp" }, { "minLevel": 5, "src": "assets/upgrades/gas-scoop-deluxe.webp" }]
           }
         },
         {
@@ -757,9 +757,9 @@
           "visual": {
             "x": 92,
             "y": 68,
-            "h": 28,
+            "h": 17.9,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/gas-tank.svg" }, { "minLevel": 5, "src": "assets/upgrades/gas-tank-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/gas-tank.webp" }, { "minLevel": 5, "src": "assets/upgrades/gas-tank-deluxe.webp" }]
           }
         },
         {
@@ -772,7 +772,7 @@
             "y": 68,
             "h": 36,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/gas-reactor.svg" }, { "minLevel": 5, "src": "assets/upgrades/gas-reactor-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/gas-reactor.webp" }, { "minLevel": 5, "src": "assets/upgrades/gas-reactor-deluxe.webp" }]
           }
         }
       ],
@@ -898,11 +898,11 @@
           "rarity": "common",
           "effect": "Four billion of them. Every one counts.",
           "visual": {
-            "x": 50,
-            "y": 30,
-            "h": 14,
+            "x": 49,
+            "y": 29,
+            "h": 19,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/ring-panels.svg" }, { "minLevel": 5, "src": "assets/upgrades/ring-panels-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/ring-panels.webp" }, { "minLevel": 5, "src": "assets/upgrades/ring-panels-deluxe.webp" }]
           }
         },
         {
@@ -915,7 +915,7 @@
             "y": 73,
             "h": 26,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/ring-gate.svg" }, { "minLevel": 5, "src": "assets/upgrades/ring-gate-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/ring-gate.webp" }, { "minLevel": 5, "src": "assets/upgrades/ring-gate-deluxe.webp" }]
           }
         },
         {
@@ -928,7 +928,7 @@
             "y": 76,
             "h": 30,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/ring-statue.svg" }, { "minLevel": 5, "src": "assets/upgrades/ring-statue-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/ring-statue.webp" }, { "minLevel": 5, "src": "assets/upgrades/ring-statue-deluxe.webp" }]
           }
         }
       ],

@@ -122,11 +122,11 @@
           "rarity": "common",
           "effect": "Rats hate light. Heroes need it.",
           "visual": {
-            "x": 9,
+            "x": 10,
             "y": 62,
-            "h": 32,
+            "h": 31,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/cellar-torch.svg" }, { "minLevel": 5, "src": "assets/upgrades/cellar-torch-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/cellar-torch.webp" }, { "minLevel": 5, "src": "assets/upgrades/cellar-torch-deluxe.webp" }]
           }
         },
         {
@@ -136,10 +136,10 @@
           "effect": "The oldest trick in the dungeon. Still works.",
           "visual": {
             "x": 39,
-            "y": 88,
-            "h": 10,
+            "y": 87,
+            "h": 12,
             "z": 5,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/cellar-trap.svg" }, { "minLevel": 5, "src": "assets/upgrades/cellar-trap-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/cellar-trap.webp" }, { "minLevel": 5, "src": "assets/upgrades/cellar-trap-deluxe.webp" }]
           }
         },
         {
@@ -152,7 +152,7 @@
             "y": 84,
             "h": 20,
             "z": 5,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/cellar-cat.svg" }, { "minLevel": 5, "src": "assets/upgrades/cellar-cat-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/cellar-cat.webp" }, { "minLevel": 5, "src": "assets/upgrades/cellar-cat-deluxe.webp" }]
           }
         }
       ],
@@ -283,7 +283,7 @@
             "y": 82,
             "h": 15,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/woods-fire.svg" }, { "minLevel": 5, "src": "assets/upgrades/woods-fire-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/woods-fire.webp" }, { "minLevel": 5, "src": "assets/upgrades/woods-fire-deluxe.webp" }]
           }
         },
         {
@@ -296,7 +296,7 @@
             "y": 87,
             "h": 16,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/woods-loot.svg" }, { "minLevel": 5, "src": "assets/upgrades/woods-loot-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/woods-loot.webp" }, { "minLevel": 5, "src": "assets/upgrades/woods-loot-deluxe.webp" }]
           }
         },
         {
@@ -306,10 +306,10 @@
           "effect": "Nobody knows what it does. Goblins are very proud of it.",
           "visual": {
             "x": 9,
-            "y": 90,
-            "h": 46,
+            "y": 86,
+            "h": 27.9,
             "z": 2,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/woods-totem.svg" }, { "minLevel": 5, "src": "assets/upgrades/woods-totem-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/woods-totem.webp" }, { "minLevel": 5, "src": "assets/upgrades/woods-totem-deluxe.webp" }]
           }
         }
       ],
@@ -440,7 +440,7 @@
             "y": 84,
             "h": 12,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/crypt-candles.svg" }, { "minLevel": 5, "src": "assets/upgrades/crypt-candles-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/crypt-candles.webp" }, { "minLevel": 5, "src": "assets/upgrades/crypt-candles-deluxe.webp" }]
           }
         },
         {
@@ -451,9 +451,9 @@
           "visual": {
             "x": 8,
             "y": 90,
-            "h": 44,
+            "h": 30.0,
             "z": 2,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/crypt-coffin.svg" }, { "minLevel": 5, "src": "assets/upgrades/crypt-coffin-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/crypt-coffin.webp" }, { "minLevel": 5, "src": "assets/upgrades/crypt-coffin-deluxe.webp" }]
           }
         },
         {
@@ -463,10 +463,10 @@
           "effect": "Glows green. Hums at night. Do not lick.",
           "visual": {
             "x": 90,
-            "y": 83,
-            "h": 21,
+            "y": 84,
+            "h": 25,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/crypt-altar.svg" }, { "minLevel": 5, "src": "assets/upgrades/crypt-altar-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/crypt-altar.webp" }, { "minLevel": 5, "src": "assets/upgrades/crypt-altar-deluxe.webp" }]
           }
         }
       ],
@@ -590,10 +590,10 @@
           "effect": "Clear prices. No haggling. Some biting.",
           "visual": {
             "x": 10,
-            "y": 84,
-            "h": 28,
+            "y": 83,
+            "h": 25,
             "z": 2,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/bridge-sign.svg" }, { "minLevel": 5, "src": "assets/upgrades/bridge-sign-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/bridge-sign.webp" }, { "minLevel": 5, "src": "assets/upgrades/bridge-sign-deluxe.webp" }]
           }
         },
         {
@@ -602,11 +602,11 @@
           "rarity": "rare",
           "effect": "Four hundred years of tolls. It is heavy.",
           "visual": {
-            "x": 92,
-            "y": 86,
-            "h": 16,
+            "x": 91,
+            "y": 88,
+            "h": 17,
             "z": 5,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/bridge-chest.svg" }, { "minLevel": 5, "src": "assets/upgrades/bridge-chest-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/bridge-chest.webp" }, { "minLevel": 5, "src": "assets/upgrades/bridge-chest-deluxe.webp" }]
           }
         },
         {
@@ -619,7 +619,7 @@
             "y": 67,
             "h": 22,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/bridge-rune.svg" }, { "minLevel": 5, "src": "assets/upgrades/bridge-rune-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/bridge-rune.webp" }, { "minLevel": 5, "src": "assets/upgrades/bridge-rune-deluxe.webp" }]
           }
         }
       ],
@@ -747,10 +747,10 @@
           "effect": "Ten thousand books. Three of them are useful.",
           "visual": {
             "x": 10,
-            "y": 74,
-            "h": 36,
+            "y": 78,
+            "h": 29,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/tower-books.svg" }, { "minLevel": 5, "src": "assets/upgrades/tower-books-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/tower-books.webp" }, { "minLevel": 5, "src": "assets/upgrades/tower-books-deluxe.webp" }]
           }
         },
         {
@@ -763,7 +763,7 @@
             "y": 86,
             "h": 21,
             "z": 5,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/tower-orb.svg" }, { "minLevel": 5, "src": "assets/upgrades/tower-orb-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/tower-orb.webp" }, { "minLevel": 5, "src": "assets/upgrades/tower-orb-deluxe.webp" }]
           }
         },
         {
@@ -773,10 +773,10 @@
           "effect": "Don't step in it. Seriously.",
           "visual": {
             "x": 50,
-            "y": 90,
-            "h": 22,
+            "y": 94,
+            "h": 19,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/tower-circle.svg" }, { "minLevel": 5, "src": "assets/upgrades/tower-circle-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/tower-circle.webp" }, { "minLevel": 5, "src": "assets/upgrades/tower-circle-deluxe.webp" }]
           }
         }
       ],
@@ -904,10 +904,10 @@
           "effect": "Every coin anyone ever lost ended up here.",
           "visual": {
             "x": 89,
-            "y": 85,
-            "h": 16,
+            "y": 86,
+            "h": 17,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/lair-gold.svg" }, { "minLevel": 5, "src": "assets/upgrades/lair-gold-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/lair-gold.webp" }, { "minLevel": 5, "src": "assets/upgrades/lair-gold-deluxe.webp" }]
           }
         },
         {
@@ -918,9 +918,9 @@
           "visual": {
             "x": 7,
             "y": 90,
-            "h": 26,
+            "h": 17.3,
             "z": 5,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/lair-egg.svg" }, { "minLevel": 5, "src": "assets/upgrades/lair-egg-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/lair-egg.webp" }, { "minLevel": 5, "src": "assets/upgrades/lair-egg-deluxe.webp" }]
           }
         },
         {
@@ -933,7 +933,7 @@
             "y": 72,
             "h": 40,
             "z": 1,
-            "stages": [{ "minLevel": 1, "src": "assets/upgrades/lair-sword.svg" }, { "minLevel": 5, "src": "assets/upgrades/lair-sword-deluxe.svg" }]
+            "stages": [{ "minLevel": 1, "src": "assets/upgrades/lair-sword.webp" }, { "minLevel": 5, "src": "assets/upgrades/lair-sword-deluxe.webp" }]
           }
         }
       ],
