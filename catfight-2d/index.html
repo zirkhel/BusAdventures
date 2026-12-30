@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  /><title>Catfight · 2D Rig</title
+  ><link rel="stylesheet" href="../catfight/style.css" />
+  <main>
+    <header>
+      <a href="../#in-development">‹ EXIT</a><strong>CATFIGHT 2D</strong
+      ><button id="pause">Pause</button>
+    </header>
+    <div class="arena">
+      <div class="fighter">
+        <b>Tiffany / You</b>
+        <p>
+          Health <meter id="h0" max="100"></meter>Stamina
+          <meter id="s0" max="100"></meter>
+        </p>
+      </div>
+      <div class="fighter">
+        <b>Roxie / CPU</b>
+        <p>
+          Health <meter id="h1" max="100"></meter>Stamina
+          <meter id="s1" max="100"></meter>
+        </p>
+      </div>
+    </div>
+    <canvas></canvas
+    ><button
+      type="button"
+      id="fight"
+      aria-label="Tap to fight or hold to charge"
+    ></button>
+    <p id="status" aria-live="polite"></p>
+    <select id="level" aria-label="Difficulty">
+      <option>Easy</option>
+      <option selected>Normal</option>
+      <option>Hard</option>
+    </select>
+    <details>
+      <summary>Settings</summary>
+      <button id="restart">Restart / apply settings</button>
+      <div id="settings"></div>
+      <label
+        >AI
+        <select id="ai">
+          <option>balanced</option>
+          <option>aggressive</option>
+          <option>defensive</option>
+          <option>trickster</option>
+        </select></label
+      >
+      <pre id="log"></pre>
+    </details>
+  </main>
+  <script type="module">
+    import { Combat, defaults } from "../catfight/engine.mjs";
+    import { stage, react, loaded } from "./stage.mjs";
+    import { opponent } from "../catfight/ai.mjs";
+    let countdown, cpu;
+    const $ = (id) => document.getElementById(id);
+    let g,
+      paused = false,
+      down = null,
+      charged = false,
+      last = performance.now(),
+      seen = 0,
+      lines = [],
+      pointer = null;
+    const holdThreshold = 180;
+    for (const key of Object.keys(defaults)) {
+      const l = document.createElement("label");
+      l.textContent = key + " ";
+      const n = document.createElement("input");
+      n.type = "number";
+      n.min = "0";
+      n.step = "any";
+      n.value = defaults[key];
+      n.id = "cfg-" + key;
+      l.append(n);
+      $("settings").append(l);
+    }
+    function reset() {
+      const c = {};
+      for (const key of Object.keys(defaults)) {
+        const v = Number($("cfg-" + key).value);
+        c[key] = Number.isFinite(v)
+          ? Math.max(0, Math.min(10000, v))
+          : defaults[key];
+      }
+      for (const k of [
+        "health",
+        "stamina",
+        "attackMs",
+        "counterMs",
+        "chargeMs",
+        "exhaustMs",
+      ])
+        c[k] = Math.max(1, c[k]);
+      c.recoveryStamina = Math.min(c.stamina, c.recoveryStamina);
+      g = new Combat(c);
+      countdown = null;
+      cpu = opponent($("level").value);
+      $("level").hidden = false;
+      react(null);
+      down = null;
+      pointer = null;
+      charged = false;
+
+      seen = 0;
+      lines = [];
+      $("log").textContent = "";
+      paused = false;
+      $("pause").textContent = "Pause";
+      $("status").textContent = "Choose difficulty · Press red to start";
+      last = performance.now();
+    }
+    function press() {
+      if (paused || g.winner !== null || down !== null) return;
+      if (countdown === null) {
+        countdown = 1600;
+        $("level").hidden = true;
+        $("status").textContent = "Tap to attack or block · Hold to charge";
+        return;
+      }
+      if (countdown > 0) return;
+      const enemy = g.fighters[1];
+      if (
+        ["attack", "counter"].includes(enemy.state) &&
+        enemy.until - g.now <= g.c.blockWindow &&
+        g.fighters[0].state === "idle"
+      ) {
+        g.tap(0);
+        return;
+      }
+      down = g.now;
+      charged = false;
+    }
+    function release(cancel = false) {
+      if (down === null) return;
+      if (charged) g.release(0);
+      else if (!cancel && !paused) g.tap(0);
+      down = null;
+      charged = false;
+    }
+    const button = $("fight");
+    button.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (pointer !== null || e.button !== 0) return;
+      button.classList.add("pressed");
+      pointer = e.pointerId;
+      button.setPointerCapture(pointer);
+      button.focus();
+      press();
+    });
+    button.addEventListener("pointerup", (e) => {
+      if (e.pointerId === pointer) {
+        button.classList.remove("pressed");
+        release();
+        pointer = null;
+      }
+    });
+    for (const type of ["pointercancel", "lostpointercapture"])
+      button.addEventListener(type, (e) => {
+        if (e.pointerId === pointer) {
+          button.classList.remove("pressed");
+          release(true);
+          pointer = null;
+        }
+      });
+    button.addEventListener("keydown", (e) => {
+      if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+        e.preventDefault();
+        press();
+      }
+    });
+    button.addEventListener("keyup", (e) => {
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        release();
+      }
+    });
+    button.addEventListener("blur", () => release(true));
+    $("level").onchange = () => {
+      cpu = opponent($("level").value);
+      button.focus();
+    };
+    $("pause").onclick = () => {
+      release(true);
+      paused = !paused;
+      $("pause").textContent = paused ? "Resume" : "Pause";
+    };
+    function frame(t) {
+      const dt = Math.max(0, Math.min(50, t - last));
+      last = t;
+      if (!paused && countdown > 0) countdown = Math.max(0, countdown - dt);
+      else if (!paused && countdown === 0 && g.winner === null) {
+        if (down !== null && !charged && g.now - down >= holdThreshold) {
+          charged = true;
+          g.hold(0);
+        }
+        cpu(g, $("ai").value);
+        g.tick(dt);
+      }
+      for (let i = 0; i < 2; i++) {
+        const f = g.fighters[i];
+        const hp = $("h" + i),
+          sp = $("s" + i);
+        if (hp.max !== g.c.health) hp.max = g.c.health;
+        if (sp.max !== g.c.stamina) sp.max = g.c.stamina;
+        if (hp.value !== f.hp) hp.value = f.hp;
+        if (sp.value !== Math.round(f.sp)) sp.value = Math.round(f.sp);
+      }
+      const changed = seen < g.events.length;
+      while (seen < g.events.length) {
+        const e = g.events[seen++];
+        react(e);
+        lines.push(
+          Math.round(e.time) +
+            "ms P" +
+            (e.fighter + 1) +
+            " " +
+            e.type +
+            (e.height ? " " + e.height : ""),
+        );
+      }
+      stage(g, paused, countdown);
+      if (changed) {
+        lines = lines.slice(-20);
+        $("log").textContent = lines.join("\n");
+      }
+      if (changed && g.winner !== null) $("level").hidden = false;
+      if (changed && g.winner !== null)
+        $("status").textContent =
+          g.winner === 0
+            ? "You win! Tap to replay"
+            : "Roxie wins! Tap to replay";
+      requestAnimationFrame(frame);
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && g && !paused && g.winner === null)
+        $("pause").click();
+    });
+    button.addEventListener("touchstart", (e) => e.preventDefault(), {
+      passive: false,
+    });
+    button.oncontextmenu = (e) => e.preventDefault();
+    const settings = document.querySelector("details");
+    settings.ontoggle = () => {
+      if (settings.open && !paused && g.winner === null) $("pause").click();
+    };
+    $("restart").onclick = () => {
+      settings.open = false;
+      reset();
+    };
+    button.addEventListener("pointerdown", () => {
+      if (g.winner !== null) {
+        reset();
+        press();
+      }
+    });
+    reset();
+    button.disabled = true;
+    $("status").textContent = "Loading fighters…";
+    try {
+      await loaded;
+    } catch (err) {
+      $("status").textContent = "Could not load fighters. Reload to retry.";
+      throw err;
+    }
+    button.disabled = false;
+    button.focus();
+    reset();
+    requestAnimationFrame(frame);
+  </script>
+</html>
