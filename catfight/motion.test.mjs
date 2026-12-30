@@ -30,7 +30,8 @@ for (const height of ["high", "mid", "low"]) {
         const first = motion(f, null, 0, 500);
         for (let t = 0; t < until; t++) {
           const { frame } = motion(f, null, t, 500);
-          assert.equal(frame === 3, t >= until - 100);
+          if (t < until - 100) assert.ok(frame < 3);
+          if (t >= until - 55) assert.equal(frame, 3);
           poses.add(frame);
         }
         const recovery = {
@@ -44,7 +45,7 @@ for (const height of ["high", "mid", "low"]) {
           assert.equal(pose.name, first.name);
           poses.add(pose.frame);
         }
-        assert.deepEqual([...poses], [0, 1, 2, 3, 4, 5]);
+        assert.deepEqual([...poses].sort(), [0, 1, 2, 3, 4, 5]);
       },
     );
   }
@@ -79,3 +80,25 @@ test("victory and defeat advance after combat ends", () => {
     assert.equal(poses.size, 6);
   }
 });
+import { Combat } from "./engine.mjs";
+import { recordMotion } from "./motion.mjs";
+for (const delay of [180, 400, 700, 790])
+  for (const attacker of [0, 1])
+    test("blocked strike reaches guard at " + delay + "ms P" + attacker, () => {
+      const g = new Combat(),
+        events = [];
+      g.tap(attacker);
+      g.tick(delay);
+      g.tap(1 - attacker);
+      for (const e of g.events) recordMotion(events, e);
+      const pose = (t) =>
+        motion(g.fighters[attacker], events[attacker], delay + t, 500);
+      assert.equal(pose(105).frame, 3);
+      assert.ok(pose(105).advance >= 95);
+      assert.equal(pose(340).name, "idle");
+      assert.equal(g.fighters[1 - attacker].hp, 100);
+      g.tap(1 - attacker);
+      g.tap(attacker);
+      for (const e of g.events) recordMotion(events, e);
+      assert.ok(pose(105).name.startsWith("block"));
+    });

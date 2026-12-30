@@ -1,4 +1,4 @@
-import { motion, lengths } from "./motion.mjs";
+import { motion, lengths, recordMotion } from "./motion.mjs";
 let finishTime = null;
 const ctx = document.querySelector("canvas").getContext("2d");
 const sheets = ["tiffany", "roxie"].map((id) =>
@@ -18,18 +18,7 @@ export function react(e) {
   if (!e) {
     reactions = [];
     finishTime = null;
-  } else if (
-    [
-      "hit",
-      "block",
-      "ultimate",
-      "cancel",
-      "counter",
-      "attack",
-      "charge",
-    ].includes(e.type)
-  )
-    reactions[e.fighter] = e;
+  } else recordMotion(reactions, e);
 }
 const backdrop = document.createElement("canvas");
 backdrop.width = 960;
@@ -147,6 +136,7 @@ export function stage(g, paused, countdown) {
       g.c.counterWindow,
       finishTime === null ? null : visualTime - g.now,
       i * 300,
+      g.c,
     );
     ctx.save();
     ctx.translate(480 - dir * (139 - advance), 463);

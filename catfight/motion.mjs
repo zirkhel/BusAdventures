@@ -1,3 +1,4 @@
+import { defaults } from "./engine.mjs";
 export const lengths = {
   idle: 6,
   attackHigh: 6,
@@ -24,7 +25,63 @@ function sequence(name, progress, advance = 0, lift = 0) {
   return { name, frame, advance, lift };
 }
 const heights = { high: "High", mid: "Mid", low: "Low", ultimate: "High" };
-export function motion(f, e, now, windowMs, finish = null, offset = 0) {
+// Blocking ends the logical strike immediately. Preserve the attacker's
+// follow-through separately so a successful guard still receives the blow.
+export function recordMotion(events, e) {
+  if (e.type === "block") {
+    const attacker = 1 - e.fighter;
+    const strike = events[attacker];
+    if (strike?.type === "attack" || strike?.type === "counter") {
+      events[attacker] = {
+        type: "parried",
+        time: e.time,
+        height: e.height,
+        strike: strike.type,
+        started: strike.time,
+      };
+    }
+  }
+  if (
+    [
+      "hit",
+      "block",
+      "ultimate",
+      "cancel",
+      "counter",
+      "attack",
+      "charge",
+    ].includes(e.type)
+  )
+    events[e.fighter] = e;
+}
+function ease(t) {
+  t = Math.max(0, Math.min(1, t));
+  return t * t * (3 - 2 * t);
+}
+function punch(name, t, reach) {
+  return sequence(
+    name,
+    t < 0.42 ? (name === "counter" ? 2 : 4) / 6 : 3 / 6,
+    -12 + (reach + 12) * ease(t),
+    3 * Math.sin(Math.PI * t),
+  );
+}
+function recoil(name, p, reach) {
+  return sequence(
+    name,
+    p < 0.25 ? 0.5 : p < 0.62 ? 4 / 6 : 5 / 6,
+    reach * (1 - ease((p - 0.15) / 0.8)),
+  );
+}
+export function motion(
+  f,
+  e,
+  now,
+  windowMs,
+  finish = null,
+  offset = 0,
+  config = defaults,
+) {
   const age = now - e?.time,
     elapsed = now - f.started,
     duration = f.until - f.started;
@@ -32,6 +89,22 @@ export function motion(f, e, now, windowMs, finish = null, offset = 0) {
   if (f.state === "knockout") return sequence("knockout", elapsed / 840, -10);
   if (finish !== null && finish >= 480)
     return sequence("victory", (finish - 480) / 1100);
+  if (e?.type === "parried" && age < 340) {
+    const name =
+      e.strike === "counter" ? "counter" : "attack" + heights[e.height];
+    const duration =
+      e.strike === "counter" ? config.counterMs : config.attackMs;
+    const elapsedAtBlock = e.time - e.started;
+    const progress = Math.max(
+      0,
+      Math.min(1, 1 - (duration - elapsedAtBlock) / 100),
+    );
+    const remaining = 100 * (1 - progress);
+    const reach = 100 + 18 * ease(progress);
+    if (age < remaining) return punch(name, progress + age / 100, reach);
+    const hold = remaining + 70;
+    return recoil(name, Math.max(0, age - hold) / (340 - hold), reach);
+  }
   if (f.state === "attack" || f.state === "counter") {
     const name =
       f.state === "counter" ? "counter" : "attack" + heights[f.height];
@@ -40,21 +113,18 @@ export function motion(f, e, now, windowMs, finish = null, offset = 0) {
       const phase = elapsed / windup;
       return sequence(
         name,
-        phase < 0.12 ? 0 : phase < 0.47 ? 1 / 6 : 2 / 6,
-        -12 * Math.sin(phase * 1.57),
+        phase < 0.08 ? 0 : phase < 0.4 ? 1 / 6 : 2 / 6,
+        -12 * ease(phase) + 9 * Math.sin(phase * Math.PI),
+        -4 * Math.sin(phase * Math.PI),
       );
     }
     const swing = (elapsed - windup) / 100;
-    return sequence(name, 3 / 6, -12 + 130 * (1 - (1 - swing) ** 3));
+    return punch(name, swing, 118);
   }
   if (f.state === "recovery") {
     const name =
       e?.type === "counter" ? "counter" : "attack" + heights[f.height];
-    return sequence(
-      name,
-      p < 0.17 ? 0.5 : p < 0.68 ? 4 / 6 : 5 / 6,
-      118 * (1 - p) ** 2,
-    );
+    return recoil(name, p, 118);
   }
   if (f.state === "charge") {
     const launch = Math.max(1, duration - 280);
@@ -77,7 +147,17 @@ export function motion(f, e, now, windowMs, finish = null, offset = 0) {
     );
   if (f.state === "exhausted") return sequence("exhausted", p);
   if (age < windowMs && e.type === "block")
-    return sequence("block" + heights[e.height], age / windowMs);
+    return sequence(
+      "block" + heights[e.height],
+      Math.sqrt(age / windowMs),
+      -9 * Math.sin(Math.PI * ease((age - 80) / 210)),
+    );
   if (age < 300 && e.type === "cancel") return sequence("cancel", age / 300);
-  return sequence("idle", ((now + offset) % 1500) / 1500);
+  const phase = ((now + offset) * Math.PI) / 750;
+  return sequence(
+    "idle",
+    ((now + offset) % 1500) / 1500,
+    3 * Math.sin(phase),
+    2 * Math.sin(phase * 2),
+  );
 }
