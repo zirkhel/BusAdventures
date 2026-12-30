@@ -28,11 +28,12 @@
         <div class="pose" id="p1"></div>
       </div>
     </div>
-    <canvas
+    <canvas></canvas
+    ><button
+      type="button"
       id="fight"
-      tabindex="0"
       aria-label="Tap to fight or hold to charge"
-    ></canvas>
+    ></button>
     <p id="status" aria-live="polite"></p>
     <select id="level" aria-label="Difficulty">
       <option>Easy</option>
@@ -113,7 +114,7 @@
       lines = [];
       paused = false;
       $("pause").textContent = "Pause";
-      $("status").textContent = "Choose difficulty · Tap anywhere to start";
+      $("status").textContent = "Choose difficulty · Press red to start";
       last = performance.now();
     }
     function press() {
@@ -121,8 +122,7 @@
       if (countdown === null) {
         countdown = 1600;
         $("level").hidden = true;
-        $("status").textContent =
-          "Tap to attack or block · Tap again to counter · Hold to charge";
+        $("status").textContent = "Tap to attack or block · Hold to charge";
         return;
       }
       if (countdown > 0) return;
@@ -147,7 +147,9 @@
     }
     const button = $("fight");
     button.addEventListener("pointerdown", (e) => {
-      if (pointer !== null) return;
+      e.preventDefault();
+      if (pointer !== null || e.button !== 0) return;
+      button.classList.add("pressed");
       pointer = e.pointerId;
       button.setPointerCapture(pointer);
       button.focus();
@@ -155,6 +157,7 @@
     });
     button.addEventListener("pointerup", (e) => {
       if (e.pointerId === pointer) {
+        button.classList.remove("pressed");
         release();
         pointer = null;
       }
@@ -162,6 +165,7 @@
     for (const type of ["pointercancel", "lostpointercapture"])
       button.addEventListener(type, (e) => {
         if (e.pointerId === pointer) {
+          button.classList.remove("pressed");
           release(true);
           pointer = null;
         }
@@ -241,6 +245,9 @@
     }
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && !paused && g.winner === null) $("pause").click();
+    });
+    button.addEventListener("touchstart", (e) => e.preventDefault(), {
+      passive: false,
     });
     button.oncontextmenu = (e) => e.preventDefault();
     const settings = document.querySelector("details");

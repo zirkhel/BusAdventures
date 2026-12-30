@@ -1,13 +1,17 @@
+import { motion } from "./motion.mjs";
+let finishTime = null;
 const ctx = document.querySelector("canvas").getContext("2d");
 const sheets = ["tiffany", "roxie"].map((name) => {
   const img = new Image();
-  img.src = name + ".webp";
+  img.src = name + "-motion.webp";
   return img;
 });
 let reactions = [];
 export function react(e) {
-  if (!e) reactions = [];
-  else if (["hit", "block", "ultimate"].includes(e.type))
+  if (!e) {
+    reactions = [];
+    finishTime = null;
+  } else if (["hit", "block", "ultimate"].includes(e.type))
     reactions[e.fighter] = e;
 }
 const backdrop = document.createElement("canvas");
@@ -48,6 +52,11 @@ for (let y of [305, 344, 388]) {
   bg.fillStyle = "#ff539d";
   bg.fillRect(0, y, 960, 4);
 }
+const ground = bg.createLinearGradient(0, 398, 0, 500);
+ground.addColorStop(0, "#382654");
+ground.addColorStop(1, "#100c24");
+bg.fillStyle = ground;
+bg.fillRect(0, 398, 960, 102);
 bg.strokeStyle = "#623379";
 for (let x = -1000; x < 2000; x += 120) {
   bg.beginPath();
@@ -77,8 +86,11 @@ export function stage(g, paused, countdown) {
     canvas.width = w;
     canvas.height = h;
   }
-  const scale = Math.min(w / 570, h / 550),
-    base = Math.min(h * 0.89, h * 0.62 + scale * 185);
+  const portrait = w < h;
+  const scale = portrait
+    ? Math.min(w / 570, h / 850)
+    : Math.min(w / 760, h / 550);
+  const base = portrait ? h * 0.655 : h * 0.89;
   const skyWidth = Math.max(w, h * 1.92);
   ctx.drawImage(sunset, (w - skyWidth) / 2, 0, skyWidth, h);
   const floor = base - 65 * scale;
@@ -119,40 +131,22 @@ export function stage(g, paused, countdown) {
       );
     } else if (player.counterUntil >= g.now) caption("COUNTER!", 55, "#69ffdb");
   }
+  if (g.winner !== null) finishTime ??= performance.now();
+  const visualTime =
+    countdown === null && !paused
+      ? performance.now()
+      : g.now +
+        (finishTime === null
+          ? 0
+          : Math.min(700, performance.now() - finishTime));
   g.fighters.forEach((f, i) => {
-    const e = reactions[i],
-      age = g.now - e?.time,
-      dir = i ? -1 : 1;
-    const p = (g.now - f.started) / (f.until - f.started || 1);
-    let frame = 0,
-      advance = 0,
-      lift = 0;
-    if (f.state === "knockout") frame = 11;
-    else if (f.state === "attack" || f.state === "counter") {
-      const strike = Math.max(0, 1 - (f.until - g.now) / 100);
-      frame =
-        strike > 0 ? { high: 3, mid: 4, low: 5 }[f.height] : p < 0.18 ? 1 : 2;
-      advance = -14 * Math.min(1, p * 3) + 129 * strike ** 2;
-    } else if (f.state === "recovery") {
-      frame =
-        p < 0.4 ? { high: 3, mid: 4, low: 5 }[f.height] : p < 0.72 ? 2 : 1;
-      advance = 115 * (1 - p) ** 2;
-    } else if (f.state === "charge") {
-      frame = p < 0.18 ? 1 : 8;
-      advance = 4 * Math.sin(g.now / 18);
-    } else if (age < 220 && e.type === "hit") {
-      frame = 7;
-      advance = -20 * (1 - age / 220);
-    } else if (age < 200 && e.type === "ultimate") {
-      frame = 9;
-      advance = 135;
-      lift = 20;
-    } else if (f.state === "exhausted") frame = 10;
-    else if (age < g.c.counterWindow && e.type === "block") frame = 6;
-    else {
-      frame = Math.floor(g.now / 650 + i) % 2;
-      lift = 3 * Math.sin(g.now / 115 + i);
-    }
+    const dir = i ? -1 : 1;
+    const [frame, advance = 0, lift = 0, warning] = motion(
+      f,
+      reactions[i],
+      visualTime + i * (f.state === "idle" && !reactions[i] ? 300 : 0),
+      g.c.counterWindow,
+    );
     ctx.save();
     ctx.translate(480 - dir * (139 - advance), 463);
     ctx.scale(dir, 1);
@@ -160,7 +154,10 @@ export function stage(g, paused, countdown) {
     ctx.beginPath();
     ctx.ellipse(0, -6, 141, 16, 0, 0, 7);
     ctx.fill();
-    if (f.state === "charge" || frame === 9) {
+    if (warning !== undefined) {
+      ctx.shadowColor = i ? "#ffb125" : "#ff6894";
+      ctx.shadowBlur = 6 + warning * 24;
+    } else if (f.state === "charge" || frame === 31) {
       ctx.shadowColor = "#ffda48";
       ctx.shadowBlur = 20 + 30 * Math.abs(Math.sin(g.now / 90));
     }
