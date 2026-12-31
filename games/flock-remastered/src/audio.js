@@ -26,20 +26,27 @@ export const why = () => ac && mode() === 'all' && !Object.keys(nodes).some(n =>
 const wanted = n => !want || !/^s[0-9a]_/.test(n) || n.slice(0,2) === want.song || n.startsWith('s0');
 /** Let go of the menu's and the films' music while a game is on. The files are still here and are unpacked again when needed. */
 function spare(){ if (want?.s !== 'game' || reel) return; for (const n of ['music_menu','music_intro','intro_amb','music_outro','outro_amb','music_ride','ride_amb','music_dawn']) if (ok(n) && !nodes[n]) delete buf[n]; }
+/** Called with every touch. A phone can leave the sound engine hanging after a call, a locked screen or another app: it says it runs, or will not start, and its clock stands still.
+ * If the clock has not moved since a touch some time ago, the engine is thrown away and a new one made, which has to happen inside a touch. What is unpacked is kept. */
+let still = null, heard = false;
+export function revive(){
+  if (!ac || document.hidden) return; const c = ac.currentTime, n = performance.now(); if (!still || still.c !== c){ still = { c, n }; return; } if (n-still.n < 1500) return;
+  const old = ac; still = null; ac = null; now = null; reel = null; stopSting = null; heat = -1; for (const k in nodes) delete nodes[k]; try { old.close().catch(() => {}); } catch (e) {} unlock(); if (want) scene(want.s, want.song, true);
+}
 export function unlock(){
   if (!ac){
     ac = new (window.AudioContext || window.webkitAudioContext)(); const c = ac.createDynamicsCompressor(); c.threshold.value = -9; c.ratio.value = 5; c.release.value = .18; c.connect(ac.destination);
-    master = ac.createGain(); master.connect(c); mus = ac.createGain(); low = ac.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 160; low.gain.value = 0; mus.connect(low).connect(master); fx = ac.createGain(); fx.gain.value = .85; fx.connect(master); apply(); if (window.BASound) BASound.onChange(apply);
+    master = ac.createGain(); master.connect(c); mus = ac.createGain(); low = ac.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 160; low.gain.value = 0; mus.connect(low).connect(master); fx = ac.createGain(); fx.gain.value = .85; fx.connect(master); apply(); if (window.BASound && !heard){ heard = true; BASound.onChange(apply); }
     ['sfx','music_menu','music_intro','intro_amb','rain','wind','s1_base','s1_heat','music_over','music_stop'].forEach(decode);
   }
   if (ac.state !== 'running' && !document.hidden) return ac.resume();
 }
 /** Is the browser letting us play yet? And does the player want music at all? */
-export const awake = () => !!ac && ac.state === 'running', wantsMusic = () => mode() === 'all';
+export const awake = () => !!ac && ac.state === 'running', wantsMusic = () => mode() === 'all', silent = () => mode() === 'off';
 // At TERMINUS and on RAMPAGE the music is the point: it lies on top of the effects, about 10 dB further forward than anywhere else. With the music off the effects are as loud as ever.
 let club = false, low = null;
 function apply(){ if (ac){ const all = mode() === 'all'; ramp(master, mode() === 'off' ? 0 : 1, .04); ramp(mus, all ? club ? 1.15 : .8 : 0, .06); ramp(fx, club && all ? .38 : .85, .1); low.gain.setTargetAtTime(club ? 4 : 0, ac.currentTime, .1); } }
-document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+document.addEventListener('visibilitychange', () => { still = null; if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 // The music at the bus stops goes a little faster, and so a little higher, for every stop.
 let pace = 1; export const setPace = v => { pace = v; };
 function start(n, vol, at, bus, into = 0){ const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[n]; if (n.startsWith('s0')) s.playbackRate.value = pace; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD+len(n); g.gain.value = 0; s.connect(g).connect(bus || mus); const t0 = at || ac.currentTime; s.start(t0, PAD+into); ramp(g, vol, .25); return nodes[n] = { s, g, t0 }; }
