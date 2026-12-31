@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Heli Rescue Remastered — Bus Adventures</title>
+<meta name="description" content="Fly out, land beside them, bring them home. Four at a time.">
+<meta name="theme-color" content="#0a1220">
+<style>
+  @font-face{font-family:Bar;src:url(assets/barlow.woff2) format("woff2");font-weight:800;font-style:italic;font-display:swap}
+  @font-face{font-family:Bar;src:url(assets/barlow6.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
+  :root{--red:#e2502f;--cream:#f4ead2;--amber:#ffc060;--dim:#a9b4c4;--ink:#0a1220;--t:env(safe-area-inset-top);--b:env(safe-area-inset-bottom);--l:env(safe-area-inset-left);--r:env(safe-area-inset-right)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--cream);font-family:Bar,"Arial Narrow",sans-serif;font-weight:600;touch-action:none;-webkit-user-select:none;user-select:none}
+  button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+  #view{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .bar{position:fixed;z-index:6;top:calc(var(--t) + 8px);display:flex;gap:8px}.bar.a{left:calc(var(--l) + 10px)}.bar.b{right:calc(var(--r) + 10px)}
+  .ib,#baSnd{width:44px!important;height:44px!important;padding:0!important;margin:0!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:50%!important;background:#0a1220b8!important;color:var(--cream)!important;border:1px solid #ffffff2b!important}.ib svg{width:19px;height:19px;fill:currentColor}.menu #pauseB{display:none!important}
+  #top{position:fixed;z-index:4;top:calc(var(--t) + 6px);left:0;right:0;display:none;text-align:center;pointer-events:none;text-shadow:0 2px 10px #000a}.playing #top{display:block}#score{font-weight:800;font-style:italic;font-size:48px;line-height:.9;font-variant-numeric:tabular-nums}#best{font-size:15px;color:#dbe2ec;margin-top:3px}
+  #tape{position:fixed;z-index:4;display:none;top:calc(var(--t) + 78px);left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 40px));height:30px;pointer-events:none}.playing #tape{display:block}#tape:before{content:"";position:absolute;left:0;right:0;top:20px;height:2px;border-radius:1px;background:#ffffff55}
+  #tape i{position:absolute;transform:translateX(-50%);display:block}#tape .home{top:12px;width:14px;height:10px;background:var(--cream);clip-path:polygon(50% 0,100% 45%,100% 100%,0 100%,0 45%)}#tape .h{top:0;display:flex;gap:2px;height:14px;align-items:flex-end}#tape .h u{width:5px;height:11px;border-radius:2px 2px 0 0;background:var(--amber)}#tape .h u.goat{background:#fff;height:7px;width:7px}#tape .tk{top:17px;width:9px;height:6px;border-radius:1px;background:#ff5a3a}#tape .me{top:14px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid var(--cream)}
+  #side{position:fixed;z-index:4;display:none;pointer-events:none;top:calc(var(--t) + 118px);left:0;right:0;justify-content:center;gap:18px;align-items:center}.playing #side{display:flex}#seats{display:flex;gap:5px}#seats u{width:22px;height:22px;border-radius:7px 7px 5px 5px;background:#0a122099;border:2px solid #ffffff55}#seats u.on{background:var(--amber);border-color:#fff2d0}#seats.full u{animation:full .7s infinite alternate}@keyframes full{to{background:#fff2d0}}#lives{display:flex;gap:6px}#lives svg{width:27px;height:16px;fill:var(--cream)}#lives svg.off{opacity:.22}
+  #say{position:fixed;z-index:4;left:16px;right:16px;top:29%;text-align:center;font-weight:800;font-style:italic;font-size:40px;line-height:.98;opacity:0;pointer-events:none;text-shadow:0 2px 16px #000c,0 0 3px #000}#say small{display:block;font-weight:600;font-style:normal;font-size:21px;margin-top:6px}#say.on{animation:say 2s ease-out both}#say.red{color:#ff7a5a}#say.gold{color:var(--amber)}
+  @keyframes say{0%{opacity:0;transform:scale(1.18)}10%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}
+  #pops b{position:fixed;left:0;top:0;z-index:4;font-weight:800;font-style:italic;font-size:27px;color:var(--amber);text-shadow:0 2px 10px #000,0 0 3px #000;pointer-events:none}#pops b.big{font-size:42px}
+  .edge{position:fixed;z-index:4;width:46px;height:46px;margin:-23px 0 0;border-radius:50%;background:#e2502fe0;display:none;align-items:center;justify-content:center;pointer-events:none;animation:edge .34s infinite alternate}.edge svg{width:26px;height:26px;fill:#fff}@keyframes edge{to{transform:scale(1.18);background:#ff7a4a}}
+  #how{position:fixed;z-index:5;left:50%;top:calc(var(--t) + 158px);transform:translateX(-50%);width:min(330px,calc(100vw - 40px));padding:10px 14px;border-radius:12px;background:#0a1220d9;text-align:center;font-size:20px;line-height:1.2;opacity:0;transition:opacity .35s;pointer-events:none}#how.on{opacity:1}
+  #pad{display:none}.playing #pad{display:block}#zone{position:fixed;z-index:4;left:0;bottom:0;width:56%;height:46%;touch-action:none}#stick{position:fixed;z-index:5;left:calc(var(--l) + 22px);bottom:calc(var(--b) + 34px);width:138px;height:138px;border-radius:50%;background:#0a122073;border:2px solid #ffffff38;pointer-events:none}#stick svg{position:absolute;inset:7px;fill:#ffffff66}#nub{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:linear-gradient(#f6ecd6,#c9b996);box-shadow:0 4px 14px #0009;border:2px solid #fff8}#stick.on{border-color:#ffc06099}
+  #fire,#bomb{position:fixed;z-index:5;border-radius:50%;font-weight:800;font-style:italic;text-shadow:0 2px 0 #0006;box-shadow:0 5px 0 #0007,0 10px 22px #0008;touch-action:none}#fire{right:calc(var(--r) + 20px);bottom:calc(var(--b) + 38px);width:112px;height:112px;font-size:31px;background:radial-gradient(circle at 50% 26%,#ff8a5c,#d83e20 56%,#8a1d0c);border:3px solid #ffd9b0}#bomb{right:calc(var(--r) + 128px);bottom:calc(var(--b) + 116px);width:78px;height:78px;font-size:21px;background:radial-gradient(circle at 50% 26%,#7c8a5e,#4c5838 60%,#2b3320);border:3px solid #dfe4c4}#fire.down,#bomb.down{transform:translateY(4px);box-shadow:none}#bomb.wait{filter:saturate(.3) brightness(.6)}
+  #menu{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;justify-content:flex-end;padding:0 calc(var(--r) + 16px) calc(var(--b) + 18px) calc(var(--l) + 16px)}.menu #menu{display:flex}.playing:after{content:"";position:fixed;z-index:3;left:0;right:0;top:0;height:190px;pointer-events:none;background:linear-gradient(#0a1220a8,#0a122000)}.menu:after{content:"";position:fixed;z-index:3;inset:0;pointer-events:none;background:linear-gradient(#0a122066,#0a122000 32%,#0a122000 55%,#0a1220c4)}
+  #head{position:fixed;left:0;right:0;top:calc(var(--t) + 74px);text-align:center;pointer-events:none;text-shadow:0 4px 26px #000a}h1{margin:0;font-weight:800;font-style:italic;font-size:clamp(64px,21vw,116px);line-height:.80;letter-spacing:-.01em}h1 small{display:block;font-size:.36em;letter-spacing:0;color:var(--amber);margin-top:.30em}#tag{margin:14px 0 0;font-size:22px}
+  #result .big{display:block;font-weight:800;font-style:italic;font-size:84px;line-height:.9;color:var(--amber)}#result span{font-size:21px}
+  #go{width:100%;max-width:470px;margin:0 auto;display:flex;flex-direction:column;gap:9px}.go{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:0 20px;border-radius:14px;background:#14213ae0;border:1px solid #ffffff33;font-weight:800;font-style:italic;font-size:29px;text-align:left;white-space:nowrap}.go em{font-style:normal;font-weight:600;font-size:18px;color:var(--amber)}.go:active{background:#2a3d62}
+  #paused{position:fixed;inset:0;z-index:7;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0a1220d6;font-weight:800;font-style:italic;font-size:46px}.paused #paused{display:flex}#paused button{width:240px;min-height:58px;border-radius:14px;background:#22345a;border:1px solid #ffffff33;font-size:25px}#paused button:first-of-type{background:var(--amber);color:#2a1604}
+  #loading{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--ink);font-size:24px;color:var(--dim);text-align:center;padding:24px}#loading a{color:var(--amber)}#loading small{font-size:16px}#track{width:190px;height:5px;border-radius:3px;background:#ffffff1f;overflow:hidden}#bar{height:100%;background:var(--amber);transform:scaleX(0);transform-origin:left}
+  .wide #say{top:24%}.wide #tape{top:calc(var(--t) + 16px);left:calc(50% + 100px);width:min(420px,38vw)}.wide #top{left:calc(var(--l) + 70px);right:auto;text-align:left}.wide #score{font-size:40px}.wide #side{top:calc(var(--t) + 58px);left:calc(50% + 100px);right:auto;transform:translateX(-50%)}.wide #how{top:calc(var(--t) + 92px)}
+  .wide #head{left:calc(var(--l) + 5vw);right:auto;top:50%;transform:translateY(-50%);text-align:left}.wide h1{font-size:min(11vw,27vh)}.wide #go{position:fixed;right:calc(var(--r) + 4vw);bottom:9vh;width:min(38vw,380px)}
+  @media (max-height:640px) and (max-aspect-ratio:1/1){#stick{width:118px;height:118px;bottom:calc(var(--b) + 16px)}#fire{width:94px;height:94px;bottom:calc(var(--b) + 18px);font-size:26px}#bomb{right:calc(var(--r) + 108px);bottom:calc(var(--b) + 84px);width:68px;height:68px;font-size:18px}.go{min-height:50px}}
+  @media (max-height:430px){.go{min-height:50px;font-size:24px}#say{font-size:32px}.wide #stick{bottom:18px;width:124px;height:124px}}
+  @media (hover:hover) and (pointer:fine){.playing #stick,.playing #fire,.playing #bomb{opacity:.0;pointer-events:none}}
+  @media (prefers-reduced-motion:reduce){.edge,#seats.full u{animation:none}#say.on{animation-timing-function:step-end}}
+</style>
+</head>
+<body class="menu">
+<canvas id="view" aria-label="A red rescue helicopter over a valley"></canvas>
+<div class="bar a"><a class="ib" id="homeB" href="../../index.html" aria-label="Back to Bus Adventures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></a></div>
+<div class="bar b"><button class="ib" id="pauseB" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button></div>
+<div id="top"><div id="score">0</div><div id="best"></div></div>
+<div id="tape" aria-hidden="true"></div>
+<div id="side"><div id="seats" aria-label="On board"><u></u><u></u><u></u><u></u></div><div id="lives" aria-label="Helicopters left"></div></div>
+<div id="pops"></div><div id="say" role="status"></div><div id="how"></div>
+<div class="edge" id="e0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18l13-9z"/></svg></div><div class="edge" id="e1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18l13-9z"/></svg></div>
+<div id="pad"><div id="zone" aria-label="Fly"></div><div id="stick"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3l8 10H42zM50 97l8-10H42zM3 50l10-8v16zM97 50l-10-8v16z"/></svg><div id="nub"></div></div><button id="bomb">BOMB</button><button id="fire">FIRE</button></div>
+<div id="menu"><div id="head"><h1>HELI<br>RESCUE<small>REMASTERED</small></h1><p id="tag">Fly out. Land beside them. Bring them home.</p><div id="result" hidden></div></div>
+<div id="go"><button class="go" data-mode="A">Easy<em></em></button><button class="go" data-mode="B">Normal<em></em></button><button class="go" data-mode="C">Hard<em></em></button></div></div>
+<div id="paused">Paused<button id="resume">Keep flying</button><button id="quit">Give up</button></div>
+<div id="loading"><div>Starting the engine…</div><div id="track"><div id="bar"></div></div></div>
+<script src="../../ui/sound.js" data-anchor="#pauseB"></script>
+<script>
+addEventListener('error',function(e){var l=document.getElementById('loading');if(!l||!e.message)return;var gl=/webgl/i.test(e.message);
+l.innerHTML='<b>'+(gl?'This browser cannot show 3D graphics.':'Could not start the game.')+'</b><small></small><a href="../heli-rescue/index.html">Play the original Heli Rescue instead</a>';
+l.querySelector('small').textContent=gl?'WebGL 2 is off or missing. Try Safari, Chrome or Edge, or turn on hardware acceleration.':e.message;});
+</script>
+<script src="game.js" defer></script>
+<script src="../../ui/gamepad.js" data-a="Space" data-x="x" data-b="x" data-rt="Space" data-lt="x" data-start="Escape"></script>
+</body>
+</html>
