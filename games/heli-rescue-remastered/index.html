@@ -42,7 +42,7 @@
 </style>
 </head>
 <body class="menu">
-<canvas id="view" aria-label="A red rescue helicopter over a valley"></canvas>
+<canvas id="view" aria-label="An army helicopter over a valley"></canvas>
 <div class="bar a"><a class="ib" id="homeB" href="../../index.html" aria-label="Back to Bus Adventures"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></a></div>
 <div class="bar b"><button class="ib" id="pauseB" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button></div>
 <div id="top"><div id="score">0</div><div id="best"></div></div>
@@ -61,7 +61,7 @@ addEventListener('error',function(e){var l=document.getElementById('loading');if
 l.innerHTML='<b>'+(gl?'This browser cannot show 3D graphics.':'Could not start the game.')+'</b><small></small><a href="../heli-rescue/index.html">Play the original Heli Rescue instead</a>';
 l.querySelector('small').textContent=gl?'WebGL 2 is off or missing. Try Safari, Chrome or Edge, or turn on hardware acceleration.':e.message;});
 </script>
-<script src="game.js" defer></script>
+<script src="game.js?v=2" defer></script>
 <script src="../../ui/gamepad.js" data-a="Space" data-x="x" data-b="x" data-rt="Space" data-lt="x" data-start="Escape"></script>
 </body>
 </html>

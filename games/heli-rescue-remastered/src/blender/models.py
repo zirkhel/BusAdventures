@@ -16,8 +16,8 @@ def dirt(q=1.0, art=None, low=.0):
         return c
     return sea(PAL, q, .0, a)
 def heli():
-    """She has been painted red so that people on the ground know who is coming."""
-    s = Sculpt(); s.ell('hull',B,(.62,0,.62),(.92,.46,.46),.03); s.box('hull',B,(.02,0,.70),(.74,.45,.40),.16,r=.20); s.box('hull',B,(-.02,0,1.10),(.62,.24,.16),.10,r=.12); s.cone('hull',B,(-.55,0,.86),(-2.35,0,1.02),.27,.095,.14); s.cone('hull',B,(-2.18,0,1.02),(-2.58,0,1.62),.12,.075,.05,sq=(1.5,.45,1)); s.cone('hull',B,(-2.18,0,1.0),(-2.42,0,.72),.09,.05,.04,sq=(1.4,.45,1)); s.box('cream',B,(-1.92,0,1.02),(.15,.50,.025),.02,r=.02); [s.box('hull',B,(-1.92,y,1.06),(.17,.018,.12),.008,r=.015) for y in (-.50,.50)]
+    """An army machine on a rescue job. No medical markings: she carries a gun and bombs."""
+    s = Sculpt(); s.ell('hull',B,(.62,0,.62),(.92,.46,.46),.03); s.box('hull',B,(.02,0,.70),(.74,.45,.40),.16,r=.20); s.box('hull',B,(-.02,0,1.10),(.62,.24,.16),.10,r=.12); s.cone('hull',B,(-.55,0,.86),(-2.35,0,1.02),.27,.095,.14); s.cone('hull',B,(-2.18,0,1.02),(-2.58,0,1.62),.12,.075,.05,sq=(1.5,.45,1)); s.cone('hull',B,(-2.18,0,1.0),(-2.42,0,.72),.09,.05,.04,sq=(1.4,.45,1)); s.box('hull',B,(-1.92,0,1.02),(.15,.50,.025),.02,r=.02); [s.box('hull',B,(-1.92,y,1.06),(.17,.018,.12),.008,r=.015) for y in (-.50,.50)]
     s.cut((.02,0,.72),(.40,.9,.27),.02,kind='box',r=.06)                      # the doors are off; it is quicker
     s.box('dark',B,(.02,0,.44),(.42,.40,.02),.004,r=.01); s.box('dark',B,(-.40,0,.70),(.03,.36,.24),.004,r=.02); s.box('dark',B,(-.28,0,.52),(.10,.34,.06),.01,r=.02); s.box('dark',B,(.42,0,.70),(.02,.36,.24),.004,r=.02)
     for y in (-1,1):
@@ -28,8 +28,10 @@ def heli():
     s.cone('cream',B,(1.30,0,1.02),(1.10,0,1.02),.001,.001,.001) ; s.cone('metal',B,(0,0,1.22),(0,0,1.50),.060,.050,.02); s.cyl('metal',B,(0,0,1.44),(.10,.10,.03),.01,r=.01); s.ell('metal',B,(.92,0,.17),(.11,.11,.10),.02); s.ell('lens',B,(1.00,0,.135),(.06,.085,.075),.004); s.ell('red',B,(-.30,0,1.27),(.045,)*3,.004); s.ell('lit',B,(-2.62,0,1.66),(.035,)*3,.004); s.cone('black',B,(-1.2,0,1.0),(-1.36,0,1.30),.010,k=.004)
     def art(name, p, g, c, ao):
         if name == 'hull':
-            z = p[:,2]; x = p[:,0]; belt = (z > .66+.10*np.clip(-x-.4,0,2)-.05)&(z < .80+.10*np.clip(-x-.4,0,2)-.05); c[belt] = H('#ece2c8'); c[z < .50] = H('#8e2a1c'); c[(x < -2.30)&(z > 1.30)&(z < 1.45)] = H('#ece2c8'); c[(x > .98)&(z > .93)&(np.abs(p[:,1]) < .24)] = H('#1c1a1a')
-            u = x+1.02; v = z-.905; k = (np.abs(u) < .10)&(np.abs(v) < .032)|(np.abs(u) < .032)&(np.abs(v) < .10); c[(np.hypot(u,v) < .135)] = H('#ece2c8'); c[k&(np.abs(p[:,1]) > .05)] = H('#c8412a')
+            z = p[:,2]; x = p[:,0]; y = np.abs(p[:,1]); k = fbm(p*V(1,1,1.5),1.15,3,5)+.25*fbm(p,4.2,2,7); c[:] = H('#8a8d58')*(1+.10*fbm(p,9,3,9))[:,None]; c[k > .10] = H('#4b5634'); c[k < -.24] = H('#6b5638'); c[z < .47] = H('#a39c78')   # three colours from the store, pale underneath
+            c[(x < -1.52)&(x > -1.64)] = H('#e8a92e'); c[(x > .98)&(z > .93)&(y < .24)] = H('#1c1d1a')                                       # the yellow band is so that friends know her
+            for q in range(3): u = x+.84+.13*q; v = z-.93; c[(np.abs(u+np.abs(v)*.9) < .030)&(np.abs(v) < .085)&(y > .05)] = H('#ece4c8')  # three chevrons
+            rv = (np.abs(((x*9)%1)-.5) < .09)&(np.abs(z-.60) < .012)&(x > -.6); c[rv] *= .5
         return c
     return s, (-2.80,-.72,-.03),(1.62,.72,1.76), .0125, 9500, 1024, dirt(1.1, art)
 def rotor():
