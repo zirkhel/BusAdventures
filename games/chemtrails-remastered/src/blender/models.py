@@ -136,7 +136,27 @@ def moves(rig, J):
     def daze(P, t): a, b = s2(t), c2(t); P.torso((.05*a,0,-.03), hips=(0,6*a,10*b), spine=(6,6*b,0), chest=(6,-6*a,0), neck=(6,0,0), head=(8+8*b,16*a,12*b)); P.chain('L','arm',(.35+.2*a,-.55,-.6),(.1,-.7+.3*b,-.3)); P.chain('R','arm',(-.35+.2*a,-.55,-.6),(-.1,-.7-.3*b,-.3)); P.feet('L',(.14,.0,.09)); P.feet('R',(-.14,.0,.09))
     def rage(P, t): k = abs(s2(t)); P.torso((0,0,.10*k), hips=(0,0,0), spine=(2,0,0), chest=(-4,0,6*s2(t)), neck=(-6,0,0), head=(-14,0,0)); P.chain('L','arm',(.45,-.2,.7+.4*k),(.05,-.3,1)); P.chain('R','arm',(-.45,-.2,1.1-.4*k),(-.05,-.3,1)); P.feet('L',(.15,0,.09+.08*k)); P.feet('R',(-.15,0,.09+.08*k))
     for n, fn, dur, k in (('walk',walk,1.0,14),('run',run,.56,12),('shout',shout,1.2,16),('look',look,2.4,8),('daze',daze,.9,12),('rage',rage,.7,10)): action(rig, J, n, fn, dur, k, True)
-PROPS = dict(plane=plane, fan=fan, sheep=sheep, leg=leg, bowler=bowler, ladyhat=ladyhat, band=band, bonnet=bonnet, beanie=beanie, foilhat=foil, case=case, mega=mega, bag=bag, shop=shop, bank=bank, diner=diner, home=home, tank=tank, car=car, lamp=lamp, hydrant=hydrant, bench=bench, pigeon=pigeon)
+# ── the tank room ──────────────────────────────────────────────────────────
+def mixer():
+    """Everything but the glass, which the game puts in itself. Origin in the middle of the glass."""
+    s = Sculpt(); s.cyl('mint',B,(0,0,-1.42),(1.10,1.10,.16),.02,r=.05); s.cyl('brass',B,(0,0,-1.20),(1.02,1.02,.07),.01,r=.03); s.cyl('brass',B,(0,0,1.20),(1.02,1.02,.07),.01,r=.03); s.ell('mint',B,(0,0,1.26),(.96,.96,.36),.02); s.cut((0,0,.85),(1.3,1.3,.40),.004,kind='box'); s.cyl('brass',B,(0,0,1.64),(.20,.20,.10),.02,r=.03)
+    for a in np.arange(6)*pi/3+pi/6: s.cone('brass',B,(.97*cos(a),.97*sin(a),-1.2),(.97*cos(a),.97*sin(a),1.2),.040,k=.01); [s.ell('chrome',B,(1.02*cos(a),1.02*sin(a),z),(.055,)*3,.006) for z in (-1.12,1.12)]
+    for a in np.arange(12)*pi/6: s.ell('chrome',B,(1.05*cos(a),1.05*sin(a),-1.36),(.045,)*3,.006)
+    for x in (-1,1): s.cone('chrome',B,(x*.55,0,1.45),(x*.55,0,1.86),.085,k=.02); s.torus('brass',B,(x*.55,0,1.66),(.10,.10,1),.026,.01); s.cone('chrome',B,(x*.55,0,1.86),(x*1.30,0,1.98),.085,k=.05); s.cone('chrome',B,(x*1.30,0,1.98),(x*1.30,0,2.40),.085,k=.05); s.torus('brass',B,(x*1.30,0,2.22),(.10,.10,1),.026,.01)
+    s.cone('chrome',B,(0,-.95,-1.42),(0,-1.55,-1.95),.07,k=.03); s.box('mint',B,(0,-.2,-2.05),(.95,.55,.48),.02,r=.06); s.box('brass',B,(0,-.77,-1.72),(.62,.02,.05),.004,r=.01); return s, (-1.55,-1.72,-2.60),(1.55,1.20,2.56), .0165, 6500, 1024, tidy(1.0)
+def drum():
+    s = Sculpt(); s.cyl('tint',B,(0,0,.62),(.56,.56,.60),.02,r=.09); [s.torus('tint',B,(0,0,z),(.565,.565,1),.032,.02) for z in (.30,.62,.94)]; s.cone('chrome',B,(0,0,.10),(0,0,-.16),.16,.085,.02); s.cyl('chrome',B,(.25,-.1,1.23),(.09,.09,.03),.006,r=.01); return s, (-.66,-.66,-.30),(.66,.66,1.32), .0120, 1700, 512, tidy(.7)
+def valve():
+    """The small ones."""
+    s = Sculpt(); s.torus('red',B,(0,0,0),(.20,.20,1),.042,.01,R=(90,0,0)); [s.cone('red',B,(0,0,0),(.19*cos(a),0,.19*sin(a)),.030,.024,.012) for a in np.arange(5)*2*pi/5]; s.ell('brass',B,(0,-.03,0),(.06,.05,.06),.01); s.cone('chrome',B,(0,.0,0),(0,.30,0),.045,k=.01); return s, (-.28,-.12,-.28),(.28,.34,.28), .0080, 900, 256, tidy(.4)
+def wheel():
+    """The big one."""
+    s = Sculpt(); s.torus('red',B,(0,0,0),(.66,.66,1),.075,.01,R=(90,0,0)); [(s.cone('red',B,(0,0,0),(.64*cos(a),0,.64*sin(a)),.070,.050,.03), s.ell('red',B,(.70*cos(a),-.02,.70*sin(a)),(.10,.09,.10),.04)) for a in np.arange(6)*pi/3]; s.cyl('brass',B,(0,-.05,0),(.18,.18,.10),.02,R=(90,0,0),r=.04); s.ell('chrome',B,(0,-.15,0),(.08,.05,.08),.01); s.cone('chrome',B,(0,0,0),(0,.55,0),.09,k=.02); return s, (-.86,-.24,-.86),(.86,.60,.86), .0130, 2600, 512, tidy(.8)
+def dial():
+    s = Sculpt(); s.cyl('brass',B,(0,0,0),(.56,.56,.11),.01,R=(90,0,0),r=.04); s.cut((0,-.16,0),(.48,.10,.48),.006); s.cyl('white',B,(0,-.03,0),(.485,.485,.02),.002,R=(90,0,0),r=.004); s.cone('chrome',B,(0,.05,-.5),(0,.05,-1.0),.06,k=.02); return s, (-.62,-.20,-1.06),(.62,.16,.62), .0105, 1300, 256, tidy(.6)
+def mug():
+    s = Sculpt(); s.cyl('white',B,(0,0,.15),(.13,.13,.15),.01,r=.02); s.cut((0,0,.24),(.105,.105,.16),.006,kind='cyl'); s.torus('white',B,(.14,0,.15),(.075,.09,1),.022,.01,R=(90,0,0)); s.cyl('wood',B,(0,0,.22),(.108,.108,.01),.002,r=.003); return s, (-.18,-.18,-.02),(.28,.18,.34), .0062, 600, 256, tidy(.3)
+PROPS = dict(mixer=mixer, drum=drum, valve=valve, wheel=wheel, dial=dial, mug=mug, plane=plane, fan=fan, sheep=sheep, leg=leg, bowler=bowler, ladyhat=ladyhat, band=band, bonnet=bonnet, beanie=beanie, foilhat=foil, case=case, mega=mega, bag=bag, shop=shop, bank=bank, diner=diner, home=home, tank=tank, car=car, lamp=lamp, hydrant=hydrant, bench=bench, pigeon=pigeon)
 def shrink(ob, tris):
     for _ in range(6):
         was = len(ob.data.polygons)

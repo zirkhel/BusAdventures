@@ -1,6 +1,6 @@
 // Three songs, each in two layers: the muzak, and what creeps in when people start to ask questions. The engine is a loop of its own.
 // Follows the shared Bus Adventures setting: music + effects → effects only → off.
-const V_ = '?v=1', PAD = .15, LEN = { A:68.5714286, B:58.1818182, C:48, menu:36.9230769, engine:1 };
+const V_ = '?v=2', PAD = .15, LEN = { A:68.5714286, B:58.1818182, C:48, menu:36.9230769, engine:1 };
 let ac = null, master, mus, fx, low, idx = null, want = null, now = null; const raw = {}, buf = {}, nodes = {};
 const mode = () => window.BASound ? BASound.mode() : 'all', ramp = (g, v, t) => g.gain.setTargetAtTime(v, ac.currentTime, t), ok = n => buf[n] && buf[n] !== 'loading', len = n => LEN[n.split('_')[0]];
 const grab = n => raw[n] ||= fetch('assets/'+n+'.mp3'+V_).then(r => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); });
