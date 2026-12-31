@@ -1,5 +1,8 @@
 // The rules, in metres and seconds. x runs along the pavement, -HALF..HALF. Emits events, draws nothing.
-export const HALF = 12, ALT = 16.5, TANK = 5, FALL = 10.5, SOAK = 1.35;
+export const HALF = 12, TANK = 5, SOAK = 1.35;
+export let ALT = 16.5, FALL = 10.5;
+/** How high she flies. The mist takes equally long to come down whatever the height, so the game is the same on every screen. */
+export function setAlt(a){ const k = (a-2.3)/(ALT-2.3); if (S) for (const c of S.mist) if (!(c.land > 0)) c.y = .9+(c.y-.9)*k; ALT = a; FALL = 10.5*(a-2.3)/14.2; if (S) S.p.y = a; }
 // walk: m/s. waste: what a cloud on an empty pavement costs. spawn: seconds between people. foil, talk: how likely. leave: what one free thinker costs. gain, exit: what a sheep gives back. crowd, erode: on Hard, awake people beyond "crowd" wear the flock down.
 export const MODES = { A:{ name:'Easy', v:8.4, walk:1.12, spawn:1.75, foil:.05, talk:.05, leave:11, gain:2.5, exit:3, crowd:99, erode:0, hold:9.5, fill:.60, waste:4, aid:1 }, B:{ name:'Normal', v:9.6, walk:1.4, spawn:1.35, foil:.12, talk:.09, leave:11, gain:1.5, exit:2.5, crowd:99, erode:0, hold:8.5, fill:.63, waste:6, aid:1 }, C:{ name:'Hard', v:10.8, walk:1.68, spawn:1.08, foil:.20, talk:.13, leave:12, gain:1.5, exit:2.5, crowd:3, erode:1.3, hold:7.5, fill:.88, waste:6, aid:0 } };
 export let S = null; let cb = () => {}, id = 0, R = Math.random; export const listen = f => { cb = f; }, seed = f => { R = f; }; const cl = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a+R()*(b-a);
