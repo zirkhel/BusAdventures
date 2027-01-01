@@ -5,7 +5,7 @@ import { h, fmtDate } from "../ui.js";
 import { renderBlock } from "./blocks.js";
 import { logoOf, navItems, navLink, footerOf, leftoverImages } from "./chrome.js";
 import { listedPages, pathOf } from "../../core/sites.js";
-import { avatar, img } from "../media.js";
+import { avatar, avatarOpen, img } from "../media.js";
 
 const PHOTO_RE = /\[(?:photo|image|screenshot)[^\]]*\]/i;
 
@@ -127,7 +127,7 @@ export function forumReplies(phone, body, takeImage, artifactId) {
       flush();
       const handleAcc = phone.accountByHandle(fm[1]);
       blocks.push(h("div.reply", { class: fm[2] ? "op" : "" },
-        h("div.reply-head", avatar(w, handleAcc, 22), h("b", phone.ctx.span(fm[1], { type: "handle", id: handleAcc })), fm[2] ? h("span.tag", "OP") : null),
+        h("div.reply-head", avatarOpen(phone, handleAcc, 22), h("b", phone.ctx.span(fm[1], { type: "handle", id: handleAcc })), fm[2] ? h("span.tag", "OP") : null),
         h("div.reply-body", phone.ctx.text(fm[3]))));
       if (PHOTO_RE.test(fm[3])) {
         const im = takeImage && takeImage();

@@ -8,7 +8,7 @@
 // same objects the Browser shows on the paper's website, rendered by render.js.
 
 import { h, icon, fmtDate } from "../ui.js";
-import { img, avatar } from "../media.js";
+import { img, avatar, avatarOpen } from "../media.js";
 import { renderArtifact, renderLogin, renderGone } from "../render.js";
 
 /** Label of a section id: the app's own label, or the id in title case. */
@@ -103,7 +103,7 @@ export function newsApp(phone, pf) {
     const acc = w.accounts.get(desc.account);
     const { items, total } = g.news(pf.id, { author: desc.account, limit: desc.more ?? 50 });
     return h("div.np-author", { class: `np-${app.theme || pf.id}` },
-      h("div.np-author-head", avatar(w, desc.account, 72),
+      h("div.np-author-head", avatarOpen(phone, desc.account, 72),
         h("div", h("h1", phone.ctx.span(acc?.displayName || desc.account, { type: "account", id: desc.account })),
           acc?.role ? h("div.muted", acc.role) : null,
           h("div.muted", `${total} article${total === 1 ? "" : "s"} in ${pf.name}`))),

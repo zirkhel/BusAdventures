@@ -3,7 +3,7 @@
 // platform. Shared by Browser, Connect and Messages. Text is never parsed as HTML.
 
 import { h, icon, fmtDate, onLongPress } from "./ui.js";
-import { img, avatar } from "./media.js";
+import { img, avatar, avatarOpen } from "./media.js";
 import { publicView } from "../core/site-view.js";
 import { canRenderSite, renderSite } from "./sites/index.js";
 import { renderSiteLogin } from "./sites/status.js";
@@ -78,7 +78,7 @@ export function renderArtifact(phone, v, o = {}) {
       flush();
       const handleAcc = phone.accountByHandle(fm[1]);
       blocks.push(h("div.reply", { class: fm[2] ? "op" : "" },
-        h("div.reply-head", avatar(w, handleAcc, 22), h("b", phone.ctx.span(fm[1], { type: "handle", id: handleAcc })), fm[2] ? h("span.tag", "OP") : null),
+        h("div.reply-head", avatarOpen(phone, handleAcc, 22), h("b", phone.ctx.span(fm[1], { type: "handle", id: handleAcc })), fm[2] ? h("span.tag", "OP") : null),
         h("div.reply-body", richText(phone, fm[3]))));
       if (PHOTO_RE.test(fm[3])) { const im = takeImage(); if (im) blocks.push(figure(phone, im, ctx)); }
       continue;
@@ -86,7 +86,7 @@ export function renderArtifact(phone, v, o = {}) {
     if (cm) {
       flush();
       const handleAcc = phone.accountByHandle(cm[1]);
-      blocks.push(h("div.comment", avatar(w, handleAcc, 28),
+      blocks.push(h("div.comment", avatarOpen(phone, handleAcc, 28),
         h("div.comment-bubble", h("div.comment-head",
           h("b", phone.ctx.span(cm[1], { type: "handle", id: handleAcc })),
           cm[2] ? h("span.muted", ` · ${cm[2]}`) : null), richText(phone, cm[3]))));
@@ -133,7 +133,7 @@ function header(phone, v, a, acc, pf, kind) {
       isProfile && acc?.avatar
         // A profile picture is small on a phone: a tap opens it full size in the image viewer.
         ? h("button.avatar-open", { "aria-label": w.images.get(acc.avatar)?.caption || "Profile picture", onclick: () => phone.viewImage(acc.avatar, { artifact: v.id }) }, avatar(w, v.author, 84))
-        : avatar(w, v.author, isProfile ? 72 : 40),
+        : avatarOpen(phone, v.author, isProfile ? 72 : 40, { artifact: v.id }),
       h("div.soc-names",
         acc ? who(phone, acc.displayName || acc.handle, acc.id, "b") : h("b", v.title),
         acc ? h("span.handle", who(phone, acc.handle, acc.id)) : null,
@@ -197,7 +197,7 @@ function comments(phone, v) {
     const order = mode === "new" ? (a, b) => String(b.date).localeCompare(String(a.date)) : (a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.likes || 0) - (a.likes || 0);
     const one = (c, reply) => {
       const acc = w.accounts.get(c.account);
-      return h("div.cm", { class: reply ? "reply" : "" }, avatar(w, c.account, reply ? 22 : 28),
+      return h("div.cm", { class: reply ? "reply" : "" }, avatarOpen(phone, c.account, reply ? 22 : 28),
         h("div.cm-body",
           h("div.cm-head", acc ? h("b", phone.ctx.span(acc.handle, { type: "handle", id: c.account })) : h("b", c.account),
             c.pinned ? h("span.tag", "Pinned") : null, c.date ? h("span.muted", ` · ${fmtDate(c.date)}`) : null),
